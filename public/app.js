@@ -402,8 +402,16 @@ function renderWithdrawalCalculators(snapshot){
   root.innerHTML=`
     <article class="withdraw-card"><div class="withdraw-card-top"><h3>ECR → USDT</h3><span class="withdraw-tag">BlackBit</span></div>
       ${field("calcEcrTarget","Сколько USDT нужно получить",500,"USDT")}
-      <div class="withdraw-stats">${stat("Курс продажи ECR","calcEcrRate","USDT / ECR")}${stat("ECR к продаже","calcEcrAmount","ECR")}${stat("Торговая комиссия 0,1%","calcEcrFee","USDT")}${stat("Вывод BlackBit · лимит 502","calcEcrBbPrincipal","USDT")}${stat("Комиссия вывода BlackBit","calcEcrBbWithdrawFee","USDT")}${stat("Вывод Winance · лимит 5 000","calcEcrWinPrincipal","USDT")}${stat("Комиссия вывода Winance","calcEcrWinWithdrawFee","USDT")}${stat("Остаток лимита BlackBit","calcEcrBbLimitLeft","USDT")}${stat("Итого к получению","calcEcrNet","USDT")}</div>
-      <p class="withdraw-note" id="calcEcrNote">Учтены торговая комиссия BlackBit 0,1% и две отдельные комиссии вывода TRC-20: BlackBit → Winance и Winance → кошелёк, каждая 3 USDT + 1%.</p>
+      <div class="withdraw-stage-grid">
+        <section class="withdraw-stage blackbit-stage"><div class="withdraw-stage-title"><strong>BlackBit</strong><span>Продажа ECR и перевод в Winance</span></div>
+          <div class="withdraw-stats">${stat("Курс продажи ECR","calcEcrRate","USDT / ECR")}${stat("ECR к продаже","calcEcrAmount","ECR")}${stat("Торговая комиссия 0,1%","calcEcrFee","USDT")}${stat("Сумма перевода · лимит 502","calcEcrBbPrincipal","USDT")}${stat("Комиссия вывода BlackBit","calcEcrBbWithdrawFee","USDT")}${stat("Остаток лимита BlackBit","calcEcrBbLimitLeft","USDT")}</div>
+        </section>
+        <section class="withdraw-stage winance-stage"><div class="withdraw-stage-title"><strong>Winance</strong><span>Получение перевода и вывод на кошелёк</span></div>
+          <div class="withdraw-stats">${stat("Сумма перевода · лимит 5 000","calcEcrWinPrincipal","USDT")}${stat("Комиссия вывода Winance","calcEcrWinWithdrawFee","USDT")}</div>
+        </section>
+      </div>
+      <div class="withdraw-final-total">${stat("Итого к получению на кошелёк","calcEcrNet","USDT")}</div>
+      <p class="withdraw-note" id="calcEcrNote">Комиссии BlackBit и Winance показаны отдельно в блоках соответствующих площадок и списываются дополнительно с баланса.</p>
     </article>
     <article class="withdraw-card"><div class="withdraw-card-top"><h3>ERUB → USDT</h3><span class="withdraw-tag">Winance</span></div>
       ${field("calcErubUsdtTarget","Сколько USDT нужно получить",500,"USDT")}
