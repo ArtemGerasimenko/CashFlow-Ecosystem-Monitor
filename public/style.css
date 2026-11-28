@@ -576,3 +576,146 @@ footer{padding-bottom:max(20px,env(safe-area-inset-bottom))}
 }
 
 
+
+/* =========================================================
+   CASHFLOW 3.0 — GRAPHITE / SIGNAL RED VISUAL REDESIGN
+   Presentation layer only: existing IDs and app behaviour stay intact.
+   ========================================================= */
+:root{
+  color-scheme:dark;
+  --bg:#101318;
+  --panel:#191e25;
+  --line:#303741;
+  --text:#f1f3f5;
+  --muted:#9ba4af;
+  --green:#48c99a;
+  --gold:#e6b96c;
+  --red:#ed5964;
+  --accent:#d9414d;
+  --accent-soft:rgba(217,65,77,.14);
+  --surface:#20262e;
+  --surface-2:#151a20;
+}
+html{background:var(--bg);scroll-behavior:smooth}
+body{
+  background:
+    radial-gradient(ellipse at 78% -12%,rgba(217,65,77,.13),transparent 36%),
+    radial-gradient(ellipse at 4% 35%,rgba(255,255,255,.025),transparent 32%),
+    var(--bg);
+  color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  letter-spacing:.005em;
+}
+.topbar{
+  min-height:76px;padding:14px clamp(16px,3vw,38px);
+  background:rgba(16,19,24,.88);border-bottom:1px solid rgba(255,255,255,.075);
+  box-shadow:0 8px 30px rgba(0,0,0,.16);backdrop-filter:blur(18px);
+}
+.brand{gap:13px;font-size:16px;letter-spacing:-.025em}
+.brand small{margin-top:3px;color:#8d97a3;font-size:9px;letter-spacing:.19em;font-weight:650}
+.logo{
+  width:44px;height:44px;border-radius:14px;background:linear-gradient(145deg,#f05b66,#a92130);
+  color:#fff;box-shadow:0 7px 22px rgba(217,65,77,.25);font-size:0;position:relative;
+}
+.logo:before{content:"CF";font-size:16px;font-weight:950;letter-spacing:-.09em}
+.status,.tag{border-radius:999px;padding:7px 12px;background:#20262e;border:1px solid #414a55;color:#e7c27f;font-size:11px;font-weight:700;letter-spacing:.02em}
+.status.ok{background:rgba(49,190,139,.1);border-color:rgba(72,201,154,.35);color:#6bd9ad}
+.status.error{background:rgba(237,89,100,.1);border-color:rgba(237,89,100,.35);color:#ff8790}
+.layout{grid-template-columns:248px minmax(0,1fr);max-width:1600px;min-height:calc(100vh - 145px)}
+aside{padding:26px 17px;border-right:1px solid rgba(255,255,255,.07);background:rgba(20,24,30,.56)}
+nav{position:sticky;top:96px;display:grid;gap:7px}
+nav button{
+  position:relative;display:flex;align-items:center;gap:12px;width:100%;margin:0;padding:13px 15px;
+  border:1px solid transparent;border-radius:12px;background:transparent;color:#aeb6c0;
+  font-size:13px;font-weight:650;letter-spacing:.005em;transition:background .18s,border-color .18s,color .18s,transform .18s;
+}
+nav button:hover{background:#20262e;border-color:#333c47;color:#fff;transform:translateX(2px)}
+nav button.active{background:linear-gradient(100deg,rgba(217,65,77,.19),rgba(217,65,77,.055));border-color:rgba(237,89,100,.28);color:#fff;box-shadow:inset 3px 0 0 var(--accent)}
+main{padding:clamp(22px,3.2vw,48px);min-width:0;overflow-x:hidden}
+.page{animation:cfFade .28s ease both}
+@keyframes cfFade{from{opacity:.55;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.eyebrow{display:flex;align-items:center;gap:9px;color:#f07880;font-size:10px;font-weight:800;letter-spacing:.2em}
+.eyebrow:before{content:"";width:18px;height:2px;border-radius:2px;background:var(--accent)}
+h1{margin:8px 0 12px;font-size:clamp(29px,3.5vw,43px);font-weight:820;letter-spacing:-.055em;line-height:1.08}
+h2,h3{letter-spacing:-.025em}
+.page>p.muted{max-width:850px;margin:0 0 22px;line-height:1.7;color:#9ca6b2}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.card,.erub-purchase-section{
+  position:relative;background:linear-gradient(145deg,rgba(31,37,46,.97),rgba(24,29,36,.97));
+  border:1px solid #343c47;border-radius:17px;padding:20px;margin:14px 0;
+  box-shadow:0 12px 34px rgba(0,0,0,.14),inset 0 1px 0 rgba(255,255,255,.025);
+}
+.card:focus-within{border-color:#6b4148}
+.source-name{font-size:16px;font-weight:800;letter-spacing:-.02em}
+.source-state{font-size:12px;line-height:1.55}
+.source-state.live{color:#65d7aa}.source-state.error{color:#ff818a}
+.actions{gap:12px;margin:22px 0}
+.btn{padding:12px 18px;border-radius:11px;background:linear-gradient(115deg,#e34c59,#b82e3c);box-shadow:0 7px 20px rgba(201,53,67,.2);font-size:13px;letter-spacing:.01em;transition:transform .18s,filter .18s,box-shadow .18s}
+.btn:hover{filter:brightness(1.08);transform:translateY(-1px);box-shadow:0 10px 25px rgba(201,53,67,.28)}
+.btn:active{transform:translateY(0)}
+.notice{padding:15px 17px;border-radius:13px;background:rgba(230,185,108,.085);border:1px solid rgba(230,185,108,.25);color:#e9cc98;font-size:13px;line-height:1.65}
+.formgrid{gap:20px;align-items:stretch}
+.formgrid label,.erub-calculator label{color:#c7cdd5;font-size:12px;font-weight:650}
+.formgrid input,.erub-calculator input{min-height:48px;padding:12px 14px;background:#11161c;color:#f4f5f6;border:1px solid #414a56;border-radius:11px;outline:none;transition:border-color .18s,box-shadow .18s}
+.formgrid input:focus,.erub-calculator input:focus{border-color:#df5964;box-shadow:0 0 0 3px rgba(217,65,77,.13)}
+.result{padding:17px;border:1px solid #3b444f;border-radius:14px;background:linear-gradient(145deg,#222a33,#191f27)}
+.result strong{font-size:clamp(27px,3vw,36px);color:#6bd6aa;letter-spacing:-.04em}
+.minimum{font-size:12px}.minimum.good{color:#6bd6aa}.minimum.bad{color:#ff8790}
+footer{padding:24px 16px;border-top:1px solid rgba(255,255,255,.07);color:#7f8995;font-size:11px;letter-spacing:.02em}
+/* Quote tiles */
+.bb-summary>div,.erub-compare-columns>div,.erub-route-card>div{
+  background:linear-gradient(145deg,#252c35,#1a2027);border:1px solid #3a434e;border-radius:13px;padding:14px;
+}
+.bb-summary span,.erub-compare-columns span,.erub-route-card span{color:#9ba5b0;font-size:11px}
+.bb-summary strong,.erub-compare-columns strong,.erub-route-card strong{color:#f2f4f6;font-weight:800;letter-spacing:-.025em}
+.bb-level-head{background:#171c22;border-color:#39424d;color:#a6afb9}
+.bb-levels{border-color:#39424d;background:#191f26}
+.bb-levels .book-row{border-color:#2c343e}
+.bb-levels.bid-label .book-row strong{color:#62d5a7}.bb-levels.ask-label .book-row strong{color:#f07880}
+.market-head h2{font-size:clamp(22px,3vw,28px)}
+.market-meta,.market-updated{color:#8f99a5;font-size:11px}
+.history-table{border-color:#39424d}
+.history-table th{background:#20262e;color:#aab3bd}
+.history-table td{border-color:#303943}
+.erub-total{background:linear-gradient(110deg,#292f38,#1b2129);border-color:#3c4550;border-radius:15px;padding:18px}
+.erub-total>b{color:#f4f5f6;font-weight:850;letter-spacing:-.035em}
+.erub-bounty-banner{background:linear-gradient(110deg,rgba(40,132,101,.16),rgba(31,40,48,.8));border-color:rgba(72,201,154,.28);border-radius:14px}
+.erub-bounty-mark{background:#245a49;color:#8be4c0;border:1px solid rgba(111,222,178,.2)}
+.erub-purchase-section{background:linear-gradient(145deg,#20262e,#191f26);border-color:#38414c}
+.erub-section-heading>span{background:rgba(217,65,77,.16);color:#ff9299;border:1px solid rgba(237,89,100,.2)}
+.erub-section-heading h3{font-size:18px}
+.erub-calculator-details{background:#1a2027;border-color:#3a434e;border-radius:13px}
+.erub-calculator-details summary{color:#e8ebee}
+.erub-converter-line{background:#252c35;border-color:#3a434e;border-radius:11px}
+.erub-converter-line.bonus{background:linear-gradient(100deg,#173d32,#1c342e);border-color:#34765f}
+.erub-verdict{border-radius:11px}
+.erub-verdict.better{background:rgba(49,190,139,.13);color:#79dfb7}
+.erub-verdict.worse{background:rgba(237,89,100,.13);color:#ff9aa1}
+.erub-verdict.neutral{background:#252d37;color:#c4ccd5}
+/* Chart controls and order book components */
+.candle-controls button,.ub-toolbar button,.candle-interval{border-radius:9px!important;border:1px solid #3a434e!important;background:#222932!important;color:#c4cbd3!important}
+.candle-controls button.active,.ub-toolbar button.active,.candle-interval.active{background:var(--accent-soft)!important;border-color:rgba(237,89,100,.45)!important;color:#ff9aa1!important}
+.unified-book,.ub-side{background:#1b2129;border-color:#39424d}
+.ub-head,.ub-toolbar{background:#222932;border-color:#39424d}
+/* Scrollbars */
+*{scrollbar-color:#515b68 #1a2027;scrollbar-width:thin}
+*::-webkit-scrollbar{width:8px;height:8px}*::-webkit-scrollbar-track{background:#171c22}*::-webkit-scrollbar-thumb{background:#46505c;border-radius:20px}
+@media(max-width:850px){
+ .layout{grid-template-columns:minmax(0,1fr)}
+ aside{padding:10px 12px;border-right:0;border-bottom:1px solid rgba(255,255,255,.07);background:rgba(20,24,30,.9)}
+ nav{position:static;display:flex;gap:7px;overflow-x:auto;padding:2px 0 5px}
+ nav button{width:auto;flex:0 0 auto;padding:11px 13px;font-size:12px}
+ nav button:hover{transform:none}
+ main{padding:24px clamp(13px,3vw,26px)}
+}
+@media(max-width:620px){
+ .topbar{min-height:66px;padding:10px 13px}.logo{width:39px;height:39px;border-radius:12px}
+ .brand{font-size:14px}.brand small{font-size:8px;letter-spacing:.14em}
+ .status{padding:6px 9px;font-size:10px}
+ .grid,.formgrid{grid-template-columns:minmax(0,1fr)}
+ .card,.erub-purchase-section{padding:15px;border-radius:14px}
+ .page>p.muted{font-size:12px}
+ h1{font-size:30px}
+ .bb-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .erub-total{padding:14px}.erub-bounty-banner{gap:10px}
+}
+@media(prefers-reduced-motion:reduce){.page{animation:none}nav button,.btn{transition:none}}
