@@ -390,91 +390,171 @@ function restoreInteractiveState(snapshot){
 }
 
 function renderWithdrawalCalculators(snapshot){
-  const root=$("withdrawCalculators"); if(!root) return;
-  const bb=snapshot?.sources?.blackbit, win=snapshot?.sources?.winance;
-  const bbRate=Number(bb?.data?.bestBid||bb?.data?.lastRate||bb?.data?.pair?.rate);
-  const usdtPair=win?.data?.pairs?.erubUsdt;
-  const rubPair=win?.data?.pairs?.erubRub;
-  const usdtRate=Number(usdtPair?.rate), rubRate=Number(rubPair?.rate);
-  const fmt=(v,d=8)=>Number.isFinite(v)?v.toLocaleString("ru-RU",{minimumFractionDigits:2,maximumFractionDigits:d}):"—";
-  const field=(id,label,value,unit)=>`<label class="withdraw-input-label">${label}<span class="withdraw-input-wrap"><input id="${id}" type="number" min="0" step="any" inputmode="decimal" value="${value}"><b>${unit}</b></span></label>`;
-  const stat=(label,id,unit)=>`<div class="withdraw-stat"><span>${label}</span><strong id="${id}">— ${unit}</strong></div>`;
+  const root=$("withdrawCalculators");
+  if(!root) return;
+
+  const blackbit=snapshot?.sources?.blackbit;
+  const winance=snapshot?.sources?.winance;
+  const blackbitRate=Number(blackbit?.data?.bestBid||blackbit?.data?.lastRate||blackbit?.data?.pair?.rate);
+  const erubUsdtRate=Number(winance?.data?.pairs?.erubUsdt?.rate);
+  const erubRubRate=Number(winance?.data?.pairs?.erubRub?.rate);
+
+  const format=(value,digits=8)=>{
+    const n=Number(value);
+    return Number.isFinite(n)
+      ? n.toLocaleString("ru-RU",{minimumFractionDigits:2,maximumFractionDigits:digits})
+      : "—";
+  };
+  const input=(id,label,value,unit)=>`
+    <label class="withdraw-field" for="${id}">
+      <span class="withdraw-field-label">${label}</span>
+      <span class="withdraw-input-wrap">
+        <input id="${id}" type="number" min="0" step="any" inputmode="decimal" value="${value}">
+        <b>${unit}</b>
+      </span>
+    </label>`;
+  const metric=(label,id,unit,extra="")=>`
+    <div class="withdraw-metric ${extra}">
+      <span>${label}</span>
+      <strong id="${id}">—</strong>
+      <small>${unit}</small>
+    </div>`;
+
   root.innerHTML=`
-    <article class="withdraw-card"><div class="withdraw-card-top"><h3>ECR → USDT</h3><span class="withdraw-tag">BlackBit</span></div>
-      ${field("calcEcrTarget","Сколько USDT нужно получить",500,"USDT")}
-      <div class="withdraw-stage-grid">
-        <section class="withdraw-stage blackbit-stage"><div class="withdraw-stage-title"><strong>BlackBit</strong><span>Продажа ECR и перевод в Winance</span></div>
-          <div class="withdraw-stats">${stat("Курс продажи ECR","calcEcrRate","USDT / ECR")}${stat("ECR к продаже","calcEcrAmount","ECR")}${stat("Торговая комиссия 0,1%","calcEcrFee","USDT")}${stat("Сумма перевода · лимит 502","calcEcrBbPrincipal","USDT")}${stat("Комиссия вывода BlackBit","calcEcrBbWithdrawFee","USDT")}${stat("Остаток лимита BlackBit","calcEcrBbLimitLeft","USDT")}</div>
-        </section>
-        <section class="withdraw-stage winance-stage"><div class="withdraw-stage-title"><strong>Winance</strong><span>Получение перевода и вывод на кошелёк</span></div>
-          <div class="withdraw-stats">${stat("Сумма перевода · лимит 5 000","calcEcrWinPrincipal","USDT")}${stat("Комиссия вывода Winance","calcEcrWinWithdrawFee","USDT")}</div>
-        </section>
+    <section class="withdraw-route withdraw-route-primary" aria-labelledby="withdraw-ecr-title">
+      <header class="withdraw-route-header">
+        <div><span class="withdraw-route-kicker">МАРШРУТ 01 · BLACKBIT</span><h2 id="withdraw-ecr-title">ECR → USDT</h2>
+          <p>Продажа ECR на BlackBit и перевод USDT на Winance с последующим выводом на кошелёк.</p>
+        </div>
+        <span class="withdraw-exchange-label">BlackBit</span>
+      </header>
+
+      ${input("calcEcrTarget","Сколько USDT нужно получить на кошелёк",500,"USDT")}
+
+      <section class="withdraw-exchange-panel">
+        <header class="withdraw-panel-heading"><div><h3>BlackBit</h3><p>Продажа ECR и отправка перевода на Winance</p></div><span class="withdraw-step-number">01</span></header>
+        <div class="withdraw-metrics-grid">
+          ${metric("Курс продажи ECR","calcEcrRate","USDT / ECR")}
+          ${metric("Количество ECR к продаже","calcEcrAmount","ECR")}
+          ${metric("Торговая комиссия · 0,1%","calcEcrFee","USDT")}
+          ${metric("Сумма перевода · дневной лимит 502","calcEcrBbPrincipal","USDT")}
+          ${metric("Комиссия вывода BlackBit","calcEcrBbWithdrawFee","USDT")}
+          ${metric("Остаток лимита BlackBit","calcEcrBbLimitLeft","USDT","withdraw-metric-limit")}
+        </div>
+      </section>
+
+      <div class="withdraw-result is-pending" id="calcEcrResult">
+        <span class="withdraw-result-label">Результат маршрута</span>
+        <strong id="calcEcrNet">— USDT</strong>
+        <p id="calcEcrNote">Ожидание актуального курса BlackBit.</p>
       </div>
-      <div class="withdraw-final-total">${stat("Итого к получению на кошелёк","calcEcrNet","USDT")}</div>
-      <p class="withdraw-note" id="calcEcrNote">Комиссии BlackBit и Winance показаны отдельно в блоках соответствующих площадок и списываются дополнительно с баланса.</p>
-    </article>
-    <article class="withdraw-card"><div class="withdraw-card-top"><h3>ERUB → USDT</h3><span class="withdraw-tag">Winance</span></div>
-      ${field("calcErubUsdtTarget","Сколько USDT нужно получить",500,"USDT")}
-      <div class="withdraw-stats">${stat("Курс продажи ERUB","calcErubUsdtRate","USDT / ERUB")}${stat("ERUB к продаже","calcErubUsdtAmount","ERUB")}${stat("Комиссия вывода","calcErubUsdtFee","USDT")}${stat("Остаток после комиссий","calcErubUsdtNet","USDT")}</div>
-      <p class="withdraw-note">Учтены торговая комиссия Winance 0,2% и комиссия вывода 3 USDT + 1% от суммы до вывода.</p>
-    </article>
-    <article class="withdraw-card"><div class="withdraw-card-top"><h3>ERUB → RUB · российская карта</h3><span class="withdraw-tag">Комиссия 5%</span></div>
-      ${field("calcErubRubGross","Сумма в RUB",10000,"RUB")}
-      <div class="withdraw-stats">${stat("Курс продажи ERUB","calcErubRubRate","RUB / ERUB")}${stat("ERUB к продаже","calcErubRubAmount","ERUB")}${stat("Комиссия карты 5%","calcErubRubFee","RUB")}${stat("Получите на карту","calcErubRubNet","RUB")}</div>
-      <p class="withdraw-note">Введённая сумма включает комиссию: с указанной суммы удерживается 5%, остаток поступает на карту. Торговая комиссия Winance 0,2% учитывается в количестве ERUB.</p>
-    </article>`;
+    </section>
+
+    <div class="withdraw-secondary-grid">
+      <section class="withdraw-route" aria-labelledby="withdraw-erub-usdt-title">
+        <header class="withdraw-route-header">
+          <div><span class="withdraw-route-kicker">МАРШРУТ 02 · WINANCE</span><h2 id="withdraw-erub-usdt-title">ERUB → USDT</h2>
+            <p>Продажа ERUB на Winance и расчёт вывода USDT.</p>
+          </div>
+          <span class="withdraw-exchange-label">Winance</span>
+        </header>
+        ${input("calcErubUsdtTarget","Сколько USDT нужно получить",500,"USDT")}
+        <div class="withdraw-metrics-grid">
+          ${metric("Курс продажи ERUB","calcErubUsdtRate","USDT / ERUB")}
+          ${metric("Количество ERUB к продаже","calcErubUsdtAmount","ERUB")}
+          ${metric("Комиссия вывода","calcErubUsdtFee","USDT")}
+          ${metric("Сумма после комиссии","calcErubUsdtNet","USDT")}
+        </div>
+
+        <section class="withdraw-exchange-panel withdraw-winance-transfer">
+          <header class="withdraw-panel-heading"><div><h3>Winance · получение перевода из BlackBit</h3><p>Вторая площадка маршрута ECR → USDT: получение перевода и вывод на внешний кошелёк</p></div><span class="withdraw-step-number">02</span></header>
+          <div class="withdraw-metrics-grid">
+            ${metric("Сумма перевода · лимит 5 000","calcEcrWinPrincipal","USDT")}
+            ${metric("Комиссия вывода Winance","calcEcrWinWithdrawFee","USDT")}
+          </div>
+        </section>
+        <p class="withdraw-footnote">Для расчёта ERUB → USDT учитываются торговая комиссия Winance 0,2% и комиссия вывода 3 USDT + 1% согласно текущей логике калькулятора.</p>
+      </section>
+
+      <section class="withdraw-route" aria-labelledby="withdraw-erub-rub-title">
+        <header class="withdraw-route-header">
+          <div><span class="withdraw-route-kicker">МАРШРУТ 03 · WINANCE</span><h2 id="withdraw-erub-rub-title">ERUB → RUB</h2>
+            <p>Продажа ERUB и получение рублей на российскую карту.</p>
+          </div>
+          <span class="withdraw-exchange-label">Комиссия карты 5%</span>
+        </header>
+        ${input("calcErubRubGross","Сумма операции в RUB",10000,"RUB")}
+        <div class="withdraw-metrics-grid">
+          ${metric("Курс продажи ERUB","calcErubRubRate","RUB / ERUB")}
+          ${metric("Количество ERUB к продаже","calcErubRubAmount","ERUB")}
+          ${metric("Комиссия российской карты · 5%","calcErubRubFee","RUB")}
+          ${metric("Итого поступит на карту","calcErubRubNet","RUB")}
+        </div>
+        <p class="withdraw-footnote">Введённая сумма включает комиссию карты 5%. Торговая комиссия Winance 0,2% учитывается в количестве ERUB.</p>
+      </section>
+    </div>`;
+
+  const set=(id,value)=>{const el=$(id);if(el)el.textContent=value;};
   const update=()=>{
     const target=Math.max(0,Number($("calcEcrTarget")?.value)||0);
-    const ecrTradeFeeRate=0.001;
-    // Withdrawal fees are charged additionally from the account balance, not deducted from the withdrawal principal.
-    const winanceSend=target; // principal Winance sends to external wallet
+    const tradeFeeRate=0.001;
+    const winanceSend=target;
     const winanceWithdrawFee=target>0?3+target*0.01:0;
-    const winanceBalanceNeeded=winanceSend+winanceWithdrawFee;
-    const blackbitSend=winanceBalanceNeeded; // principal BlackBit sends to Winance
+    const blackbitSend=winanceSend+winanceWithdrawFee;
     const blackbitWithdrawFee=blackbitSend>0?3+blackbitSend*0.01:0;
-    const ecrNetNeeded=blackbitSend+blackbitWithdrawFee; // balance needed after ECR sale, before BlackBit trading fee
-    const ecrGross=target>0?ecrNetNeeded/(1-ecrTradeFeeRate):0;
-    const ecrTradeFee=ecrGross*ecrTradeFeeRate;
-    const bbLimit=502, winanceLimit=5000;
-    const bbLimitLeft=bbLimit-blackbitSend;
-    const withinLimits=blackbitSend<=bbLimit+1e-9 && winanceSend<=winanceLimit+1e-9;
-    const maxWalletAfterLimits=(bbLimit-3)/1.01;
-    const ecrQty=bbRate>0?ecrGross/bbRate:NaN;
-    $("calcEcrRate").textContent=`${fmt(bbRate,6)} USDT / ECR`;
-    $("calcEcrAmount").textContent=`${fmt(ecrQty,8)} ECR`;
-    $("calcEcrFee").textContent=`${fmt(ecrTradeFee,8)} USDT`;
-    $("calcEcrBbPrincipal").textContent=`${fmt(blackbitSend,8)} / 502 USDT`;
-    $("calcEcrBbWithdrawFee").textContent=`${fmt(blackbitWithdrawFee,8)} USDT`;
-    $("calcEcrWinPrincipal").textContent=`${fmt(winanceSend,8)} / 5 000 USDT`;
-    $("calcEcrWinWithdrawFee").textContent=`${fmt(winanceWithdrawFee,8)} USDT`;
-    $("calcEcrBbLimitLeft").textContent=`${fmt(bbLimitLeft,8)} USDT`;
-    $("calcEcrBbLimitLeft").style.color=bbLimitLeft>=-1e-9?"var(--green)":"var(--red)";
-    const finalTotal=$("calcEcrNet")?.closest(".withdraw-final-total");
-    if(finalTotal) finalTotal.classList.toggle("is-invalid",!withinLimits);
-    $("calcEcrNet").textContent=withinLimits?`${fmt(target,2)} USDT`:`Недоступно · максимум ${fmt(maxWalletAfterLimits,2)} USDT`;
-    $("calcEcrNote").textContent=bbRate>0?(withinLimits?`Лимиты соблюдены. Комиссии списываются дополнительно с баланса, не уменьшая сумму вывода. BlackBit отправляет ${fmt(blackbitSend,8)} USDT (лимит 502), отдельно списывает комиссию ${fmt(blackbitWithdrawFee,8)} USDT. Winance отправляет ${fmt(winanceSend,8)} USDT (лимит 5 000), отдельно списывает комиссию ${fmt(winanceWithdrawFee,8)} USDT. Для этого нужно иметь после продажи ECR ${fmt(ecrNetNeeded,8)} USDT; максимум на кошелёк при лимите BlackBit — ${fmt(maxWalletAfterLimits,2)} USDT.`:`ЛИМИТ BLACKBIT ПРЕВЫШЕН: требуется вывести ${fmt(blackbitSend,8)} USDT при лимите 502 USDT. Комиссия ${fmt(blackbitWithdrawFee,8)} USDT списывается отдельно с баланса. Максимум на кошелёк при лимите BlackBit — ${fmt(maxWalletAfterLimits,2)} USDT. Уменьши целевую сумму.`):"Курс BlackBit пока недоступен — расчёт обновится после получения стакана.";
+    const balanceNeeded=blackbitSend+blackbitWithdrawFee;
+    const ecrGross=target>0?balanceNeeded/(1-tradeFeeRate):0;
+    const ecrTradeFee=ecrGross*tradeFeeRate;
+    const blackbitLimit=502;
+    const winanceLimit=5000;
+    const blackbitLimitLeft=blackbitLimit-blackbitSend;
+    const limitsOk=blackbitSend<=blackbitLimit+1e-9&&winanceSend<=winanceLimit+1e-9;
+    const maxWallet=(blackbitLimit-3)/1.01;
+    const ecrAmount=blackbitRate>0?ecrGross/blackbitRate:NaN;
+
+    set("calcEcrRate",`${format(blackbitRate,6)} USDT / ECR`);
+    set("calcEcrAmount",`${format(ecrAmount,8)} ECR`);
+    set("calcEcrFee",`${format(ecrTradeFee,8)} USDT`);
+    set("calcEcrBbPrincipal",`${format(blackbitSend,2)} / 502 USDT`);
+    set("calcEcrBbWithdrawFee",`${format(blackbitWithdrawFee,8)} USDT`);
+    set("calcEcrBbLimitLeft",`${format(blackbitLimitLeft,2)} USDT`);
+    set("calcEcrWinPrincipal",`${format(winanceSend,2)} / 5 000 USDT`);
+    set("calcEcrWinWithdrawFee",`${format(winanceWithdrawFee,8)} USDT`);
+
+    const result=$("calcEcrResult");
+    if(result) result.classList.toggle("is-invalid",!limitsOk);
+    if(result) result.classList.toggle("is-valid",limitsOk&&target>0);
+    set("calcEcrNet",limitsOk?`${format(target,2)} USDT`:`Недоступно · максимум ${format(maxWallet,2)} USDT`);
+    const note=blackbitRate>0
+      ? (limitsOk
+        ? `Лимиты соблюдены. BlackBit отправляет ${format(blackbitSend,2)} USDT и отдельно списывает комиссию ${format(blackbitWithdrawFee,8)} USDT. Winance отправляет ${format(winanceSend,2)} USDT и отдельно списывает комиссию ${format(winanceWithdrawFee,8)} USDT. Для маршрута требуется ${format(balanceNeeded,8)} USDT после торговой комиссии.`
+        : `Лимит BlackBit превышен: требуется отправить ${format(blackbitSend,2)} USDT при лимите 502 USDT. Комиссия ${format(blackbitWithdrawFee,8)} USDT списывается дополнительно. Максимум на кошелёк при указанном лимите BlackBit — ${format(maxWallet,2)} USDT.`)
+      : "Курс BlackBit недоступен. Расчёт ECR обновится после получения актуальных данных.";
+    set("calcEcrNote",note);
+    if(result) result.classList.toggle("is-pending",!(blackbitRate>0));
 
     const usdtTarget=Math.max(0,Number($("calcErubUsdtTarget")?.value)||0);
-    const withdrawalNet=usdtTarget>0?Math.max(0,(usdtTarget-3)/1.01):0;
-    const withdrawalFee=usdtTarget-withdrawalNet;
-    const erubQty=usdtRate>0?usdtTarget/usdtRate:NaN;
-    $("calcErubUsdtRate").textContent=`${fmt(usdtRate,6)} USDT / ERUB`;
-    $("calcErubUsdtAmount").textContent=`${fmt(erubQty,8)} ERUB`;
-    $("calcErubUsdtFee").textContent=`${fmt(withdrawalFee,8)} USDT`;
-    $("calcErubUsdtNet").textContent=`${fmt(withdrawalNet,8)} USDT`;
+    const erubUsdtAmount=erubUsdtRate>0?usdtTarget/erubUsdtRate:NaN;
+    const erubUsdtNet=usdtTarget>0?Math.max(0,(usdtTarget-3)/1.01):0;
+    const erubUsdtFee=usdtTarget-erubUsdtNet;
+    set("calcErubUsdtRate",`${format(erubUsdtRate,6)} USDT / ERUB`);
+    set("calcErubUsdtAmount",`${format(erubUsdtAmount,8)} ERUB`);
+    set("calcErubUsdtFee",`${format(erubUsdtFee,8)} USDT`);
+    set("calcErubUsdtNet",`${format(erubUsdtNet,8)} USDT`);
 
-    const rubGross=Math.max(0,Number($("calcErubRubGross")?.value)||0);
-    const rubFee=rubGross*0.05, rubNet=rubGross-rubFee;
-    const erubRubQty=rubRate>0?rubGross/rubRate/(1-0.002):NaN;
-    $("calcErubRubRate").textContent=`${fmt(rubRate,6)} RUB / ERUB`;
-    $("calcErubRubAmount").textContent=`${fmt(erubRubQty,8)} ERUB`;
-    $("calcErubRubFee").textContent=`${fmt(rubFee,2)} RUB`;
-    $("calcErubRubNet").textContent=`${fmt(rubNet,2)} RUB`;
+    const rubAmount=Math.max(0,Number($("calcErubRubGross")?.value)||0);
+    const rubFee=rubAmount*0.05;
+    const rubNet=rubAmount-rubFee;
+    const erubRubAmount=erubRubRate>0?rubAmount/erubRubRate/(1-0.002):NaN;
+    set("calcErubRubRate",`${format(erubRubRate,6)} RUB / ERUB`);
+    set("calcErubRubAmount",`${format(erubRubAmount,8)} ERUB`);
+    set("calcErubRubFee",`${format(rubFee,2)} RUB`);
+    set("calcErubRubNet",`${format(rubNet,2)} RUB`);
   };
-  root.querySelectorAll("input").forEach(input=>input.addEventListener("input",update));
+
+  root.querySelectorAll("input").forEach(el=>el.addEventListener("input",update));
   update();
 }
-
 async function load() {
   if (loadInProgress || document.hidden) return;
   loadInProgress = true;

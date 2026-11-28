@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cashflow-monitor-layoutfix3-20261128';
+const CACHE_NAME = 'cashflow-withdraw-cleared-20261128-1';
 const APP_SHELL = [
   '/',
   '/index.html',

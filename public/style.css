@@ -746,3 +746,235 @@ footer{border-top:1px solid var(--line);color:var(--muted);padding:18px 24px;tex
   #withdrawCalculators .withdraw-stats{grid-template-columns:1fr !important;}
   #withdrawCalculators .withdraw-stat{min-height:52px;padding:10px;}
 }
+
+
+/* ERUB comparison: readable light/dark palette; prevent dark surfaces with dark text. */
+:root[data-theme="light"] #erubData .erub-total,
+:root[data-theme="light"] #erubData .erub-purchase-section,
+:root[data-theme="light"] #erubData .erub-calculator-details {
+  background: var(--panel) !important;
+  border-color: var(--line) !important;
+  color: var(--text) !important;
+  box-shadow: var(--shadow);
+}
+:root[data-theme="light"] #erubData .erub-total {
+  background: linear-gradient(120deg,#ffffff,#f7f8fa) !important;
+}
+:root[data-theme="light"] #erubData .erub-compare-columns > div,
+:root[data-theme="light"] #erubData .erub-route-card > div,
+:root[data-theme="light"] #erubData .erub-calc-result,
+:root[data-theme="light"] #erubData .erub-converter-line {
+  background: #f6f7f9 !important;
+  border-color: #dce1e7 !important;
+  color: #202630 !important;
+}
+:root[data-theme="light"] #erubData :is(h2,h3,h4,p,strong,b,summary) {
+  color: #202630;
+}
+:root[data-theme="light"] #erubData :is(.erub-compare-columns span,.erub-route-card span,
+.erub-compare-columns small,.erub-calculator label,.erub-calc-result span,
+.erub-total>div span,.erub-section-heading p) {
+  color: #66717e !important;
+}
+:root[data-theme="light"] #erubData .erub-compare-columns strong,
+:root[data-theme="light"] #erubData .erub-route-card strong,
+:root[data-theme="light"] #erubData .erub-calc-result strong,
+:root[data-theme="light"] #erubData .erub-total>b {
+  color: #202630 !important;
+}
+:root[data-theme="light"] #erubData .erub-compare-columns > div:nth-child(2) strong,
+:root[data-theme="light"] #erubData .erub-converter-line.bonus strong,
+:root[data-theme="light"] #erubData .erub-converter-line.bonus span {
+  color: #087c60 !important;
+}
+:root[data-theme="light"] #erubData .erub-bounty-banner {
+  background: linear-gradient(110deg,#e6f6f0,#edf7f8) !important;
+  border-color: #b9e2d3 !important;
+}
+:root[data-theme="light"] #erubData .erub-bounty-banner :is(strong,span) {
+  color: #176b55 !important;
+}
+:root[data-theme="light"] #erubData .erub-bounty-mark {
+  background: #ccefe2 !important;
+  color: #087c60 !important;
+}
+:root[data-theme="light"] #erubData .erub-verdict.better {
+  background: #e2f4ec !important; color: #126747 !important;
+}
+:root[data-theme="light"] #erubData .erub-verdict.worse {
+  background: #fbe9e9 !important; color: #a52e38 !important;
+}
+:root[data-theme="light"] #erubData .erub-verdict.neutral {
+  background: #edf1f5 !important; color: #485565 !important;
+}
+:root[data-theme="light"] #erubData .erub-calculator input {
+  background: #fff !important; color: #202630 !important; border-color: #d5dce4 !important;
+}
+:root[data-theme="dark"] #erubData :is(.erub-total,.erub-purchase-section,.erub-calculator-details) {
+  color: var(--text);
+}
+:root[data-theme="dark"] #erubData :is(.erub-section-heading h3,.erub-total>div strong,
+.erub-compare-columns strong,.erub-route-card strong,.erub-calc-result strong) {
+  color: #edf1f5;
+}
+:root[data-theme="dark"] #erubData :is(.erub-compare-columns span,.erub-route-card span,
+.erub-compare-columns small,.erub-calculator label,.erub-calc-result span,
+.erub-section-heading p) { color: #aeb9c7; }
+:root[data-theme="dark"] #erubData .erub-compare-columns > div,
+:root[data-theme="dark"] #erubData .erub-route-card > div,
+:root[data-theme="dark"] #erubData .erub-calc-result,
+:root[data-theme="dark"] #erubData .erub-converter-line {
+  background: #202833; border-color: #394553; color: #edf1f5;
+}
+:root[data-theme="dark"] #erubData .erub-bounty-banner {
+  background: linear-gradient(110deg,#123b35,#172b3b); border-color: #286b58;
+}
+:root[data-theme="dark"] #erubData .erub-bounty-banner span { color: #d0e9e1; }
+:root[data-theme="dark"] #erubData .erub-calculator input {
+  background: #151b23; color: #edf1f5; border-color: #394553;
+}
+#erubData :is(.erub-total,.erub-purchase-section,.erub-compare-columns > div,
+.erub-route-card > div,.erub-calc-result,.erub-converter-line) { min-width: 0; }
+#erubData :is(.erub-compare-columns strong,.erub-route-card strong,.erub-calc-result strong) {
+  overflow-wrap: anywhere; word-break: normal; font-variant-numeric: tabular-nums;
+}
+
+/* Winance leg of ECR route is grouped under the Winance calculator. */
+.withdraw-stage-grid { grid-template-columns: minmax(0,1fr); }
+.winance-route-stage { margin-top: 12px; }
+.winance-route-stage .withdraw-stats { grid-template-columns: repeat(2,minmax(0,1fr)); }
+@media (max-width: 560px) {
+  .winance-route-stage .withdraw-stats { grid-template-columns: minmax(0,1fr); }
+}
+
+
+/* WITHDRAWAL CALCULATOR — rebuilt layout */
+#withdraw .withdraw-shell { padding:22px; }
+#withdraw .withdraw-grid { display:flex; flex-direction:column; gap:18px; }
+#withdraw .withdraw-route {
+  min-width:0; padding:20px; border:1px solid var(--line);
+  border-radius:17px; background:var(--surface); box-shadow:var(--shadow);
+  display:flex; flex-direction:column; gap:16px;
+}
+#withdraw .withdraw-route-primary { width:100%; }
+#withdraw .withdraw-secondary-grid {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px;
+}
+#withdraw .withdraw-route-header {
+  display:flex; align-items:flex-start; justify-content:space-between; gap:14px;
+}
+#withdraw .withdraw-route-header h2 {
+  margin:4px 0 5px; color:var(--text); font-size:20px; line-height:1.2;
+}
+#withdraw .withdraw-route-header p {
+  margin:0; color:var(--muted); font-size:12px; line-height:1.5;
+}
+#withdraw .withdraw-route-kicker {
+  display:block; color:var(--muted); font-size:9px; font-weight:800;
+  letter-spacing:.12em; text-transform:uppercase;
+}
+#withdraw .withdraw-exchange-label {
+  flex:none; border:1px solid color-mix(in srgb,var(--red) 35%,var(--line));
+  background:color-mix(in srgb,var(--red) 9%,var(--surface));
+  color:var(--red); border-radius:999px; padding:7px 11px;
+  font-size:10px; font-weight:800; white-space:nowrap;
+}
+#withdraw .withdraw-field { display:flex; flex-direction:column; gap:8px; min-width:0; }
+#withdraw .withdraw-field-label { color:var(--muted); font-size:11px; font-weight:700; }
+#withdraw .withdraw-input-wrap {
+  height:62px; display:flex; align-items:center; gap:12px; padding:0 15px;
+  border:1px solid var(--line); border-radius:12px; background:var(--input-bg);
+}
+#withdraw .withdraw-input-wrap:focus-within {
+  border-color:var(--red); box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 14%,transparent);
+}
+#withdraw .withdraw-input-wrap input {
+  width:100%; min-width:0; border:0; outline:0; background:transparent;
+  color:var(--text); font:750 23px/1 inherit; font-size:23px;
+  font-variant-numeric:tabular-nums;
+}
+#withdraw .withdraw-input-wrap b { color:var(--muted); font-size:12px; }
+#withdraw .withdraw-exchange-panel {
+  min-width:0; padding:15px; border:1px solid var(--line);
+  border-radius:14px; background:var(--panel);
+}
+#withdraw .withdraw-panel-heading {
+  display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:13px;
+}
+#withdraw .withdraw-panel-heading h3 { margin:0; color:var(--text); font-size:14px; }
+#withdraw .withdraw-panel-heading p { margin:4px 0 0; color:var(--muted); font-size:10px; line-height:1.45; }
+#withdraw .withdraw-step-number {
+  flex:none; display:grid; place-items:center; width:30px; height:30px;
+  border-radius:9px; background:color-mix(in srgb,var(--red) 12%,var(--surface));
+  color:var(--red); font-size:11px; font-weight:850;
+}
+#withdraw .withdraw-metrics-grid {
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px;
+}
+#withdraw .withdraw-metric {
+  min-width:0; min-height:76px; padding:11px 12px; display:flex; flex-direction:column;
+  justify-content:center; gap:6px; border:1px solid var(--line);
+  border-radius:11px; background:var(--soft);
+}
+#withdraw .withdraw-metric span { color:var(--muted); font-size:10px; line-height:1.35; }
+#withdraw .withdraw-metric strong {
+  color:var(--text); font-size:13px; line-height:1.35;
+  overflow-wrap:anywhere; font-variant-numeric:tabular-nums;
+}
+#withdraw .withdraw-metric small { color:var(--muted); font-size:9px; }
+#withdraw .withdraw-metric-limit strong { color:var(--red); }
+#withdraw .withdraw-result {
+  padding:14px 16px; border:1px solid var(--line); border-radius:12px;
+  background:color-mix(in srgb,var(--green) 9%,var(--surface));
+}
+#withdraw .withdraw-result-label { display:block; color:var(--muted); font-size:10px; font-weight:700; }
+#withdraw .withdraw-result>strong {
+  display:block; margin-top:5px; color:var(--green); font-size:19px;
+  line-height:1.35; overflow-wrap:anywhere;
+}
+#withdraw .withdraw-result p { margin:8px 0 0; color:var(--muted); font-size:10px; line-height:1.55; }
+#withdraw .withdraw-result.is-invalid {
+  border-color:color-mix(in srgb,var(--red) 55%,var(--line));
+  background:color-mix(in srgb,var(--red) 11%,var(--surface));
+}
+#withdraw .withdraw-result.is-invalid>strong { color:var(--red); }
+#withdraw .withdraw-result.is-pending>strong { color:var(--muted); }
+#withdraw .withdraw-winance-transfer { margin-top:2px; }
+#withdraw .withdraw-winance-transfer .withdraw-metrics-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+#withdraw .withdraw-footnote { margin:auto 0 0; padding-top:3px; color:var(--muted); font-size:10px; line-height:1.55; }
+@media(max-width:1050px) {
+  #withdraw .withdraw-secondary-grid { grid-template-columns:1fr; }
+  #withdraw .withdraw-metrics-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:680px) {
+  #withdraw .withdraw-shell { padding:12px; }
+  #withdraw .withdraw-route { padding:14px; gap:13px; }
+  #withdraw .withdraw-route-header h2 { font-size:18px; }
+  #withdraw .withdraw-route-header p { font-size:11px; }
+  #withdraw .withdraw-input-wrap { height:56px; }
+  #withdraw .withdraw-input-wrap input { font-size:20px; }
+  #withdraw .withdraw-metrics-grid,
+  #withdraw .withdraw-winance-transfer .withdraw-metrics-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:390px) {
+  #withdraw .withdraw-metrics-grid,
+  #withdraw .withdraw-winance-transfer .withdraw-metrics-grid { grid-template-columns:1fr; }
+  #withdraw .withdraw-panel-heading { align-items:flex-start; }
+  #withdraw .withdraw-exchange-label { font-size:9px; padding:6px 8px; }
+}
+
+/* Final override: retire legacy grid rules from earlier calculator versions. */
+#withdraw #withdrawCalculators.withdraw-grid {
+  display:flex !important; flex-direction:column !important;
+  grid-template-columns:none !important; align-items:stretch !important;
+  width:100%; gap:18px;
+}
+#withdraw .withdraw-secondary-grid { display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+#withdraw .withdraw-secondary-grid > .withdraw-route { width:auto; }
+#withdraw .withdraw-secondary-grid .withdraw-metrics-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+@media(max-width:1050px) {
+  #withdraw .withdraw-secondary-grid { grid-template-columns:1fr !important; }
+}
+@media(max-width:390px) {
+  #withdraw .withdraw-secondary-grid .withdraw-metrics-grid { grid-template-columns:1fr; }
+}
