@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cashflow-global-design-20261128-1';
+const CACHE_NAME = 'cashflow-all-themes-fixed-20261128-2';
 const APP_SHELL = [
   '/',
   '/index.html',
