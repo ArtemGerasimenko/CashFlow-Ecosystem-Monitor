@@ -402,8 +402,8 @@ function renderWithdrawalCalculators(snapshot){
   root.innerHTML=`
     <article class="withdraw-card"><div class="withdraw-card-top"><h3>ECR → USDT</h3><span class="withdraw-tag">BlackBit</span></div>
       ${field("calcEcrTarget","Сколько USDT нужно получить",500,"USDT")}
-      <div class="withdraw-stats">${stat("Курс продажи ECR","calcEcrRate","USDT / ECR")}${stat("ECR к продаже","calcEcrAmount","ECR")}${stat("Получите после продажи","calcEcrNet","USDT")}</div>
-      <p class="withdraw-note" id="calcEcrNote">Расчёт по лучшей цене BUY стакана BlackBit. Торговая комиссия 0,1% учитывается автоматически.</p>
+      <div class="withdraw-stats">${stat("Курс продажи ECR","calcEcrRate","USDT / ECR")}${stat("ECR к продаже","calcEcrAmount","ECR")}${stat("Торговая комиссия 0,1%","calcEcrFee","USDT")}${stat("Вывод BlackBit · лимит 502","calcEcrBbPrincipal","USDT")}${stat("Комиссия вывода BlackBit","calcEcrBbWithdrawFee","USDT")}${stat("Вывод Winance · лимит 5 000","calcEcrWinPrincipal","USDT")}${stat("Комиссия вывода Winance","calcEcrWinWithdrawFee","USDT")}${stat("Остаток лимита BlackBit","calcEcrBbLimitLeft","USDT")}${stat("Итого к получению","calcEcrNet","USDT")}</div>
+      <p class="withdraw-note" id="calcEcrNote">Учтены торговая комиссия BlackBit 0,1% и две отдельные комиссии вывода TRC-20: BlackBit → Winance и Winance → кошелёк, каждая 3 USDT + 1%.</p>
     </article>
     <article class="withdraw-card"><div class="withdraw-card-top"><h3>ERUB → USDT</h3><span class="withdraw-tag">Winance</span></div>
       ${field("calcErubUsdtTarget","Сколько USDT нужно получить",500,"USDT")}
@@ -417,11 +417,32 @@ function renderWithdrawalCalculators(snapshot){
     </article>`;
   const update=()=>{
     const target=Math.max(0,Number($("calcEcrTarget")?.value)||0);
-    const ecrGross=target;
+    const ecrTradeFeeRate=0.001;
+    // Withdrawal fees are charged additionally from the account balance, not deducted from the withdrawal principal.
+    const winanceSend=target; // principal Winance sends to external wallet
+    const winanceWithdrawFee=target>0?3+target*0.01:0;
+    const winanceBalanceNeeded=winanceSend+winanceWithdrawFee;
+    const blackbitSend=winanceBalanceNeeded; // principal BlackBit sends to Winance
+    const blackbitWithdrawFee=blackbitSend>0?3+blackbitSend*0.01:0;
+    const ecrNetNeeded=blackbitSend+blackbitWithdrawFee; // balance needed after ECR sale, before BlackBit trading fee
+    const ecrGross=target>0?ecrNetNeeded/(1-ecrTradeFeeRate):0;
+    const ecrTradeFee=ecrGross*ecrTradeFeeRate;
+    const bbLimit=502, winanceLimit=5000;
+    const bbLimitLeft=bbLimit-blackbitSend;
+    const withinLimits=blackbitSend<=bbLimit+1e-9 && winanceSend<=winanceLimit+1e-9;
+    const maxWalletAfterLimits=(bbLimit-3)/1.01;
+    const ecrQty=bbRate>0?ecrGross/bbRate:NaN;
     $("calcEcrRate").textContent=`${fmt(bbRate,6)} USDT / ECR`;
-    $("calcEcrAmount").textContent=`${fmt(bbRate>0?ecrGross/bbRate:NaN,8)} ECR`;
-    $("calcEcrNet").textContent=`${fmt(ecrGross*(1-0.001),2)} USDT`;
-    $("calcEcrNote").textContent=bbRate>0?`Для продажи на ${fmt(target,2)} USDT потребуется ${fmt(ecrGross/bbRate,8)} ECR. Торговая комиссия BlackBit 0,1%: ${fmt(ecrGross*0.001,4)} USDT; после продажи останется ${fmt(ecrGross*(1-0.001),2)} USDT.`:"Курс BlackBit пока недоступен — расчёт обновится после получения стакана.";
+    $("calcEcrAmount").textContent=`${fmt(ecrQty,8)} ECR`;
+    $("calcEcrFee").textContent=`${fmt(ecrTradeFee,8)} USDT`;
+    $("calcEcrBbPrincipal").textContent=`${fmt(blackbitSend,8)} / 502 USDT`;
+    $("calcEcrBbWithdrawFee").textContent=`${fmt(blackbitWithdrawFee,8)} USDT`;
+    $("calcEcrWinPrincipal").textContent=`${fmt(winanceSend,8)} / 5 000 USDT`;
+    $("calcEcrWinWithdrawFee").textContent=`${fmt(winanceWithdrawFee,8)} USDT`;
+    $("calcEcrBbLimitLeft").textContent=`${fmt(bbLimitLeft,8)} USDT`;
+    $("calcEcrBbLimitLeft").style.color=bbLimitLeft>=-1e-9?"var(--green)":"var(--red)";
+    $("calcEcrNet").textContent=`${fmt(target,2)} USDT`;
+    $("calcEcrNote").textContent=bbRate>0?(withinLimits?`Лимиты соблюдены. Комиссии списываются дополнительно с баланса, не уменьшая сумму вывода. BlackBit отправляет ${fmt(blackbitSend,8)} USDT (лимит 502), отдельно списывает комиссию ${fmt(blackbitWithdrawFee,8)} USDT. Winance отправляет ${fmt(winanceSend,8)} USDT (лимит 5 000), отдельно списывает комиссию ${fmt(winanceWithdrawFee,8)} USDT. Для этого нужно иметь после продажи ECR ${fmt(ecrNetNeeded,8)} USDT; максимум на кошелёк при лимите BlackBit — ${fmt(maxWalletAfterLimits,2)} USDT.`:`ЛИМИТ BLACKBIT ПРЕВЫШЕН: требуется вывести ${fmt(blackbitSend,8)} USDT при лимите 502 USDT. Комиссия ${fmt(blackbitWithdrawFee,8)} USDT списывается отдельно с баланса. Максимум на кошелёк при лимите BlackBit — ${fmt(maxWalletAfterLimits,2)} USDT. Уменьши целевую сумму.`):"Курс BlackBit пока недоступен — расчёт обновится после получения стакана.";
 
     const usdtTarget=Math.max(0,Number($("calcErubUsdtTarget")?.value)||0);
     const withdrawalNet=usdtTarget>0?Math.max(0,(usdtTarget-3)/1.01):0;

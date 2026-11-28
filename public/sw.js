@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cashflow-premium-terminal-20261128';
+const CACHE_NAME = 'cashflow-withdraw-fees-charged-extra-20261128';
 const APP_SHELL = [
   '/',
   '/index.html',
