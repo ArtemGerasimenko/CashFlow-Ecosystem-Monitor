@@ -710,3 +710,39 @@ footer{border-top:1px solid var(--line);color:var(--muted);padding:18px 24px;tex
 @media(max-width:1100px){#withdrawCalculators.withdraw-grid{grid-template-columns:1fr}#withdrawCalculators>.withdraw-card:first-child{grid-column:auto}#withdrawCalculators>.withdraw-card:first-child .withdraw-stage .withdraw-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){#withdrawCalculators>.withdraw-card:first-child .withdraw-stage-grid{grid-template-columns:1fr}#withdrawCalculators>.withdraw-card:first-child .withdraw-stage .withdraw-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.withdraw-stat strong{font-size:12px}}
 @media(max-width:380px){#withdrawCalculators>.withdraw-card:first-child .withdraw-stage .withdraw-stats{grid-template-columns:1fr}.withdraw-stat{padding:9px}}
+
+
+/* Definitive withdrawal calculator layout — cache-busted release 2026-11-28 */
+#withdrawCalculators.withdraw-grid{
+  display:grid !important;
+  grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  align-items:stretch; gap:14px; width:100%;
+}
+#withdrawCalculators>.withdraw-card:first-child{grid-column:1 / -1 !important;}
+#withdrawCalculators>.withdraw-card:first-child .withdraw-stage-grid{
+  display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:14px;
+}
+#withdrawCalculators>.withdraw-card:first-child .withdraw-stage .withdraw-stats{
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px;
+}
+#withdrawCalculators .withdraw-stage,#withdrawCalculators .withdraw-stat{min-width:0;}
+#withdrawCalculators .withdraw-stat strong{
+  overflow-wrap:anywhere; word-break:normal; line-height:1.4;
+  font-size:clamp(12px, .9vw, 14px); font-variant-numeric:tabular-nums;
+}
+#withdrawCalculators .withdraw-stat span{line-height:1.35;overflow-wrap:break-word;}
+#withdrawCalculators .withdraw-final-total{grid-column:1 / -1;}
+@media(max-width:1100px){
+  #withdrawCalculators.withdraw-grid{grid-template-columns:1fr !important;}
+  #withdrawCalculators>.withdraw-card:first-child{grid-column:auto !important;}
+}
+@media(max-width:760px){
+  #withdrawCalculators>.withdraw-card:first-child .withdraw-stage-grid{grid-template-columns:1fr;}
+  #withdrawCalculators>.withdraw-card:first-child .withdraw-stage .withdraw-stats{grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+@media(max-width:420px){
+  #withdrawCalculators .withdraw-card{padding:12px;}
+  #withdrawCalculators .withdraw-stage .withdraw-stats,
+  #withdrawCalculators .withdraw-stats{grid-template-columns:1fr !important;}
+  #withdrawCalculators .withdraw-stat{min-height:52px;padding:10px;}
+}

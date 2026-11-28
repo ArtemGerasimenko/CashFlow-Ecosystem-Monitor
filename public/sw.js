@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cashflow-monitor-fee-layout-theme-20261128';
+const CACHE_NAME = 'cashflow-monitor-layoutfix3-20261128';
 const APP_SHELL = [
   '/',
   '/index.html',
