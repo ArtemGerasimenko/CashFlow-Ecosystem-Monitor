@@ -694,3 +694,19 @@ footer{border-top:1px solid var(--line);color:var(--muted);padding:18px 24px;tex
 :root[data-theme="light"] :is(.source-detail,.quote-box,.market-metrics>div){color:var(--text)}
 :root[data-theme="light"] .notice{background:#fff7e6;border-color:#e7c982;color:#73551b}
 :root[data-theme="dark"] .notice{color:#f8d997}
+
+
+/* Withdrawal calculator layout refinement: give the multi-stage route enough room. */
+#withdrawCalculators.withdraw-grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+#withdrawCalculators>.withdraw-card:first-child{grid-column:1/-1}
+#withdrawCalculators>.withdraw-card:first-child .withdraw-stage-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#withdrawCalculators>.withdraw-card:first-child .withdraw-stage .withdraw-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+.withdraw-stat{overflow:hidden}
+.withdraw-stat span{line-height:1.35;overflow-wrap:normal;word-break:normal}
+.withdraw-stat strong{font-size:clamp(11px,0.85vw,13px);line-height:1.4;overflow-wrap:normal;word-break:normal;font-variant-numeric:tabular-nums}
+.withdraw-final-total .withdraw-stat strong{white-space:normal}
+.withdraw-final-total.is-invalid .withdraw-stat{border-color:color-mix(in srgb,var(--red) 48%,var(--line));background:color-mix(in srgb,var(--red) 9%,var(--soft))}
+.withdraw-final-total.is-invalid .withdraw-stat strong{color:var(--red)}
+@media(max-width:1100px){#withdrawCalculators.withdraw-grid{grid-template-columns:1fr}#withdrawCalculators>.withdraw-card:first-child{grid-column:auto}#withdrawCalculators>.withdraw-card:first-child .withdraw-stage .withdraw-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){#withdrawCalculators>.withdraw-card:first-child .withdraw-stage-grid{grid-template-columns:1fr}#withdrawCalculators>.withdraw-card:first-child .withdraw-stage .withdraw-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.withdraw-stat strong{font-size:12px}}
+@media(max-width:380px){#withdrawCalculators>.withdraw-card:first-child .withdraw-stage .withdraw-stats{grid-template-columns:1fr}.withdraw-stat{padding:9px}}

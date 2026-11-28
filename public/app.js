@@ -449,7 +449,9 @@ function renderWithdrawalCalculators(snapshot){
     $("calcEcrWinWithdrawFee").textContent=`${fmt(winanceWithdrawFee,8)} USDT`;
     $("calcEcrBbLimitLeft").textContent=`${fmt(bbLimitLeft,8)} USDT`;
     $("calcEcrBbLimitLeft").style.color=bbLimitLeft>=-1e-9?"var(--green)":"var(--red)";
-    $("calcEcrNet").textContent=`${fmt(target,2)} USDT`;
+    const finalTotal=$("calcEcrNet")?.closest(".withdraw-final-total");
+    if(finalTotal) finalTotal.classList.toggle("is-invalid",!withinLimits);
+    $("calcEcrNet").textContent=withinLimits?`${fmt(target,2)} USDT`:`Недоступно · максимум ${fmt(maxWalletAfterLimits,2)} USDT`;
     $("calcEcrNote").textContent=bbRate>0?(withinLimits?`Лимиты соблюдены. Комиссии списываются дополнительно с баланса, не уменьшая сумму вывода. BlackBit отправляет ${fmt(blackbitSend,8)} USDT (лимит 502), отдельно списывает комиссию ${fmt(blackbitWithdrawFee,8)} USDT. Winance отправляет ${fmt(winanceSend,8)} USDT (лимит 5 000), отдельно списывает комиссию ${fmt(winanceWithdrawFee,8)} USDT. Для этого нужно иметь после продажи ECR ${fmt(ecrNetNeeded,8)} USDT; максимум на кошелёк при лимите BlackBit — ${fmt(maxWalletAfterLimits,2)} USDT.`:`ЛИМИТ BLACKBIT ПРЕВЫШЕН: требуется вывести ${fmt(blackbitSend,8)} USDT при лимите 502 USDT. Комиссия ${fmt(blackbitWithdrawFee,8)} USDT списывается отдельно с баланса. Максимум на кошелёк при лимите BlackBit — ${fmt(maxWalletAfterLimits,2)} USDT. Уменьши целевую сумму.`):"Курс BlackBit пока недоступен — расчёт обновится после получения стакана.";
 
     const usdtTarget=Math.max(0,Number($("calcErubUsdtTarget")?.value)||0);
