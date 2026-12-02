@@ -1,6 +1,16 @@
 const $ = id => document.getElementById(id);
 const API_BASE = "/api";
 const esc = value => String(value ?? "—").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+const formatUpdatedAt = value => {
+  if(!value) return "Время пока неизвестно";
+  const date=new Date(value);
+  if(Number.isNaN(date.getTime())) return String(value);
+  const now=new Date();
+  const sameDay=date.toDateString()===now.toDateString();
+  const datePart=sameDay?"Сегодня":date.toLocaleDateString("ru-RU",{day:"2-digit",month:"2-digit",year:"numeric"});
+  const timePart=date.toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+  return `${datePart} в ${timePart}`;
+};
 const num = value => {
   const n = Number(value);
   return Number.isFinite(n) ? n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:8}) : "—";
@@ -99,11 +109,7 @@ function renderRatesSources(snapshot){
       ? `${n.toLocaleString("ru-RU",{minimumFractionDigits:2,maximumFractionDigits:8})}${unit?` ${unit}`:""}`
       : "Курс пока недоступен";
   };
-  const time=(value)=>{
-    if(!value) return "—";
-    const date=new Date(value);
-    return Number.isNaN(date.getTime())?String(value):date.toLocaleString("ru-RU",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit"});
-  };
+  const time=(value)=>formatUpdatedAt(value);
   const card=(title,source,rows)=>{
     const checked=source?.data?.receivedAt||source?.checkedAt;
     if(!source?.ok){
@@ -288,7 +294,7 @@ function blackbitView(source){
   <p class="market-meta">Глубина стакана: до 100 уровней · 24ч статистика рассчитана по 15-минутным свечам${d.volumeQuote24h!==null&&d.volumeQuote24h!==undefined?"; объём в USDT оценочный":""} · Цена: ${esc(d.priceSource||"API")} · ${d.priceInsideSpread===false?"Цена вне текущего спреда — требуется проверка":"Цена согласуется со спредом"}</p>
   ${unifiedBook(bids,asks,"USDT","ECR",num,true,num(d.lastRate))}
   ${candleTable}
-  <p class="market-updated">Обновлено: ${esc(d.receivedAt||source.checkedAt||"—")}</p>`;
+  <p class="market-updated"><span class="updated-clock" aria-hidden="true">◷</span><span><b>Последнее обновление</b><strong>${esc(formatUpdatedAt(d.receivedAt||source.checkedAt))}</strong></span></p>`;
 }
 
 function lbankView(source){
@@ -314,7 +320,7 @@ function lbankView(source){
   <p class="market-meta">Спотовая пара ECR/USDT · Стакан: до 100 уровней · Публичный API, без подключения торгового аккаунта.</p>
   ${d.bids?.length&&d.asks?.length?unifiedBook(d.bids,d.asks,"USDT","ECR",num,false,num(d.lastRate)):'<section class="unified-book"><div class="ub-toolbar"><strong>Стакан заявок</strong><span class="ub-count">Нет данных</span></div><p class="muted">Стакан LBank временно недоступен.</p></section>'}
   ${candleTable}
-  <p class="market-updated">Обновлено: ${esc(d.receivedAt||source.checkedAt||"—")} · <a href="https://www.lbkpro.net/ru/trade/ecr_usdt" target="_blank" rel="noopener">Открыть торги на LBank ↗</a></p>`;
+  <p class="market-updated"><span class="updated-clock" aria-hidden="true">◷</span><span><b>Последнее обновление</b><strong>${esc(formatUpdatedAt(d.receivedAt||source.checkedAt))}</strong></span><a href="https://www.lbkpro.net/ru/trade/ecr_usdt" target="_blank" rel="noopener">Открыть торги ↗</a></p>`;
 }
 
 function winanceView(source){
@@ -422,7 +428,7 @@ function renderEcrComparison(snapshot){
         <div><span>Лучшая покупка · BID</span><strong>${bid?fmt(bid)+" USDT":"—"}</strong></div>
         <div><span>Изменение 24ч</span><strong class="ecr-24h-change ${changeClass}">${changeText}</strong></div>
       </div>
-      <small class="muted">Обновлено: ${esc(d.receivedAt||source?.checkedAt||"—")}</small>
+      <small class="muted">Последнее обновление: ${esc(formatUpdatedAt(d.receivedAt||source?.checkedAt))}</small>
     </article>`;
   };
   let verdict="";
@@ -919,7 +925,7 @@ async function load() {
     renderRatesSources(s);
     savedScroll=captureScrollPositions();
     $("overall").textContent="● Сервер работает"; $("overall").className="status ok";
-    $("updated").textContent=s.updatedAt?`Обновлено: ${new Date(s.updatedAt).toLocaleString("ru-RU")}`:"Ожидание первого обновления";
+    $("updated").textContent=s.updatedAt?`Последнее обновление: ${formatUpdatedAt(s.updatedAt)}`:"Ожидание первого обновления";
     const renderIfIdle=(id,html)=>{
       const root=$(id);
       if(root && !hasActiveFormControl(root)) root.innerHTML=html;

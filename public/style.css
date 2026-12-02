@@ -2463,3 +2463,12 @@ button,.btn{touch-action:manipulation}
 /* 24-hour market movement uses its own direction colors, independent of buy value. */
 .ecr-24h-change.is-better { color: var(--green)!important; }
 .ecr-24h-change.is-worse { color: var(--red)!important; }
+
+/* Clear, readable market refresh timestamp. */
+.market-updated{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--surface) 72%,transparent);font-size:12px;line-height:1.35}
+.market-updated .updated-clock{display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;border-radius:9px;background:color-mix(in srgb,var(--accent,var(--green)) 12%,var(--surface));font-size:20px}
+.market-updated>span:nth-child(2){display:grid;gap:3px;min-width:0}
+.market-updated b{font-size:11px;font-weight:600;color:var(--muted)}
+.market-updated strong{font-size:13px;font-weight:750;color:var(--text);font-variant-numeric:tabular-nums}
+.market-updated a{margin-left:auto;font-weight:650}
+@media(max-width:520px){.market-updated{gap:8px}.market-updated a{margin-left:38px}}
