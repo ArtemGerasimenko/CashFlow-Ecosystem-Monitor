@@ -53,7 +53,7 @@ async function api(path) {
   return payload;
 }
 function sourceCard(name,v) {
-  const labels={blackbit:"BlackBit",winance:"Winance",erub:"еРубль"};
+  const labels={blackbit:"BlackBit",lbank:"LBank",winance:"Winance",erub:"еРубль"};
   const status=v?.status||"нет статуса";
   return `<article class="card"><div class="source-name">${esc(labels[name]||name)}</div><div class="source-state ${v?.ok?"live":status==="error"?"error":""}">${esc(status)}</div><div class="muted">${esc(v?.message||(v?.ok?"Источник отвечает":"Нет данных"))}</div><div class="muted">${esc(v?.checkedAt||"")}</div></article>`;
 }
@@ -73,11 +73,16 @@ function renderRatesSources(snapshot){
     }
     return `<article class="card rate-source-card"><div class="source-name">${esc(title)}</div><div class="source-state live">● LIVE</div><div class="rate-rows">${rows.length?rows.map(row=>`<div class="rate-row"><span>${esc(row.label)}</span><strong>${esc(format(row.value,row.unit))}</strong></div>`).join(""):'<p class="muted">Котировки не найдены в ответе источника</p>'}</div><small class="muted">Обновлено: ${esc(source.data?.receivedAt||source.checkedAt||"—")}</small></article>`;
   };
-  const bb=sources.blackbit, win=sources.winance, erub=sources.erub;
+  const bb=sources.blackbit, lb=sources.lbank, win=sources.winance, erub=sources.erub;
   const bbRows=bb?.data?[
     {label:"ECR/USDT · последняя цена",value:bb.data.lastRate??bb.data.pair?.rate,unit:"USDT"},
     {label:"Лучшая покупка",value:bb.data.bestBid,unit:"USDT"},
     {label:"Лучшая продажа",value:bb.data.bestAsk,unit:"USDT"}
+  ]:[];
+  const lbRows=lb?.data?[
+    {label:"ECR/USDT · последняя цена",value:lb.data.lastRate,unit:"USDT"},
+    {label:"Изменение за 24 часа",value:lb.data.change24h,unit:"%"},
+    {label:"Объём за 24 часа",value:lb.data.volumeBase24h,unit:"ECR"}
   ]:[];
   const pairs=win?.data?.pairs||{};
   const winRows=[
@@ -91,6 +96,7 @@ function renderRatesSources(snapshot){
   }));
   root.innerHTML=[
     card("BlackBit",bb,bbRows),
+    card("LBank",lb,lbRows),
     card("Winance",win,winRows),
     card("еРубль",erub,erubRows)
   ].join("");
@@ -193,6 +199,32 @@ function blackbitView(source){
   ${unifiedBook(bids,asks,"USDT","ECR",num,true,num(d.lastRate))}
   ${candleTable}
   <p class="market-updated">Обновлено: ${esc(d.receivedAt||source.checkedAt||"—")}</p>`;
+}
+
+function lbankView(source){
+  if(!source?.ok) return `<div class="source-detail"><div class="source-state error">${esc(source?.status||"нет данных")}</div><p>${esc(source?.message||"LBank пока не вернул данные")}</p><small>Проверка: ${esc(source?.checkedAt||"—")}</small><p><a href="https://www.lbkpro.net/ru/trade/ecr_usdt" target="_blank" rel="noopener">Открыть ECR/USDT на LBank ↗</a></p></div>`;
+  const d=source.data||{};
+  const spread=d.spread??(Number(d.bestAsk)-Number(d.bestBid));
+  const spreadPct=Number(d.bestBid)>0&&Number.isFinite(Number(spread))?Number(spread)/Number(d.bestBid)*100:null;
+  const change=Number(d.change24h);
+  const selected=Number(candleSelections.get(candleKey("lbank","ecrUsdt"))??900);
+  const cached=candleDataCache.get(`${candleKey("lbank","ecrUsdt")}:${selected}`);
+  const candles=Array.isArray(cached)?cached:[];
+  const candleTable=`<div data-candle-panel data-candle-pair-name="ECR/USDT"><h3 data-candle-title>История ECR/USDT · ${candleLabel(selected)}</h3>${candleControls("lbank","ecrUsdt",900)}<div class="candle-results">${candles.length?candleRows(candles,"lbank",selected):'<p class="muted">История свечей загружается при открытии рынка</p>'}</div></div>`;
+  return `<div class="market-head"><div><div class="eyebrow">ПУБЛИЧНЫЕ ДАННЫЕ LBANK · SPOT</div><h2>ECR / USDT</h2></div><span class="live-pill">● LIVE</span></div>
+  <div class="bb-summary">
+    <div><span>Последняя цена</span><strong>${num(d.lastRate)} USDT</strong></div>
+    <div><span>Лучшая покупка</span><strong class="bid-label">${num(d.bestBid)} USDT</strong></div>
+    <div><span>Лучшая продажа</span><strong class="ask-label">${num(d.bestAsk)} USDT</strong></div>
+    <div><span>Спред</span><strong>${num(spread)} USDT</strong><small>${spreadPct===null?"—":spreadPct.toFixed(5)+"%"}</small></div>
+    <div><span>Изменение за 24 часа</span><strong class="${change>=0?"bid-label":"ask-label"}">${Number.isFinite(change)?`${change>0?"+":""}${change.toFixed(2)}%`:"—"}</strong></div>
+    <div><span>Объём за 24 часа</span><strong>${num(d.volumeBase24h)} ECR</strong><small>${num(d.volumeQuote24h)} USDT</small></div>
+    <div><span>Максимум / минимум 24ч</span><strong>${num(d.high24h)} / ${num(d.low24h)} USDT</strong></div>
+  </div>
+  <p class="market-meta">Спотовая пара ECR/USDT · Стакан: до 100 уровней · Публичный API, без подключения торгового аккаунта.</p>
+  ${d.bids?.length&&d.asks?.length?unifiedBook(d.bids,d.asks,"USDT","ECR",num,false,num(d.lastRate)):'<section class="unified-book"><div class="ub-toolbar"><strong>Стакан заявок</strong><span class="ub-count">Нет данных</span></div><p class="muted">Стакан LBank временно недоступен.</p></section>'}
+  ${candleTable}
+  <p class="market-updated">Обновлено: ${esc(d.receivedAt||source.checkedAt||"—")} · <a href="https://www.lbkpro.net/ru/trade/ecr_usdt" target="_blank" rel="noopener">Открыть торги на LBank ↗</a></p>`;
 }
 
 function winanceView(source){
@@ -570,8 +602,12 @@ async function load() {
     $("updated").textContent=s.updatedAt?`Обновлено: ${new Date(s.updatedAt).toLocaleString("ru-RU")}`:"Ожидание первого обновления";
     $("sources").innerHTML=Object.entries(s.sources||{}).map(([k,v])=>sourceCard(k,v)).join("")||'<div class="card">Источники ещё не опрошены</div>';
     // Rates are rendered above with actual quotes, not source-status placeholders.
-    $("winanceData").innerHTML=winanceView(s.sources?.winance); $("erubData").innerHTML=erubView(s.sources?.erub,s.sources?.winance);
+    $("lbankData").innerHTML=lbankView(s.sources?.lbank); $("winanceData").innerHTML=winanceView(s.sources?.winance); $("erubData").innerHTML=erubView(s.sources?.erub,s.sources?.winance);
     $("blackbitData").innerHTML=blackbitView(s.sources?.blackbit); bindErubCalculator();
+    $("lbankData").querySelectorAll("[data-candle-panel]").forEach(panel=>{
+      const source=panel.querySelector('[data-candle-source="lbank"][data-candle-interval="900"]');
+      if(source&&!candleSelections.has(candleKey("lbank","ecrUsdt"))) source.click();
+    });
     $("winanceData").querySelectorAll("[data-candle-panel]").forEach(panel=>{
       const source=panel.querySelector('[data-candle-source="winance"][data-candle-interval="900"]');
       const pair=panel.dataset.candlePairName;
