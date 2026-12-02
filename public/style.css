@@ -3717,3 +3717,61 @@ pre,code{max-width:100%;overflow-x:auto}
     transition-duration:.01ms!important;
   }
 }
+
+
+/* Winance pair-to-pair transition: normalize card and heading spacing. */
+#winanceData .winance-market-card{
+  box-sizing:border-box!important;
+  display:block!important;
+  min-height:0!important;
+  padding:14px 0 20px!important;
+  margin:12px 0!important;
+}
+#winanceData .winance-market-card + .winance-market-card{
+  padding-top:14px!important;
+  margin-top:12px!important;
+  border-top:1px solid var(--line)!important;
+}
+#winanceData .winance-market-card > .market-head{
+  display:flex!important;
+  align-items:flex-start!important;
+  justify-content:space-between!important;
+  gap:12px!important;
+  width:100%!important;
+  min-height:0!important;
+  height:auto!important;
+  margin:0 0 12px!important;
+  padding:0!important;
+}
+#winanceData .winance-market-card > .market-head > div{
+  display:block!important;
+  flex:1 1 auto!important;
+  min-width:0!important;
+  margin:0!important;
+  padding:0!important;
+}
+#winanceData .winance-market-card > .market-head .eyebrow{
+  display:block!important;
+  margin:0 0 5px!important;
+  padding:0!important;
+  line-height:1.35!important;
+}
+#winanceData .winance-market-card > .market-head h2{
+  display:block!important;
+  margin:0!important;
+  padding:0!important;
+  line-height:1.2!important;
+}
+#winanceData .winance-market-card > .market-head .live-pill{
+  flex:0 0 auto!important;
+  align-self:flex-start!important;
+  margin:0!important;
+}
+#winanceData .winance-market-card > .bb-summary{
+  margin:12px 0!important;
+}
+@media(max-width:650px){
+  #winanceData .winance-market-card{padding:12px 0 18px!important;margin:10px 0!important}
+  #winanceData .winance-market-card + .winance-market-card{padding-top:12px!important;margin-top:10px!important}
+  #winanceData .winance-market-card > .market-head{margin-bottom:10px!important}
+}
