@@ -81,3 +81,18 @@ BlackBit's ECR/USDT market card now mirrors the LBank market-stat fields: last p
 ## Winance ERUB 24-hour market statistics
 
 Both Winance spot pairs (ERUB/USDT and ERUB/RUB) now show the same core market-statistics fields as the other exchange cards: last price, best bid, best ask, spread, 24-hour change, 24-hour base volume, estimated quote volume, 24-hour high/low, and minimum order size. The 24-hour change/high/low/base volume are calculated from the latest 15-minute public candles. Quote volume is an estimate calculated as candle base volume multiplied by each candle close; it is labelled as an estimate in the UI. If the exchange returns insufficient candle history, unavailable statistics remain blank rather than being fabricated.
+
+
+## Collapsible market candle history
+
+Historical candle panels for all four pairs (BlackBit ECR/USDT, LBank ECR/USDT, Winance ERUB/USDT and Winance ERUB/RUB) are collapsed by default. Users can expand or collapse each pair independently. Candle data is requested only when the user opens a history panel and selects an interval; live tickers and order books continue refreshing independently. Expanded/collapsed state is preserved across the monitor's 10-second re-render cycle for the current page session.
+
+
+## ECR comparison page — clearer ERUB-style layout (2026-12-02)
+
+- Reorganized ECR/USDT comparison into a numbered purchase section matching the ERUB comparison layout.
+- Compares BlackBit and LBank by the live best ASK and shows how much ECR one USDT buys at each exchange.
+- Highlights the more favorable venue and the ECR advantage for the same USDT amount.
+- Added a USDT-denominated purchase calculator with live recalculation.
+- Kept detailed market metrics for both exchanges in a separate section below the main comparison.
+- Estimates use the best visible ASK only; fees, order-book depth and slippage are not included.
