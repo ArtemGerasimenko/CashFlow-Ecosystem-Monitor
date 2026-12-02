@@ -1,10 +1,10 @@
-const CACHE_NAME = 'cashflow-monitor-audit-fixes-20261202-2';
+const CACHE_NAME = 'cashflow-ecr-change24h-shared-20261202-v2';
 const APP_SHELL = [
   '/',
   '/index.html',
-  '/style.css?v=20261202-readable-update-time',
-  '/app.js?v=20261202-restore-blackbit-stats',
-  '/app-install.js?v=20261202-market-refresh5s-colors3',
+  '/style.css?v=20261202-winance-erub-sync3',
+  '/app.js?v=20261202-winance-erub-sync3',
+  '/app-install.js?v=20261202-winance-erub-sync3',
   '/manifest.webmanifest',
   '/icons/icon-192.png',
   '/icons/icon-512.png'

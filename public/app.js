@@ -12,7 +12,6 @@ const formatUpdatedAt = value => {
   return `${datePart} в ${timePart}`;
 };
 const num = value => {
-  if (value === null || value === undefined || value === "") return "—";
   const n = Number(value);
   return Number.isFinite(n) ? n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:8}) : "—";
 };
@@ -301,13 +300,9 @@ function blackbitView(source){
 function lbankView(source){
   if(!source?.ok) return `<div class="source-detail"><div class="source-state error">${esc(source?.status||"нет данных")}</div><p>${esc(source?.message||"LBank пока не вернул данные")}</p><small>Проверка: ${esc(source?.checkedAt||"—")}</small><p><a href="https://www.lbkpro.net/ru/trade/ecr_usdt" target="_blank" rel="noopener">Открыть ECR/USDT на LBank ↗</a></p></div>`;
   const d=source.data||{};
-  const spread=Number(d.bestBid)>0&&Number(d.bestAsk)>0
-    ? Number(d.bestAsk)-Number(d.bestBid)
-    : null;
-  const spreadPct=Number(d.bestBid)>0&&spread!==null&&Number.isFinite(spread)?spread/Number(d.bestBid)*100:null;
-  const change=d.change24h===null||d.change24h===undefined||d.change24h===""
-    ? null
-    : Number(d.change24h);
+  const spread=d.spread??(Number(d.bestAsk)-Number(d.bestBid));
+  const spreadPct=Number(d.bestBid)>0&&Number.isFinite(Number(spread))?Number(spread)/Number(d.bestBid)*100:null;
+  const change=Number(d.change24h);
   const selected=Number(candleSelections.get(candleKey("lbank","ecrUsdt"))??900);
   const cached=candleDataCache.get(`${candleKey("lbank","ecrUsdt")}:${selected}`);
   const candles=Array.isArray(cached)?cached:[];
@@ -318,7 +313,7 @@ function lbankView(source){
     <div><span>Лучшая покупка</span><strong class="bid-label">${num(d.bestBid)} USDT</strong></div>
     <div><span>Лучшая продажа</span><strong class="ask-label">${num(d.bestAsk)} USDT</strong></div>
     <div><span>Спред</span><strong>${num(spread)} USDT</strong><small>${spreadPct===null?"—":spreadPct.toFixed(5)+"%"}</small></div>
-    <div><span>Изменение за 24 часа</span><strong class="${change>0?"bid-label":change<0?"ask-label":""}">${change!==null&&Number.isFinite(change)?`${change>0?"+":""}${change.toFixed(2)}%`:"—"}</strong></div>
+    <div><span>Изменение за 24 часа</span><strong class="${change>=0?"bid-label":"ask-label"}">${Number.isFinite(change)?`${change>0?"+":""}${change.toFixed(2)}%`:"—"}</strong></div>
     <div><span>Объём за 24 часа</span><strong>${num(d.volumeBase24h)} ECR</strong><small>${num(d.volumeQuote24h)} USDT</small></div>
     <div><span>Максимум / минимум 24ч</span><strong>${num(d.high24h)} / ${num(d.low24h)} USDT</strong></div>
   </div>
@@ -372,8 +367,14 @@ function renderEcrComparison(snapshot){
   if(!root || hasActiveFormControl(root)) return;
   const sources=snapshot?.sources||{};
   const bb=sources.blackbit, lb=sources.lbank;
-  // The ECR comparison uses only live ASK/BID prices; 24h statistics belong
-  // to the individual exchange market panels, not this comparison view.
+  // Use exactly the same field as the working BlackBit/LBank market panels.
+  // The backend already provides the exchange 24h change (or its candle fallback).
+  const readMarketChange24h=source=>{
+    const value=source?.data?.change24h;
+    if(value===null||value===undefined||value==="") return null;
+    const parsed=Number(value);
+    return Number.isFinite(parsed)?parsed:null;
+  };
   const numeric=v=>v!==null&&v!==undefined&&v!==""&&Number.isFinite(Number(v))&&Number(v)>0?Number(v):null;
   const getAsk=source=>{
     if(!source?.ok) return null;
@@ -408,6 +409,7 @@ function renderEcrComparison(snapshot){
   const priceCard=(name,source,ask,bid,otherAsk,side)=>{
     const live=!!source?.ok;
     const d=source?.data||{};
+    const change24h=readMarketChange24h(source);
     const comparable=!!(ask&&otherAsk);
     const favorable=comparable&&ask<otherAsk;
     const lessFavorable=comparable&&ask>otherAsk;
@@ -430,6 +432,7 @@ function renderEcrComparison(snapshot){
       </div>
       <div class="ecr-price-details">
         <div><span>Лучшая покупка · BID</span><strong>${bid?fmt(bid)+" USDT":"—"}</strong></div>
+        <div><span>Изменение 24ч</span><strong class="${change24h===null?"":change24h>0?"bid-label":change24h<0?"ask-label":""}">${change24h===null?"—":`${change24h>0?"+":""}${fmt(change24h,2)}%`}</strong><small>${esc(d.stats24h?.source||d.stats24hSource||"Источник: change24h")}</small></div>
       </div>
       <small class="muted">Последнее обновление: ${esc(formatUpdatedAt(d.receivedAt||source?.checkedAt))}</small>
     </article>`;
@@ -895,16 +898,13 @@ function renderWithdrawalCalculators(snapshot){
     if(result) result.classList.toggle("is-pending",!(blackbitRate>0));
 
     const usdtTarget=Math.max(0,Number($("calcErubUsdtTarget")?.value)||0);
-    // Input is the desired net wallet receipt. Reverse the withdrawal fee
-    // first, then gross up the ERUB sale for Winance's 0.2% trade commission.
-    const erubUsdtWithdrawGross=usdtTarget>0?(usdtTarget+3)/0.99:0;
-    const erubUsdtWithdrawFee=usdtTarget>0?3+erubUsdtWithdrawGross*0.01:0;
-    const erubUsdtTradeGross=usdtTarget>0?erubUsdtWithdrawGross/(1-0.002):0;
-    const erubUsdtAmount=erubUsdtRate>0?erubUsdtTradeGross/erubUsdtRate:NaN;
+    const erubUsdtAmount=erubUsdtRate>0?usdtTarget/erubUsdtRate:NaN;
+    const erubUsdtNet=usdtTarget>0?Math.max(0,(usdtTarget-3)/1.01):0;
+    const erubUsdtFee=usdtTarget-erubUsdtNet;
     set("calcErubUsdtRate",`${format(erubUsdtRate,6)} USDT / ERUB`);
     set("calcErubUsdtAmount",`${format(erubUsdtAmount,8)} ERUB`);
-    set("calcErubUsdtFee",`${format(erubUsdtWithdrawFee,8)} USDT`);
-    set("calcErubUsdtNet",`${format(usdtTarget,8)} USDT`);
+    set("calcErubUsdtFee",`${format(erubUsdtFee,8)} USDT`);
+    set("calcErubUsdtNet",`${format(erubUsdtNet,8)} USDT`);
 
     const rubAmount=Math.max(0,Number($("calcErubRubGross")?.value)||0);
     const rubFee=rubAmount*0.05;
