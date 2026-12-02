@@ -500,8 +500,27 @@ function updateEcrComparisonAmount(input){
   saving.innerHTML=`Для покупки ${quantity} ECR экономия составит <b>${formatted} USDT</b>`;
 }
 
+function captureErubInputsFromDom(){
+  const values=window.__erubInputValues||(window.__erubInputValues={convert:"",buyUsdt:"",buyRub:""});
+  const fields=[
+    ["erubConvertAmount","convert"],
+    ["erubBuyUsdt","buyUsdt"],
+    ["erubBuyRub","buyRub"]
+  ];
+  for(const [id,key] of fields){
+    const field=$(id);
+    if(field) values[key]=field.value;
+  }
+}
+
 function erubView(source, winanceSource){
-  if(!source?.ok) return `<div class="source-detail"><div class="source-state error">${esc(source?.status||"нет данных")}</div><p>${esc(source?.message||"eRub пока не вернул данные")}</p><small>Проверка: ${esc(source?.checkedAt||"—")}</small></div>`;
+  if(source?.ok){
+    window.__erubLastGoodSource=source;
+    window.__erubLatest=source;
+  } else {
+    source=window.__erubLastGoodSource||source;
+    if(!source?.ok) return `<div class="source-detail"><div class="source-state error">${esc(source?.status||"нет данных")}</div><p>${esc(source?.message||"eRub пока не вернул данные")}</p><small>Проверка: ${esc(source?.checkedAt||"—")}</small></div>`;
+  }
   const d=source.data||{};
   window.__erubLatest=source;
   const erubInputs=window.__erubInputValues||(window.__erubInputValues={convert:"",buyUsdt:"",buyRub:""});
@@ -893,7 +912,10 @@ async function load() {
     renderIfIdle("lbankData",lbankView(s.sources?.lbank));
     renderIfIdle("winanceData",winanceView(s.sources?.winance));
     const erubIdle=!hasActiveFormControl($("erubData"));
-    if(erubIdle) $("erubData").innerHTML=erubView(s.sources?.erub,s.sources?.winance);
+    if(erubIdle){
+      captureErubInputsFromDom();
+      $("erubData").innerHTML=erubView(s.sources?.erub,s.sources?.winance);
+    }
     renderIfIdle("blackbitData",blackbitView(s.sources?.blackbit));
     if(erubIdle) bindErubCalculator();
     renderEcrComparison(s);
@@ -956,13 +978,20 @@ function updateErubConverter(usdtRate,rubRate){
   $("erubConvertRubBase").textContent=format(rubBase,2,"RUB");
   $("erubConvertRub").textContent=format(rubBonus,2,"RUB");
 }
+function saveErubInputValue(target){
+  if(!target?.id) return;
+  const values=window.__erubInputValues||(window.__erubInputValues={convert:"",buyUsdt:"",buyRub:""});
+  if(target.id==="erubConvertAmount") values.convert=target.value;
+  if(target.id==="erubBuyUsdt") values.buyUsdt=target.value;
+  if(target.id==="erubBuyRub") values.buyRub=target.value;
+}
 document.addEventListener("input",event=>{
-  if(event.target?.id==="erubConvertAmount") (window.__erubInputValues||(window.__erubInputValues={})).convert=event.target.value;
-  if(event.target?.id==="erubBuyUsdt") (window.__erubInputValues||(window.__erubInputValues={})).buyUsdt=event.target.value;
-  if(event.target?.id==="erubBuyRub") (window.__erubInputValues||(window.__erubInputValues={})).buyRub=event.target.value;
+  saveErubInputValue(event.target);
   if(event.target?.id==="ecrCompareAmount") updateEcrComparisonAmount(event.target);
   if(event.target?.id==="ecrBuyWithUsdt"||event.target?.id==="ecrBuyAmount") updateEcrPurchaseConverter();
   if(event.target?.id==="erubBuyUsdt") bindErubCalculator();
   if(event.target?.id==="erubBuyRub") bindErubCalculator();
   if(event.target?.id==="erubConvertAmount") bindErubCalculator();
 });
+document.addEventListener("change",event=>saveErubInputValue(event.target));
+document.addEventListener("focusout",event=>saveErubInputValue(event.target),true);

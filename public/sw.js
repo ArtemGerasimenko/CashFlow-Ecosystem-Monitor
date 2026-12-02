@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cashflow-erub-bold-input-20261202-1';
+const CACHE_NAME = 'cashflow-erub-dom-preserve-20261202-3';
 const APP_SHELL = [
   '/',
   '/index.html',
