@@ -41,7 +41,7 @@ async function handler(req,res) {
       res.setHeader("Allow", isRefresh ? "GET, POST" : "GET");
       return send(res,405,{error:"Method not allowed"});
     }
-    if (url.pathname === "/api/health") return send(res,200,{ok:true,service:"CashFlow Ecosystem Monitor",pollIntervalMs:config.pollIntervalMs,now:new Date().toISOString()});
+    if (url.pathname === "/api/health") return send(res,200,{ok:true,service:"CashFlow Ecosystem Monitor",pollIntervalMs:config.standardPollIntervalMs,fastPollIntervalMs:config.fastPollIntervalMs,standardPollIntervalMs:config.standardPollIntervalMs,statsPollIntervalMs:config.statsPollIntervalMs,historyCacheMs:config.historyCacheMs,now:new Date().toISOString()});
     if (url.pathname === "/api/status") return send(res,200,getSnapshot());
     if (url.pathname === "/api/candles") {
       const source = url.searchParams.get("source");

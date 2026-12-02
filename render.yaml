@@ -14,8 +14,14 @@ services:
     envVars:
       - key: NODE_VERSION
         value: 20
-      - key: POLL_INTERVAL_MS
+      - key: FAST_POLL_INTERVAL_MS
+        value: 5000
+      - key: STANDARD_POLL_INTERVAL_MS
         value: 10000
+      - key: STATS_POLL_INTERVAL_MS
+        value: 30000
+      - key: MARKET_HISTORY_CACHE_MS
+        value: 300000
       - key: HISTORY_RETENTION_DAYS
         value: 30
       - key: MAX_HISTORY_ITEMS

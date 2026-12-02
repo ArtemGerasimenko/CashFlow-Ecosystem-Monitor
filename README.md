@@ -14,14 +14,18 @@ npm start
 Open `http://localhost:8080`.
 
 ## Environment
-`PORT`, `POLL_INTERVAL_MS`, `HISTORY_RETENTION_DAYS`, `DATA_DIR`, `BLACKBIT_BASE_URL`, `WINANCE_BASE_URL`.
+`PORT`, `FAST_POLL_INTERVAL_MS`, `STANDARD_POLL_INTERVAL_MS`, `STATS_POLL_INTERVAL_MS`, `MARKET_HISTORY_CACHE_MS`, legacy `POLL_INTERVAL_MS`, `HISTORY_RETENTION_DAYS`, `DATA_DIR`, `BLACKBIT_BASE_URL`, `WINANCE_BASE_URL`.
 
 ## Monitor display rules
 - BlackBit and Winance order books are normalized and sorted before display: SELL/ASK (red) descending, BUY/BID (green) ascending.
 - Best bid is the maximum BUY price; best ask is the minimum SELL price, independent of display order.
 - Candle intervals exposed by the API: 1m, 5m, 15m, 1h, 4h, 1d. 30m and 12h are disabled.
 - Candle tables display local date and time for every interval, including daily candles.
-- Market polling uses `POLL_INTERVAL_MS`; Render is configured for 10 seconds.
+- Fast exchange market data (BlackBit and LBank price/order book): every 5 seconds.
+- Standard market data (Winance ERUB/USDT, Winance ERUB/RUB, and eRub): every 10 seconds.
+- 24-hour candle-derived statistics: refreshed every 30 seconds; Winance daily summary candles are cached for 5 minutes.
+- Browser clients read the central server snapshot every 5 seconds; they do not independently poll exchange APIs.
+- Candle history endpoints are requested only when the user opens a history section.
 
 
 ## Order-book consistency
@@ -39,7 +43,7 @@ The monitor includes the LBank spot pair `ecr_usdt` using public market-data end
 - Order book (`/v2/depth.do`)
 - K-lines (`/v2/kline.do`)
 
-The default API host is `https://api.lbkex.com`. Set `LBANK_API_BASE` to override it. The adapter also retries against `https://api.lbank.info` if the primary host is unavailable. No API key or private trading permission is used. Market snapshots follow the monitor polling interval (10 seconds by default).
+The default API host is `https://api.lbkex.com`. Set `LBANK_API_BASE` to override it. The adapter also retries against `https://api.lbank.info` if the primary host is unavailable. No API key or private trading permission is used. Market price/order-book snapshots refresh every 5 seconds; 24-hour ticker summary fields are presented on a 30-second cadence. Candle history is loaded separately on demand.
 The trading-page link shown in the UI is https://www.lbkpro.net/ru/trade/ecr_usdt.
 
 
@@ -101,3 +105,19 @@ Historical candle panels for all four pairs (BlackBit ECR/USDT, LBank ECR/USDT, 
 ## ECR comparison layout rollback
 
 Restored the previous ECR comparison layout with separate BlackBit and LBank market cards, the live best-ASK winner panel, and the ECR quantity-based savings field. This rollback applies only to the ECR comparison section; other monitor features remain unchanged.
+
+
+## Tiered market refresh (2026-12-02)
+
+- BlackBit ECR/USDT and LBank ECR/USDT live prices and order books refresh every 5 seconds.
+- Winance ERUB/USDT, Winance ERUB/RUB, and eRub reference rates refresh every 10 seconds.
+- Candle-derived 24-hour statistics refresh every 30 seconds; Winance daily summary history is cached for 5 minutes.
+- Browser clients poll the central `/api/status` snapshot every 5 seconds; upstream exchange polling remains centralized on the server.
+- History candles remain on-demand and are fetched when a history panel is opened, not on every market refresh.
+- Source refreshes do not overlap; failed requests retain explicit error status and do not fabricate market values.
+
+
+## Unified exchange refresh cadence (2026-12-02)
+- Winance ERUB/USDT and ERUB/RUB live prices and order books refresh every 10 seconds, in sync with the eRub website rates.
+- BlackBit and LBank remain on the 5-second cadence.
+- 24-hour candle-derived statistics remain cached/refreshed on a 30-second cadence.
