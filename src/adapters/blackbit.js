@@ -47,34 +47,6 @@ function normalizeLevels(value) {
   );
 }
 
-
-let candlesCache = { pairId: null, at: 0, data: null, promise: null };
-async function getCachedMarketCandles(pairId) {
-  const now = Date.now();
-  if (candlesCache.pairId === pairId && candlesCache.data && now - candlesCache.at < config.statsPollIntervalMs) return candlesCache.data;
-  if (candlesCache.promise) return candlesCache.promise;
-  candlesCache.promise = (async () => {
-    const end = Math.floor(Date.now() / 1000);
-    const response = await get(`/site/graph_data?currency_pair=${encodeURIComponent(pairId)}&values=500&interval=900&end_time=${end}`);
-    const raw = Array.isArray(response?.data) ? response.data
-      : Array.isArray(response?.data?.data) ? response.data.data
-      : Array.isArray(response?.result) ? response.result : [];
-    const candles = raw.map(candle => ({
-      timestamp: Number(candle.timestamp ?? candle.time ?? candle[0]),
-      open: Number(candle.open ?? candle[1]), high: Number(candle.high ?? candle[2]),
-      low: Number(candle.low ?? candle[3]), close: Number(candle.close ?? candle[4]),
-      // Missing volume must not discard otherwise valid price candles.
-      volume: Number(candle.volume ?? candle.vol ?? candle[5] ?? 0)
-    })).filter(candle => Number.isFinite(candle.timestamp) &&
-      [candle.open,candle.high,candle.low,candle.close].every(value => Number.isFinite(value) && value > 0) &&
-      Number.isFinite(candle.volume));
-    candlesCache = { pairId, at: Date.now(), data: candles, promise: null };
-    return candles;
-  })();
-  try { return await candlesCache.promise; }
-  catch (error) { candlesCache.promise = null; throw error; }
-}
-
 export async function fetchBlackBitMarket() {
   const pairsResponse = await get("/site/currency_pairs");
   const matches = collectObjects(pairsResponse);
@@ -87,12 +59,25 @@ export async function fetchBlackBitMarket() {
   const pairId = String(pair.id ?? DEFAULT_PAIR_ID);
   if (!/^[0-9]+$/.test(pairId)) throw new Error("BlackBit: invalid ECR/USDT pair ID");
 
-  const [bookResponse, candles] = await Promise.all([
+  const now = Math.floor(Date.now() / 1000);
+  const [bookResponse, candlesResponse] = await Promise.all([
     get(`/site/v2/orders/book?currency_pair=${encodeURIComponent(pairId)}&depth=100`),
-    getCachedMarketCandles(pairId)
+    get(`/site/graph_data?currency_pair=${encodeURIComponent(pairId)}&values=500&interval=900&end_time=${now}`)
   ]);
 
   const book = bookResponse?.data && !bookResponse.levels_buy ? bookResponse.data : bookResponse;
+  const candlesRaw = Array.isArray(candlesResponse?.data) ? candlesResponse.data : [];
+  const candles = candlesRaw.map(candle => ({
+    timestamp: Number(candle.timestamp),
+    open: Number(candle.open),
+    high: Number(candle.high),
+    low: Number(candle.low),
+    close: Number(candle.close),
+    volume: Number(candle.volume)
+  })).filter(candle =>
+    Number.isFinite(candle.timestamp) &&
+    [candle.open, candle.high, candle.low, candle.close, candle.volume].every(Number.isFinite)
+  );
 
   // Display convention requested for the monitor:
   // BUY (green): minimum at top -> maximum at bottom.
@@ -142,8 +127,7 @@ export async function fetchBlackBitMarket() {
   const referenceAge = referenceCandle
     ? Math.abs(referenceCandle.timestampSeconds - target24h)
     : Infinity;
-  // Allow modest candle-feed delays while still requiring a candle close near the 24h target.
-  const change24hReferenceRate = referenceAge <= 7200 ? Number(referenceCandle.close) : null;
+  const change24hReferenceRate = referenceAge <= 1800 ? Number(referenceCandle.close) : null;
   const change24h = change24hReferenceRate > 0
     ? (lastRate / change24hReferenceRate - 1) * 100
     : null;
@@ -211,9 +195,7 @@ export async function fetchBlackBitCandles(interval = 900) {
   const pairId = String(pair.id ?? DEFAULT_PAIR_ID);
   const now = Math.floor(Date.now() / 1000);
   const response = await get(`/site/graph_data?currency_pair=${encodeURIComponent(pairId)}&values=500&interval=${interval}&end_time=${now}`);
-  const raw = Array.isArray(response?.data) ? response.data
-    : Array.isArray(response?.data?.data) ? response.data.data
-    : Array.isArray(response?.result) ? response.result : [];
-  return raw.map(c => ({ timestamp:Number(c.timestamp ?? c.time ?? c[0]), open:Number(c.open ?? c[1]), high:Number(c.high ?? c[2]), low:Number(c.low ?? c[3]), close:Number(c.close ?? c[4]), volume:Number(c.volume ?? c.vol ?? c[5] ?? 0) }))
-    .filter(c => Number.isFinite(c.timestamp) && [c.open,c.high,c.low,c.close].every(v => Number.isFinite(v) && v > 0) && Number.isFinite(c.volume));
+  const raw = Array.isArray(response?.data) ? response.data : [];
+  return raw.map(c => ({ timestamp:Number(c.timestamp), open:Number(c.open), high:Number(c.high), low:Number(c.low), close:Number(c.close), volume:Number(c.volume) }))
+    .filter(c => Number.isFinite(c.timestamp) && [c.open,c.high,c.low,c.close,c.volume].every(Number.isFinite));
 }

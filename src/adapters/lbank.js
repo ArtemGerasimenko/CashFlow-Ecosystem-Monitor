@@ -29,7 +29,9 @@ async function get(path) {
 const numeric = value => {
   if (value === null || value === undefined || value === "") return null;
   const n = Number(value);
-  return Number.isFinite(n) ? n : null;
+  if (Number.isFinite(n)) return n;
+  const parsed = Date.parse(value);
+  return Number.isFinite(parsed) ? parsed : null;
 };
 const percent = value => {
   if (value === null || value === undefined || value === "") return null;
@@ -130,9 +132,9 @@ export async function fetchLBankMarket() {
   };
 }
 const INTERVALS = new Map([
-  // LBank V3 interval identifiers use words such as 15min and 1hour.
-  [60,"1min"],[300,"5min"],[900,"15min"],[1800,"30min"],
-  [3600,"1hour"],[14400,"4hour"],[28800,"8hour"],[43200,"12hour"],[86400,"1day"]
+  // Official LBank V3 identifiers.
+  [60,"1m"],[300,"5m"],[900,"15m"],[1800,"30m"],
+  [3600,"1h"],[14400,"4h"],[28800,"8h"],[43200,"12h"],[86400,"1d"]
 ]);
 
 async function getV3Candles(interval, limit = 500) {
@@ -144,7 +146,7 @@ async function getV3Candles(interval, limit = 500) {
     },
     body: JSON.stringify({
       category: "spot",
-      symbol: "ECRUSDT",
+      symbol: "ecr_usdt",
       interval,
       limit
     }),
