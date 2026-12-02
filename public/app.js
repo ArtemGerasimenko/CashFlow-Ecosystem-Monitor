@@ -376,7 +376,7 @@ function renderEcrComparison(snapshot){
   const readMarketChange24h=source=>{
     const d=source?.data||{};
     const stats=d.stats24h||d.marketStats24h||d.ticker24h||{};
-    for(const value of [d.change24h,stats.change24h,stats.changePercent,stats.change_percent,d.changePercent,d.change_percent]){
+    for(const value of [d.change24h,stats.change24h,stats.changePercent,stats.change_percent,d.changePercent,d.change_percent,d.pair?.change24h,d.pair?.change_24h,d.pair?.changePercent,d.pair?.change_percent,d.pair?.priceChangePercent]){
       const parsed=signedNumeric(value);
       if(parsed!==null) return parsed;
     }
