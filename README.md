@@ -30,3 +30,14 @@ Open `http://localhost:8080`.
 - Best bid/ask are calculated from the full normalized book, not from the display slice.
 - BlackBit last price is selected from available API values that fall within the current best-bid/best-ask spread; the UI shows which field supplied the price and whether it falls inside the spread.
 
+
+
+## LBank ECR/USDT market monitoring
+
+The monitor includes the LBank spot pair `ecr_usdt` using public market-data endpoints:
+- 24-hour ticker (`/v2/ticker/24hr.do`)
+- Order book (`/v2/depth.do`)
+- K-lines (`/v2/kline.do`)
+
+The default API host is `https://api.lbkex.com`. Set `LBANK_API_BASE` to override it. The adapter also retries against `https://api.lbank.info` if the primary host is unavailable. No API key or private trading permission is used. Market snapshots follow the monitor polling interval (10 seconds by default).
+The trading-page link shown in the UI is https://www.lbkpro.net/ru/trade/ecr_usdt.
