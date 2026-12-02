@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cashflow-winance-erub-sync-20261202-3';
+const CACHE_NAME = 'cashflow-market-refresh5s-colors3';
 const APP_SHELL = [
   '/',
   '/index.html',
