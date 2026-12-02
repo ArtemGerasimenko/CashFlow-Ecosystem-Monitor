@@ -1639,3 +1639,87 @@ footer {
   .topbar { position: relative; }
   aside { top: 0; }
 }
+
+
+/* ECR exchange comparison — live ASK-based purchase decision. */
+.ecr-compare-intro { margin: 8px 0 14px; }
+.ecr-compare-intro p { margin: 8px 0 0; color: var(--muted); font-size: 13px; }
+.ecr-exchange-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 14px 0;
+}
+.ecr-exchange-card { margin: 0; min-width: 0; }
+.ecr-exchange-head {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  gap: 10px; min-width: 0;
+}
+.ecr-exchange-tag {
+  flex: 0 0 auto; padding: 5px 8px; border-radius: 8px;
+  background: var(--soft); color: var(--muted); font-size: 11px; font-weight: 700;
+}
+.ecr-main-price {
+  margin: 16px 0 12px; padding: 14px; border-radius: 12px;
+  background: var(--soft); border: 1px solid var(--line);
+}
+.ecr-main-price span, .ecr-main-price small {
+  display: block; color: var(--muted); font-size: 12px;
+}
+.ecr-main-price strong {
+  display: block; margin: 5px 0; font-size: clamp(22px, 3vw, 30px);
+  color: var(--text); font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+}
+.ecr-price-details {
+  display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 9px;
+  margin-bottom: 12px;
+}
+.ecr-price-details > div {
+  min-width: 0; padding: 10px; border: 1px solid var(--line);
+  border-radius: 10px; background: var(--surface);
+}
+.ecr-price-details span {
+  display: block; color: var(--muted); font-size: 11px;
+}
+.ecr-price-details strong {
+  display: block; margin-top: 4px; font-size: 14px;
+  font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+}
+.ecr-winner {
+  margin: 12px 0 16px; padding: 18px; border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--green) 42%, var(--line));
+  background: color-mix(in srgb, var(--green) 8%, var(--surface));
+}
+.ecr-winner.neutral {
+  border-color: var(--line); background: var(--surface);
+}
+.ecr-winner-kicker {
+  display: block; color: var(--green); font-size: 11px;
+  font-weight: 800; letter-spacing: .8px;
+}
+.ecr-winner.neutral .ecr-winner-kicker { color: var(--muted); }
+.ecr-winner > strong {
+  display: block; margin: 5px 0; font-size: clamp(22px, 3vw, 30px);
+  color: var(--text);
+}
+.ecr-winner p { margin: 5px 0 12px; color: var(--muted); }
+.ecr-saving {
+  padding-top: 11px; border-top: 1px solid var(--line);
+  color: var(--text); font-size: 14px;
+}
+.ecr-saving b { color: var(--green); font-size: 18px; }
+.ecr-amount-card label { display: block; font-weight: 700; }
+.ecr-amount-card input {
+  display: block; width: 100%; max-width: 420px; min-height: 46px;
+  margin-top: 8px; padding: 11px 13px; border: 1px solid var(--line);
+  border-radius: 10px; background: var(--input-bg); color: var(--text);
+}
+@media (max-width: 750px) {
+  .ecr-exchange-grid { grid-template-columns: minmax(0,1fr); }
+}
+@media (max-width: 420px) {
+  .ecr-exchange-card { padding: 12px; }
+  .ecr-main-price { padding: 12px; }
+  .ecr-price-details { gap: 7px; }
+  .ecr-price-details > div { padding: 8px; }
+}

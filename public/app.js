@@ -264,6 +264,94 @@ function winanceView(source){
     <p class="muted">Котировки, объёмы и дневные свечи получаются из публичных данных Winance. Торговля и доступ к аккаунту не подключены.</p>`;
 }
 
+function renderEcrComparison(snapshot){
+  const root=$("ecrCompareData");
+  if(!root) return;
+  const sources=snapshot?.sources||{};
+  const bb=sources.blackbit, lb=sources.lbank;
+  const numeric=v=>Number.isFinite(Number(v))&&Number(v)>0?Number(v):null;
+  const getAsk=source=>{
+    if(!source?.ok) return null;
+    const d=source.data||{};
+    const fromField=numeric(d.bestAsk);
+    if(fromField) return fromField;
+    const fromBook=Array.isArray(d.asks)?d.asks.map(x=>numeric(x.rate??x.price??x[0])).filter(Boolean).sort((a,b)=>a-b)[0]:null;
+    return fromBook||null;
+  };
+  const getBid=source=>{
+    if(!source?.ok) return null;
+    const d=source.data||{};
+    const fromField=numeric(d.bestBid);
+    if(fromField) return fromField;
+    return Array.isArray(d.bids)?d.bids.map(x=>numeric(x.rate??x.price??x[0])).filter(Boolean).sort((a,b)=>b-a)[0]||null:null;
+  };
+  const fmt=(v,d=6)=>v===null||v===undefined||!Number.isFinite(Number(v))?"—":Number(v).toLocaleString("ru-RU",{minimumFractionDigits:d,maximumFractionDigits:d});
+  const bbAsk=getAsk(bb), lbAsk=getAsk(lb);
+  const bbBid=getBid(bb), lbBid=getBid(lb);
+  const bbLast=numeric(bb?.data?.lastRate??bb?.data?.pair?.rate);
+  const lbLast=numeric(lb?.data?.lastRate);
+  const amountInput=root.querySelector("#ecrCompareAmount");
+  const amount=Math.max(0,Number(amountInput?.value??1000)||0);
+  let winner=null, savingPerCoin=null, savingTotal=null, savingPct=null;
+  if(bbAsk&&lbAsk&&bbAsk!==lbAsk){
+    winner=bbAsk<lbAsk?"BlackBit":"LBank";
+    savingPerCoin=Math.abs(bbAsk-lbAsk);
+    savingTotal=savingPerCoin*amount;
+    savingPct=savingPerCoin/Math.max(bbAsk,lbAsk)*100;
+  } else if(bbAsk&&lbAsk) winner="equal";
+  const priceCard=(name,source,ask,bid,last,side)=>{
+    const live=!!source?.ok;
+    const d=source?.data||{};
+    return `<article class="card ecr-exchange-card ${side}">
+      <div class="ecr-exchange-head"><div><div class="source-name">${name}</div><span class="source-state ${live?"live":"error"}">${live?"● LIVE":"Нет актуальных данных"}</span></div><span class="ecr-exchange-tag">ECR / USDT</span></div>
+      <div class="ecr-main-price"><span>Цена покупки · ASK</span><strong>${ask?fmt(ask)+" USDT":"—"}</strong><small>${ask?"Лучшая цена продажи на бирже":"Стакан продажи недоступен"}</small></div>
+      <div class="ecr-price-details">
+        <div><span>Последняя сделка</span><strong>${last?fmt(last)+" USDT":"—"}</strong></div>
+        <div><span>Лучшая покупка · BID</span><strong>${bid?fmt(bid)+" USDT":"—"}</strong></div>
+        <div><span>Изменение 24ч</span><strong>${d.change24h===null||d.change24h===undefined?"—":fmt(d.change24h,2)+"%"}</strong></div>
+      </div>
+      <small class="muted">Обновлено: ${esc(d.receivedAt||source?.checkedAt||"—")}</small>
+    </article>`;
+  };
+  let verdict="";
+  if(winner==="BlackBit"||winner==="LBank"){
+    verdict=`<div class="ecr-winner"><span class="ecr-winner-kicker">ВЫГОДНЕЕ ПОКУПАТЬ СЕЙЧАС</span><strong>${winner}</strong><p>Экономия ${fmt(savingPerCoin)} USDT на каждом ECR · ${fmt(savingPct,4)}% дешевле относительно более дорогого ASK.</p><div class="ecr-saving">Для покупки ${fmt(amount,2)} ECR экономия составит <b>${fmt(savingTotal)} USDT</b></div></div>`;
+  } else if(winner==="equal"){
+    verdict='<div class="ecr-winner neutral"><span class="ecr-winner-kicker">СРАВНЕНИЕ</span><strong>Одинаковая цена покупки</strong><p>Лучшие цены ASK на обеих биржах совпадают.</p></div>';
+  } else {
+    verdict='<div class="ecr-winner neutral"><span class="ecr-winner-kicker">НЕДОСТАТОЧНО ДАННЫХ</span><strong>Пока нельзя определить выгодную биржу</strong><p>Для корректного сравнения нужны актуальные лучшие цены продажи (ASK) с обеих бирж.</p></div>';
+  }
+  root.innerHTML=`
+    <div class="ecr-compare-root" data-bb-ask="${bbAsk??""}" data-lb-ask="${lbAsk??""}">
+    <div class="ecr-compare-intro"><div><span class="live-pill">● ОБНОВЛЕНИЕ КАЖДЫЕ 10 СЕКУНД</span><p>Для определения выгодной покупки используется ASK — цена, по которой можно купить ECR прямо сейчас. Последняя сделка не подменяет цену покупки.</p></div></div>
+    ${verdict}
+    <div class="ecr-exchange-grid">
+      ${priceCard("BlackBit",bb,bbAsk,bbBid,bbLast,"blackbit")}
+      ${priceCard("LBank",lb,lbAsk,lbBid,lbLast,"lbank")}
+    </div>
+    <section class="card ecr-amount-card">
+      <label for="ecrCompareAmount">Количество ECR для покупки
+        <input id="ecrCompareAmount" type="number" min="0" step="any" inputmode="decimal" value="${Number.isFinite(amount)?amount:1000}" placeholder="Например, 1000">
+      </label>
+      <p class="muted">Расчёт экономии основан на текущем лучшем ASK и не включает торговые комиссии, проскальзывание и возможное изменение стакана при крупном ордере.</p>
+    </section>
+    <p class="market-updated">Сравнение обновляется вместе с рыночными данными монитора. Источник котировок: публичные стаканы BlackBit и LBank.</p>
+    </div>`;
+}
+function updateEcrComparisonAmount(input){
+  const root=$("ecrCompareData");
+  const wrapper=root?.querySelector(".ecr-compare-root");
+  const saving=root?.querySelector(".ecr-saving");
+  if(!wrapper||!saving) return;
+  const bb=Number(wrapper.dataset.bbAsk), lb=Number(wrapper.dataset.lbAsk);
+  const amount=Math.max(0,Number(input.value)||0);
+  if(!(bb>0&&lb>0)||bb===lb) return;
+  const total=Math.abs(bb-lb)*amount;
+  const formatted=total.toLocaleString("ru-RU",{minimumFractionDigits:6,maximumFractionDigits:6});
+  const quantity=amount.toLocaleString("ru-RU",{maximumFractionDigits:2});
+  saving.innerHTML=`Для покупки ${quantity} ECR экономия составит <b>${formatted} USDT</b>`;
+}
+
 function erubView(source, winanceSource){
   if(!source?.ok) return `<div class="source-detail"><div class="source-state error">${esc(source?.status||"нет данных")}</div><p>${esc(source?.message||"eRub пока не вернул данные")}</p><small>Проверка: ${esc(source?.checkedAt||"—")}</small></div>`;
   const d=source.data||{};
@@ -384,7 +472,7 @@ function restoreScrollPositions(saved){
 }
 
 function captureInteractiveState(){
-  const regions=["sources","winanceData","erubData","blackbitData","historyData","withdrawCalculators"];
+  const regions=["sources","winanceData","erubData","blackbitData","historyData","withdrawCalculators","ecrCompareData"];
   const snapshot={regions:{}};
   for(const id of regions){
     const root=$(id); if(!root) continue;
@@ -594,6 +682,7 @@ async function load() {
   const savedInteractive=captureInteractiveState();
   try {
     const s=await api("/status");
+    window.__lastMonitorSnapshot=s;
     renderWithdrawalCalculators(s);
     // Render the dedicated rates page immediately from the same live snapshot.
     renderRatesSources(s);
@@ -603,7 +692,7 @@ async function load() {
     $("sources").innerHTML=Object.entries(s.sources||{}).map(([k,v])=>sourceCard(k,v)).join("")||'<div class="card">Источники ещё не опрошены</div>';
     // Rates are rendered above with actual quotes, not source-status placeholders.
     $("lbankData").innerHTML=lbankView(s.sources?.lbank); $("winanceData").innerHTML=winanceView(s.sources?.winance); $("erubData").innerHTML=erubView(s.sources?.erub,s.sources?.winance);
-    $("blackbitData").innerHTML=blackbitView(s.sources?.blackbit); bindErubCalculator();
+    $("blackbitData").innerHTML=blackbitView(s.sources?.blackbit); bindErubCalculator(); renderEcrComparison(s);
     $("lbankData").querySelectorAll("[data-candle-panel]").forEach(panel=>{
       const source=panel.querySelector('[data-candle-source="lbank"][data-candle-interval="900"]');
       if(source&&!candleSelections.has(candleKey("lbank","ecrUsdt"))) source.click();
@@ -675,6 +764,7 @@ function updateErubConverter(usdtRate,rubRate){
   $("erubConvertRub").textContent=format(rubBonus,2,"RUB");
 }
 document.addEventListener("input",event=>{
+  if(event.target?.id==="ecrCompareAmount") updateEcrComparisonAmount(event.target);
   if(event.target?.id==="erubBuyUsdt") bindErubCalculator();
   if(event.target?.id==="erubBuyRub") bindErubCalculator();
   if(event.target?.id==="erubConvertAmount") bindErubCalculator();
