@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cashflow-ecr-ask-compare-20261202-1';
+const CACHE_NAME = 'cashflow-ecr-labels-24h-20261202-2';
 const APP_SHELL = [
   '/',
   '/index.html',

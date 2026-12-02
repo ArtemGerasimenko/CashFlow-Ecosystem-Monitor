@@ -2459,3 +2459,7 @@ button,.btn{touch-action:manipulation}
 .ecr-ask-difference {
   display:block; margin-top:5px; font-size:12px; font-weight:750;
 }
+
+/* 24-hour market movement uses its own direction colors, independent of buy value. */
+.ecr-24h-change.is-better { color: var(--green)!important; }
+.ecr-24h-change.is-worse { color: var(--red)!important; }
