@@ -96,41 +96,36 @@ async function fetch24hStatsUncached(pair) {
   try {
     const response = await get(`/site/graph_data?currency_pair=${encodeURIComponent(pair.id)}&interval=900`);
     const rows = Array.isArray(response.data) ? response.data : [];
-    const candles = rows.map(c => {
-      const rawTimestamp = Number(c.timestamp);
-      return {
-        timestamp: rawTimestamp > 1e12 ? Math.floor(rawTimestamp / 1000) : rawTimestamp,
-        open: Number(c.open),
-        high: Number(c.high),
-        low: Number(c.low),
-        close: Number(c.close),
-        volume: Number(c.volume)
-      };
-    }).filter(c =>
-      Number.isFinite(c.timestamp) && c.timestamp > 0 &&
+    const candles = rows.map(c => ({
+      timestamp: Number(c.timestamp),
+      open: Number(c.open),
+      high: Number(c.high),
+      low: Number(c.low),
+      close: Number(c.close),
+      volume: Number(c.volume)
+    })).filter(c =>
+      Number.isFinite(c.timestamp) &&
       [c.open,c.high,c.low,c.close,c.volume].every(Number.isFinite) &&
-      c.open > 0 && c.high > 0 && c.low > 0 && c.close > 0 && c.volume >= 0
-    ).sort((a,b)=>a.timestamp-b.timestamp);
+      c.high > 0 && c.low > 0 && c.volume >= 0
+    ).map(c => ({
+      ...c,
+      timestamp: c.timestamp > 1e12 ? Math.floor(c.timestamp / 1000) : c.timestamp
+    })).sort((a,b)=>a.timestamp-b.timestamp);
 
-    const now = Math.floor(Date.now()/1000);
-    const start = now - 24*60*60;
-    const selected = candles.filter(c => c.timestamp >= start && c.timestamp <= now + 15*60);
-    const first = selected[0];
-    const last = selected[selected.length-1];
-    // Do not relabel an old/partial candle batch as a 24h statistic.
-    // 15m candles should cover both ends of the requested 24h window.
-    const hasFullWindow = !!first && !!last &&
-      first.timestamp <= start + 30*60 &&
-      last.timestamp >= now - 30*60;
-    if (!hasFullWindow) {
+    if (!candles.length) {
       return {
         change24h: null, high24h: null, low24h: null,
         volumeBase24h: null, volumeQuote24h: null,
-        statsCandles: selected.length,
-        statsSource: "24h statistics unavailable: incomplete or stale 15-minute candle history"
+        statsSource: "15-minute candles unavailable"
       };
     }
 
+    const now = Math.floor(Date.now()/1000);
+    const start = now - 24*60*60;
+    const windowCandles = candles.filter(c => c.timestamp >= start && c.timestamp <= now + 15*60);
+    const selected = windowCandles.length ? windowCandles : candles.slice(-96);
+    const first = selected[0];
+    const last = selected[selected.length-1];
     const currentRate = Number(pair.rate);
     const reference = Number(first.open);
     const change24h = reference > 0 && currentRate > 0
@@ -177,16 +172,14 @@ export async function fetchWinanceMarket() {
   const erubRub = pairs.find(x => x.name === "ERUB/RUB");
   if (!erubUsdt || !erubRub) throw new Error("Winance: ERUB/USDT or ERUB/RUB pair not found");
 
-  const [usdtHistoryResult, rubHistoryResult, usdtBook, rubBook, usdtStats, rubStats] = await Promise.all([
-    fetchDailyHistory(erubUsdt).then(value => ({ value, error: null })).catch(error => ({ value: { data: [] }, error })),
-    fetchDailyHistory(erubRub).then(value => ({ value, error: null })).catch(error => ({ value: { data: [] }, error })),
+  const [usdtHistory, rubHistory, usdtBook, rubBook, usdtStats, rubStats] = await Promise.all([
+    fetchDailyHistory(erubUsdt),
+    fetchDailyHistory(erubRub),
     fetchOrderBook(erubUsdt),
     fetchOrderBook(erubRub),
     fetch24hStats(erubUsdt),
     fetch24hStats(erubRub)
   ]);
-  const usdtHistory = usdtHistoryResult.value;
-  const rubHistory = rubHistoryResult.value;
 
   const normalizeHistory = value => (Array.isArray(value.data) ? value.data : [])
     .slice(-30)
@@ -223,10 +216,6 @@ export async function fetchWinanceMarket() {
     dailyHistory: {
       erubUsdt: normalizeHistory(usdtHistory),
       erubRub: normalizeHistory(rubHistory)
-    },
-    dailyHistoryStatus: {
-      erubUsdt: usdtHistoryResult.error ? "unavailable" : "live",
-      erubRub: rubHistoryResult.error ? "unavailable" : "live"
     },
     source: "Winance public website endpoints; order-book endpoint is an unverified optional endpoint; no account/private trading access"
   };

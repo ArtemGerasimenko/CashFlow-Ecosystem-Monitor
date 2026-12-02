@@ -127,15 +127,13 @@ function unwrapTicker(raw) {
   return findTicker(raw);
 }
 export async function fetchLBankMarket() {
-  const [tickerResponse, bookResult] = await Promise.all([
+  const [tickerResponse, bookResponse] = await Promise.all([
     get(`/v2/ticker/24hr.do?symbol=${SYMBOL}`),
     get(`/v2/depth.do?symbol=${SYMBOL}&size=100`)
-      .then(response => ({ response, error: null }))
-      .catch(error => ({ response: null, error }))
   ]);
   const ticker = unwrapTicker(payload(tickerResponse));
   if (!ticker) throw new Error("LBank: ECR/USDT не найден в 24h ticker");
-  const book = bookResult.response ? payload(bookResult.response) : {};
+  const book = payload(bookResponse);
   const bids = normalizeLevels(book?.bids).sort((a,b) => b.rate-a.rate);
   const asks = normalizeLevels(book?.asks).sort((a,b) => a.rate-b.rate);
   const lastRate = numeric(ticker.latest ?? ticker.last ?? ticker.price);
@@ -168,11 +166,14 @@ export async function fetchLBankMarket() {
     bids,
     asks,
     receivedAt: new Date().toISOString(),
-    apiTimestamp: numeric(ticker.timestamp ?? book?.timestamp),
-    orderBookStatus: bookResult.error ? "unavailable" : (bids.length && asks.length ? "live" : "empty"),
-    orderBookMessage: bookResult.error?.message ?? null
+    apiTimestamp: numeric(ticker.timestamp ?? book?.timestamp)
   };
 }
+const INTERVALS = new Map([
+  // Official LBank V3 identifiers.
+  [60,"1m"],[300,"5m"],[900,"15m"],[1800,"30m"],
+  [3600,"1h"],[14400,"4h"],[28800,"8h"],[43200,"12h"],[86400,"1d"]
+]);
 
 async function getV3Candles(interval, limit = 500) {
   const response = await fetch("https://openapi.lbank.com/api/v3/market/kline", {
