@@ -46,3 +46,13 @@ The trading-page link shown in the UI is https://www.lbkpro.net/ru/trade/ecr_usd
 ### LBank candle-history fix
 
 Candle history now uses the documented public V3 spot Kline endpoint (`POST /api/v3/market/kline`) with `category=spot`, `symbol=ECRUSDT`, the selected interval, and `limit=500`. The request intentionally omits time bounds to retrieve the latest candles. V2 remains as a compatibility fallback. The UI displays the newest 30 candles and switches to stacked, readable candle cards on narrow mobile screens.
+
+
+## Responsive layout and performance update (2026-12-02)
+
+- Added responsive layouts for small phones, large phones, portrait/landscape tablets, laptops and wide desktop screens.
+- Improved touch targets, keyboard focus visibility, safe-area spacing and reduced-motion handling.
+- Reworked tablet navigation to preserve content width and made mobile market/history tables adapt to narrow screens.
+- Added long-lived immutable caching for versioned CSS/JS assets; HTML remains no-cache so deployments update cleanly.
+- Bumped asset and service-worker cache versions so installed PWA clients receive the new interface.
+- Kept the existing 10-second monitor refresh cadence and pause-while-hidden behavior.

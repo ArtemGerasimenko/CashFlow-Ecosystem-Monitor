@@ -21,7 +21,13 @@ function send(res, status, data, type="application/json; charset=utf-8") {
 }
 function sendStatic(req, res, body, type, stat) {
   const etag = `W/"${stat.size.toString(16)}-${Math.trunc(stat.mtimeMs).toString(16)}"`;
-  const headers = {"Content-Type":type,"Cache-Control":type.includes("text/html")?"no-cache":"public, max-age=300, stale-while-revalidate=86400", "ETag":etag,"Last-Modified":stat.mtime.toUTCString(),"X-Content-Type-Options":"nosniff","Vary":"Accept-Encoding"};
+  const versionedAsset = /\.(?:css|js)$/.test(new URL(req.url, "http://localhost").pathname) && /[?&]v=/.test(req.url);
+  const cacheControl = type.includes("text/html")
+    ? "no-cache"
+    : versionedAsset
+      ? "public, max-age=31536000, immutable"
+      : "public, max-age=86400, stale-while-revalidate=604800";
+  const headers = {"Content-Type":type,"Cache-Control":cacheControl, "ETag":etag,"Last-Modified":stat.mtime.toUTCString(),"X-Content-Type-Options":"nosniff","Vary":"Accept-Encoding"};
   if (req.headers["if-none-match"] === etag) { res.writeHead(304, headers); return res.end(); }
   const acceptsGzip = /\bgzip\b/.test(req.headers["accept-encoding"] || "") && body.length > 1024 && !type.includes("image/");
   if (acceptsGzip) { headers["Content-Encoding"]="gzip"; res.writeHead(200, headers); const gzip=createGzip({level:6}); gzip.pipe(res); gzip.end(body); }
