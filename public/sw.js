@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cashflow-menu-below-header-20261202-v5';
+const CACHE_NAME = 'cashflow-nav-sticky-under-header-20261202-v7';
 const APP_SHELL = [
   '/',
   '/index.html',
