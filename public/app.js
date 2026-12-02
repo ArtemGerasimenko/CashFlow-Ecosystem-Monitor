@@ -432,7 +432,7 @@ function renderEcrComparison(snapshot){
       </div>
       <div class="ecr-price-details">
         <div><span>Лучшая покупка · BID</span><strong>${bid?fmt(bid)+" USDT":"—"}</strong></div>
-        <div><span>Изменение 24ч</span><strong class="${change24h===null?"":change24h>0?"bid-label":change24h<0?"ask-label":""}">${change24h===null?"—":`${change24h>0?"+":""}${fmt(change24h,2)}%`}</strong><small>${esc(d.stats24h?.source||d.stats24hSource||"Источник: change24h")}</small></div>
+        <div><span>Изменение 24ч</span><strong class="${change24h===null?"":change24h>0?"bid-label":change24h<0?"ask-label":""}">${change24h===null?"—":`${change24h>0?"+":""}${fmt(change24h,2)}%`}</strong></div>
       </div>
       <small class="muted">Последнее обновление: ${esc(formatUpdatedAt(d.receivedAt||source?.checkedAt))}</small>
     </article>`;

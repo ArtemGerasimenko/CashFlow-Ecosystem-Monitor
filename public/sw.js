@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cashflow-ecr-change24h-shared-20261202-v2';
+const CACHE_NAME = 'cashflow-ecr-change24h-clean-20261202-v3';
 const APP_SHELL = [
   '/',
   '/index.html',
