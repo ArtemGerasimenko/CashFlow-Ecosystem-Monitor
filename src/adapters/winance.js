@@ -3,17 +3,40 @@ import { config } from "../config.js";
 const base = config.winanceBaseUrl.replace(/\/$/, "");
 
 async function get(path) {
-  const response = await fetch(base + path, {
-    headers: { accept: "application/json" },
-    signal: AbortSignal.timeout(12000),
-    cache: "no-store"
-  });
-  if (!response.ok) throw new Error(`Winance ${path}: HTTP ${response.status}`);
-  const json = await response.json();
-  if (json?.status !== 200 || json?.result !== "ok") {
-    throw new Error(`Winance API returned unexpected response for ${path}`);
+  const maxAttempts = 2;
+  let lastError;
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      const response = await fetch(base + path, {
+        headers: { accept: "application/json" },
+        signal: AbortSignal.timeout(18000),
+        cache: "no-store"
+      });
+      if (!response.ok) {
+        const error = new Error(`Winance ${path}: HTTP ${response.status}`);
+        // Retry only transient upstream/server responses.
+        if (attempt < maxAttempts && (response.status === 408 || response.status === 429 || response.status >= 500)) {
+          lastError = error;
+          await new Promise(resolve => setTimeout(resolve, 600 * attempt));
+          continue;
+        }
+        throw error;
+      }
+      const json = await response.json();
+      if (json?.status !== 200 || json?.result !== "ok") {
+        throw new Error(`Winance API returned unexpected response for ${path}`);
+      }
+      return json;
+    } catch (error) {
+      lastError = error;
+      const isAbort = error?.name === "TimeoutError" || error?.name === "AbortError" ||
+        /timed out|timeout|aborted/i.test(error?.message || "");
+      const isNetwork = error instanceof TypeError;
+      if (attempt >= maxAttempts || (!isAbort && !isNetwork)) throw error;
+      await new Promise(resolve => setTimeout(resolve, 600 * attempt));
+    }
   }
-  return json;
+  throw lastError || new Error(`Winance ${path}: request failed`);
 }
 
 function normalizeLevels(raw) {
@@ -158,9 +181,19 @@ async function fetch24hStats(pair) {
   return cachedFetch(statsCache, String(pair.id), config.statsPollIntervalMs, () => fetch24hStatsUncached(pair));
 }
 async function fetchDailyHistory(pair) {
-  return cachedFetch(dailyHistoryCache, String(pair.id), config.historyCacheMs, () =>
-    get(`/site/graph_data?currency_pair=${encodeURIComponent(pair.id)}&interval=86400`)
-  );
+  try {
+    return await cachedFetch(dailyHistoryCache, String(pair.id), config.historyCacheMs, () =>
+      get(`/site/graph_data?currency_pair=${encodeURIComponent(pair.id)}&interval=86400`)
+    );
+  } catch (error) {
+    // Historical candles are optional: a slow graph endpoint must not take
+    // the live Winance ticker and the other market data offline.
+    return {
+      data: [],
+      historyUnavailable: true,
+      historyError: error?.message || String(error)
+    };
+  }
 }
 
 export async function fetchWinanceMarket() {
@@ -216,6 +249,10 @@ export async function fetchWinanceMarket() {
     dailyHistory: {
       erubUsdt: normalizeHistory(usdtHistory),
       erubRub: normalizeHistory(rubHistory)
+    },
+    historyStatus: {
+      erubUsdt: usdtHistory.historyUnavailable ? "unavailable" : "live",
+      erubRub: rubHistory.historyUnavailable ? "unavailable" : "live"
     },
     source: "Winance public website endpoints; order-book endpoint is an unverified optional endpoint; no account/private trading access"
   };
