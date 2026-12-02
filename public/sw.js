@@ -1,10 +1,10 @@
-const CACHE_NAME = 'cashflow-lbank-history-fix-20261202-2';
+const CACHE_NAME = 'cashflow-device-optimized-20261202-1';
 const APP_SHELL = [
   '/',
   '/index.html',
-  '/style.css',
-  '/app.js',
-  '/app-install.js',
+  '/style.css?v=20261202-device-optimized1',
+  '/app.js?v=20261202-device-optimized1',
+  '/app-install.js?v=20261202-device-optimized1',
   '/manifest.webmanifest',
   '/icons/icon-192.png',
   '/icons/icon-512.png'

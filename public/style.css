@@ -1386,3 +1386,256 @@ footer { background:var(--panel); color:var(--muted) !important; border-color:va
     font-weight: 700;
   }
 }
+
+
+/* =========================================================
+   DEVICE ADAPTATION + PERFORMANCE LAYER · 2026-12
+   ========================================================= */
+:root {
+  --content-max: 1480px;
+  --page-gutter: clamp(12px, 2.2vw, 32px);
+  --control-height: 44px;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 84px; }
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  overflow-x: clip;
+}
+button, input, select, textarea { font: inherit; }
+button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+button, .btn, nav button, .candle-interval { touch-action: manipulation; }
+button:focus-visible, a:focus-visible, input:focus-visible,
+select:focus-visible, textarea:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--green) 72%, transparent);
+  outline-offset: 2px;
+}
+img, svg, video, canvas { max-width: 100%; }
+.layout {
+  width: 100%;
+  max-width: var(--content-max);
+  grid-template-columns: 228px minmax(0, 1fr);
+  align-items: start;
+}
+aside { min-width: 0; }
+main { min-width: 0; width: 100%; padding: var(--page-gutter); }
+.page, .card, .grid, .formgrid, .withdraw-shell,
+.withdraw-grid, .withdraw-card, .market-head, .source-detail {
+  min-width: 0;
+  max-width: 100%;
+}
+.page h1 { font-size: clamp(25px, 2.5vw, 36px); }
+.page h2 { font-size: clamp(20px, 2vw, 27px); }
+.page h3 { font-size: clamp(16px, 1.5vw, 20px); }
+.card, .withdraw-card, .winance-market-card {
+  overflow-wrap: anywhere;
+}
+.topbar {
+  padding-left: max(14px, env(safe-area-inset-left));
+  padding-right: max(14px, env(safe-area-inset-right));
+  min-height: 62px;
+}
+.topbar-actions { display:flex; align-items:center; justify-content:flex-end; gap:8px; min-width:0; }
+.topbar-actions > * { min-width:0; }
+.status { max-width: min(48vw, 260px); overflow:hidden; text-overflow:ellipsis; }
+nav button {
+  min-height: var(--control-height);
+  border-radius: 10px;
+}
+input, select, textarea {
+  max-width: 100%;
+  min-width: 0;
+}
+input[type="number"], input[inputmode="decimal"] { font-variant-numeric: tabular-nums; }
+table { max-width: 100%; }
+.table-wrap, .history-table, .book-scroll {
+  max-width: 100%;
+  min-width: 0;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.bb-summary, .withdraw-metrics-grid, .market-metrics, .grid {
+  min-width: 0;
+}
+.bb-summary > div, .withdraw-metrics-grid > div,
+.market-metrics > div, .rate-source-card {
+  min-width: 0;
+}
+.bb-summary strong, .withdraw-metrics-grid strong,
+.market-metrics strong, .rate-row strong {
+  overflow-wrap: anywhere;
+  word-break: normal;
+  font-variant-numeric: tabular-nums;
+}
+.candle-controls {
+  max-width: 100%;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+}
+.candle-controls button {
+  min-height: 42px;
+  flex: 0 0 auto;
+}
+footer {
+  padding-left: max(14px, env(safe-area-inset-left));
+  padding-right: max(14px, env(safe-area-inset-right));
+  padding-bottom: max(18px, env(safe-area-inset-bottom));
+}
+
+/* Medium laptops and landscape tablets */
+@media (min-width: 751px) and (max-width: 1100px) {
+  .layout { grid-template-columns: 190px minmax(0, 1fr); }
+  aside { padding: 14px 10px; }
+  main { padding: 20px; }
+  nav button { padding: 10px 9px; font-size: 13px; }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .card { padding: 15px; }
+  .bb-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .withdraw-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Portrait tablets and phones */
+@media (max-width: 750px) {
+  html { scroll-padding-top: 116px; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr); }
+  aside {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    width: 100%;
+    padding: 7px max(8px, env(safe-area-inset-left));
+    background: color-mix(in srgb, var(--bg) 94%, transparent);
+    border-bottom: 1px solid var(--line);
+    backdrop-filter: blur(12px);
+  }
+  nav {
+    display: flex;
+    width: 100%;
+    gap: 6px;
+    padding: 1px 0 4px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: thin;
+    scroll-snap-type: x proximity;
+  }
+  nav button {
+    flex: 0 0 auto;
+    width: auto;
+    min-height: 42px;
+    margin: 0;
+    padding: 9px 12px;
+    scroll-snap-align: start;
+    font-size: 13px;
+  }
+  main { padding: 16px var(--page-gutter) 24px; }
+  .topbar { position: sticky; top: 0; z-index: 6; }
+  aside { top: 62px; }
+  .grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .card { margin: 9px 0; padding: 15px; border-radius: 14px; }
+  .bb-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .bb-book-grid { grid-template-columns: minmax(0, 1fr); }
+  .withdraw-grid, .formgrid { grid-template-columns: minmax(0, 1fr); }
+  .withdraw-card:last-child { grid-column: auto; }
+  .market-head { flex-wrap: wrap; gap: 8px; }
+  .market-head > * { min-width: 0; }
+  .actions { align-items: stretch; }
+  .actions .btn { min-height: 44px; }
+}
+
+/* Small phones */
+@media (max-width: 480px) {
+  :root { --page-gutter: 11px; }
+  .topbar {
+    gap: 8px;
+    padding-top: max(9px, env(safe-area-inset-top));
+    padding-bottom: 9px;
+  }
+  .brand { gap: 8px; font-size: 13px; }
+  .brand small { font-size: 8px; letter-spacing: .45px; }
+  .logo { width: 36px; height: 36px; border-radius: 10px; font-size: 20px; }
+  .topbar-actions { gap: 5px; }
+  .status { max-width: 108px; padding: 4px 7px; font-size: 10px; }
+  .icon-btn { min-width: 38px; min-height: 38px; }
+  .install-btn { padding: 8px 9px; font-size: 11px; }
+  h1 { font-size: 25px; }
+  .bb-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  .bb-summary > div { padding: 10px; }
+  .bb-summary span { font-size: 10px; }
+  .bb-summary strong { font-size: 15px; }
+  .ub-head, .ub-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 5px;
+  }
+  .ub-head > :last-child, .ub-row > :last-child { display: none; }
+  .candle-controls { gap: 5px !important; }
+  .candle-controls button { min-width: 48px !important; padding: 8px 10px !important; }
+  .withdraw-shell { padding: 10px; }
+  .withdraw-card { padding: 12px; }
+  .withdraw-input-wrap { max-width: 100%; }
+  .withdraw-input-wrap input { min-width: 0; }
+  .actions > * { max-width: 100%; }
+  footer { font-size: 10px; line-height: 1.5; }
+}
+@media (max-width: 360px) {
+  .brand small { display: none; }
+  .topbar-actions .status { max-width: 88px; }
+  nav button { padding: 8px 10px; font-size: 12px; }
+  .bb-summary { grid-template-columns: minmax(0, 1fr); }
+  .ub-head, .ub-row { font-size: 10px; }
+}
+
+/* Wide desktops and high-density displays */
+@media (min-width: 1441px) {
+  .layout { max-width: 1680px; grid-template-columns: 250px minmax(0, 1fr); }
+  main { padding: clamp(28px, 2.4vw, 42px); }
+  .page { max-width: 1440px; }
+  .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* Respect device motion preferences and avoid costly animated scrolling. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+
+/* Tablet portrait: move navigation above content to preserve reading width. */
+@media (min-width: 751px) and (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .topbar { position: relative; }
+  aside {
+    position: sticky;
+    top: 0;
+    z-index: 6;
+    padding: 7px 12px;
+    background: color-mix(in srgb, var(--bg) 95%, transparent);
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    backdrop-filter: blur(12px);
+  }
+  nav {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  nav button { width: auto; flex: 0 0 auto; margin: 0; }
+  main { padding: 20px; }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* On phones the top header may wrap, so keep the tab strip pinned independently. */
+@media (max-width: 750px) {
+  .topbar { position: relative; }
+  aside { top: 0; }
+}
