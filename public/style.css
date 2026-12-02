@@ -2461,6 +2461,8 @@ button,.btn{touch-action:manipulation}
 }
 
 /* 24-hour market movement uses its own direction colors, independent of buy value. */
+.ecr-24h-change.is-better { color: var(--green)!important; }
+.ecr-24h-change.is-worse { color: var(--red)!important; }
 
 /* Clear, readable market refresh timestamp. */
 .market-updated{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--surface) 72%,transparent);font-size:12px;line-height:1.35}
