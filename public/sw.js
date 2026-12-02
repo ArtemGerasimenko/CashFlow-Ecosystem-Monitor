@@ -1,10 +1,10 @@
-const CACHE_NAME = 'cashflow-ecr-live-compare-20261202-1';
+const CACHE_NAME = 'cashflow-orderbook-mobile-fix-20261202-1';
 const APP_SHELL = [
   '/',
   '/index.html',
-  '/style.css?v=20261202-ecr-live-compare1',
-  '/app.js?v=20261202-ecr-live-compare1',
-  '/app-install.js?v=20261202-ecr-live-compare1',
+  '/style.css?v=20261202-orderbook-mobile-fix1',
+  '/app.js?v=20261202-orderbook-mobile-fix1',
+  '/app-install.js?v=20261202-orderbook-mobile-fix1',
   '/manifest.webmanifest',
   '/icons/icon-192.png',
   '/icons/icon-512.png'
