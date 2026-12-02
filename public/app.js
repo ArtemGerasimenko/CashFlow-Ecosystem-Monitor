@@ -365,7 +365,7 @@ function renderEcrComparison(snapshot){
   }
   root.innerHTML=`
     <div class="ecr-compare-root" data-bb-ask="${bbAsk??""}" data-lb-ask="${lbAsk??""}">
-    <div class="ecr-compare-intro"><div><span class="live-pill">● ОБНОВЛЕНИЕ КАЖДЫЕ 10 СЕКУНД</span><p>Для определения выгодной покупки используется ASK — цена, по которой можно купить ECR прямо сейчас. Последняя сделка не подменяет цену покупки.</p></div></div>
+    <div class="ecr-compare-intro"><div><span class="live-pill">● ЦЕНА И СТАКАН · КАЖДЫЕ 5 СЕКУНД · СТАТИСТИКА · 30 СЕКУНД</span><p>Для определения выгодной покупки используется ASK — цена, по которой можно купить ECR прямо сейчас. Последняя сделка не подменяет цену покупки.</p></div></div>
     ${verdict}
     <div class="ecr-exchange-grid">
       ${priceCard("BlackBit",bb,bbAsk,bbBid,bbLast,"blackbit")}
@@ -469,7 +469,7 @@ function erubView(source, winanceSource){
 
 
 let loadInProgress = false;
-// Preserve the user's reading position when the 10-second market refresh rerenders cards.
+// Preserve the user's reading position when live market snapshots rerender cards.
 function captureScrollPositions(){
   const page={x:window.scrollX,y:window.scrollY};
   const elements=[];
@@ -752,7 +752,7 @@ let refreshTimer = null;
 function scheduleRefresh(){
   if (refreshTimer) clearInterval(refreshTimer);
   refreshTimer = null;
-  if (!document.hidden) refreshTimer = setInterval(load,10000);
+  if (!document.hidden) refreshTimer = setInterval(load,5000);
 }
 document.addEventListener("visibilitychange",()=>{scheduleRefresh(); if(!document.hidden){load();}});
 scheduleRefresh();

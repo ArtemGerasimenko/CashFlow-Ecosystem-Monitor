@@ -1,10 +1,10 @@
-const CACHE_NAME = 'cashflow-ecr-compare-rollback-20261202-1';
+const CACHE_NAME = 'cashflow-winance-erub-sync-20261202-3';
 const APP_SHELL = [
   '/',
   '/index.html',
-  '/style.css?v=20261202-ecr-compare-rollback1',
-  '/app.js?v=20261202-ecr-compare-rollback1',
-  '/app-install.js?v=20261202-ecr-compare-rollback1',
+  '/style.css?v=20261202-winance-erub-sync3',
+  '/app.js?v=20261202-winance-erub-sync3',
+  '/app-install.js?v=20261202-winance-erub-sync3',
   '/manifest.webmanifest',
   '/icons/icon-192.png',
   '/icons/icon-512.png'
