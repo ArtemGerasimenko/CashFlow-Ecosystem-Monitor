@@ -33,6 +33,46 @@ function collectObjects(value, out = []) {
   return out;
 }
 
+function toTimestamp(value) {
+  if (value === null || value === undefined || value === "") return NaN;
+  const n = Number(value);
+  if (Number.isFinite(n)) return n;
+  const parsed = Date.parse(value);
+  return Number.isFinite(parsed) ? parsed : NaN;
+}
+function findCandleRows(value, depth = 0) {
+  if (!value || depth > 6) return [];
+  if (Array.isArray(value)) {
+    if (value.length && (Array.isArray(value[0]) || (value[0] && typeof value[0] === "object"))) return value;
+    for (const item of value) { const found = findCandleRows(item, depth + 1); if (found.length) return found; }
+    return [];
+  }
+  if (typeof value === "object") {
+    for (const key of ["data", "candles", "list", "rows", "items", "result", "history"]) {
+      const found = findCandleRows(value[key], depth + 1);
+      if (found.length) return found;
+    }
+  }
+  return [];
+}
+function normalizeCandles(response) {
+  return findCandleRows(response).map(candle => {
+    if (Array.isArray(candle)) return {
+      timestamp: toTimestamp(candle[0]), open: Number(candle[1]), high: Number(candle[2]),
+      low: Number(candle[3]), close: Number(candle[4]), volume: Number(candle[5] ?? 0)
+    };
+    return {
+      timestamp: toTimestamp(candle.timestamp ?? candle.time ?? candle.t ?? candle.date),
+      open: Number(candle.open ?? candle.o), high: Number(candle.high ?? candle.h),
+      low: Number(candle.low ?? candle.l), close: Number(candle.close ?? candle.c),
+      volume: Number(candle.volume ?? candle.v ?? 0)
+    };
+  }).filter(c => Number.isFinite(c.timestamp) && c.timestamp > 0 &&
+    [c.open,c.high,c.low,c.close,c.volume].every(Number.isFinite))
+    .map(c => ({ ...c, timestamp: c.timestamp > 1e12 ? Math.floor(c.timestamp / 1000) : Math.floor(c.timestamp) }))
+    .sort((a,b) => a.timestamp-b.timestamp);
+}
+
 function normalizeLevels(value) {
   if (!Array.isArray(value)) return [];
   return value.map(level => ({
@@ -66,18 +106,8 @@ export async function fetchBlackBitMarket() {
   ]);
 
   const book = bookResponse?.data && !bookResponse.levels_buy ? bookResponse.data : bookResponse;
-  const candlesRaw = Array.isArray(candlesResponse?.data) ? candlesResponse.data : [];
-  const candles = candlesRaw.map(candle => ({
-    timestamp: Number(candle.timestamp),
-    open: Number(candle.open),
-    high: Number(candle.high),
-    low: Number(candle.low),
-    close: Number(candle.close),
-    volume: Number(candle.volume)
-  })).filter(candle =>
-    Number.isFinite(candle.timestamp) &&
-    [candle.open, candle.high, candle.low, candle.close, candle.volume].every(Number.isFinite)
-  );
+  // Normalize all known graph_data response envelopes and candle formats.
+  const candles = normalizeCandles(candlesResponse);
 
   // Display convention requested for the monitor:
   // BUY (green): minimum at top -> maximum at bottom.
@@ -127,9 +157,9 @@ export async function fetchBlackBitMarket() {
   const referenceAge = referenceCandle
     ? Math.abs(referenceCandle.timestampSeconds - target24h)
     : Infinity;
-  // Allow delayed/missing 15-minute candles; a 2-hour window is still a
-  // real historical observation near the 24-hour reference point.
-  const change24hReferenceRate = referenceAge <= 7200 ? Number(referenceCandle.close) : null;
+  // A sparse market may have gaps. Use only a real candle no more than
+  // four hours from the 24h reference point; never manufacture a percentage.
+  const change24hReferenceRate = referenceAge <= 14400 ? Number(referenceCandle.close) : null;
   const change24h = change24hReferenceRate > 0
     ? (lastRate / change24hReferenceRate - 1) * 100
     : null;
@@ -197,7 +227,5 @@ export async function fetchBlackBitCandles(interval = 900) {
   const pairId = String(pair.id ?? DEFAULT_PAIR_ID);
   const now = Math.floor(Date.now() / 1000);
   const response = await get(`/site/graph_data?currency_pair=${encodeURIComponent(pairId)}&values=500&interval=${interval}&end_time=${now}`);
-  const raw = Array.isArray(response?.data) ? response.data : [];
-  return raw.map(c => ({ timestamp:Number(c.timestamp), open:Number(c.open), high:Number(c.high), low:Number(c.low), close:Number(c.close), volume:Number(c.volume) }))
-    .filter(c => Number.isFinite(c.timestamp) && [c.open,c.high,c.low,c.close,c.volume].every(Number.isFinite));
+  return normalizeCandles(response);
 }

@@ -69,6 +69,36 @@ function derive24hChange(candles, currentRate) {
 function payload(json) {
   return json?.data ?? json;
 }
+function findTicker(value, depth = 0) {
+  if (!value || depth > 5) return null;
+  if (Array.isArray(value)) {
+    for (const item of value) { const found = findTicker(item, depth + 1); if (found) return found; }
+    return null;
+  }
+  if (typeof value !== "object") return null;
+  if (value.ticker && typeof value.ticker === "object") return { ...value.ticker, timestamp: value.timestamp ?? value.ts ?? value.ticker.timestamp };
+  if (value.latest != null || value.last != null || value.price != null) return value;
+  for (const key of ["data", "result", "ticker", "list", "rows", "items"]) {
+    const found = findTicker(value[key], depth + 1);
+    if (found) return found;
+  }
+  return null;
+}
+function findCandleRows(value, depth = 0) {
+  if (!value || depth > 6) return [];
+  if (Array.isArray(value)) {
+    if (value.length && (Array.isArray(value[0]) || (value[0] && typeof value[0] === "object"))) return value;
+    for (const item of value) { const found = findCandleRows(item, depth + 1); if (found.length) return found; }
+    return [];
+  }
+  if (typeof value === "object") {
+    for (const key of ["data", "candles", "list", "rows", "items", "result"]) {
+      const found = findCandleRows(value[key], depth + 1);
+      if (found.length) return found;
+    }
+  }
+  return [];
+}
 function normalizeLevels(rows) {
   return (Array.isArray(rows) ? rows : []).map(level => {
     const rate = numeric(level?.[0] ?? level?.rate ?? level?.price);
@@ -80,18 +110,20 @@ function normalizeCandles(rows) {
   return (Array.isArray(rows) ? rows : []).map(c => {
     if (Array.isArray(c)) return {
       timestamp: numeric(c[0]), open: numeric(c[1]), high: numeric(c[2]),
-      low: numeric(c[3]), close: numeric(c[4]), volume: numeric(c[5])
+      low: numeric(c[3]), close: numeric(c[4]), volume: numeric(c[5] ?? 0)
     };
     return {
-      timestamp: numeric(c.timestamp), open: numeric(c.open), high: numeric(c.high),
-      low: numeric(c.low), close: numeric(c.close), volume: numeric(c.qty ?? c.volume)
+      timestamp: numeric(c.timestamp ?? c.time ?? c.t ?? c.date),
+      open: numeric(c.open ?? c.o), high: numeric(c.high ?? c.h),
+      low: numeric(c.low ?? c.l), close: numeric(c.close ?? c.c),
+      volume: numeric(c.qty ?? c.volume ?? c.v ?? 0)
     };
-  }).filter(c => c.timestamp !== null && [c.open,c.high,c.low,c.close,c.volume].every(v => v !== null))
+  }).filter(c => c.timestamp !== null && c.timestamp > 0 &&
+    [c.open,c.high,c.low,c.close,c.volume].every(v => v !== null))
     .map(c => ({ ...c, timestamp: c.timestamp > 1e12 ? Math.floor(c.timestamp / 1000) : c.timestamp }));
 }
 function unwrapTicker(raw) {
-  const item = Array.isArray(raw) ? raw[0] : raw;
-  return item?.ticker ? { ...item.ticker, timestamp: item.timestamp } : item;
+  return findTicker(raw);
 }
 export async function fetchLBankMarket() {
   const [tickerResponse, bookResponse] = await Promise.all([
@@ -108,10 +140,10 @@ export async function fetchLBankMarket() {
   const bestBid = bids[0]?.rate ?? null;
   const bestAsk = asks[0]?.rate ?? null;
   const spread = bestBid > 0 && bestAsk > 0 ? bestAsk-bestBid : null;
-  // Prefer explicitly percentage-valued ticker fields. Some API variants
-  // expose `change` as an absolute price delta, so derive the percentage
-  // from real 15-minute candles when no percentage field is present.
-  let change24h = percent(ticker.changePercent ?? ticker.cr ?? ticker.change_percent);
+  // LBank V2's documented 24h ticker returns `change` as a percentage.
+  // The ticker may be nested differently between API gateways, so unwrapTicker
+  // searches the full response rather than assuming a single response shape.
+  let change24h = percent(ticker.changePercent ?? ticker.change_percent ?? ticker.cr ?? ticker.change);
   if (change24h === null) {
     try { change24h = derive24hChange(await getLBankStatsCandles(), lastRate); }
     catch (error) { console.warn("LBank 24h candle fallback unavailable:", error?.message || error); }
@@ -161,35 +193,31 @@ async function getV3Candles(interval, limit = 500) {
   if (Number(json?.code) !== 200) {
     throw new Error(json?.message || `LBank V3 kline: API code ${json?.code ?? "unknown"}`);
   }
-  const rows = json?.data?.list ?? json?.data?.rows ?? json?.data?.items ?? json?.data?.data ?? json?.data;
-  const candles = normalizeCandles(rows);
+  const candles = normalizeCandles(findCandleRows(json));
   if (!candles.length) throw new Error("LBank V3: история свечей пуста");
   return candles;
 }
 
 export async function fetchLBankCandles(interval = 900) {
-  const type = INTERVALS.get(Number(interval));
+  const type = ({60:"minute1",300:"minute5",900:"minute15",1800:"minute30",3600:"hour1",14400:"hour4",28800:"hour8",43200:"hour12",86400:"day1"})[Number(interval)];
   if (!type) throw new Error("LBank: неподдерживаемый интервал свечей");
 
-  // V3 supports an explicit spot symbol, interval and limit (up to 1000).
-  // Omitting the time bounds asks LBank for the most recent candles rather
-  // than anchoring the query at the current second and returning a tiny tail.
+  // Use the documented V2 endpoint first: its `time` parameter is Unix seconds
+  // and its response is data: [[timestamp, open, high, low, close, volume]].
+  const startSeconds = Math.floor(Date.now() / 1000) - Number(interval) * 500;
+  let v2Error;
   try {
-    const candles = await getV3Candles(type, 500);
-    return candles
-      .sort((a,b) => a.timestamp-b.timestamp)
-      .slice(-500);
+    const response = await get(`/v2/kline.do?symbol=${SYMBOL}&type=${type}&size=500&time=${startSeconds}`);
+    const candles = normalizeCandles(findCandleRows(response));
+    if (candles.length) return candles.sort((a,b) => a.timestamp-b.timestamp).slice(-500);
+    v2Error = new Error("V2 returned no usable candles");
+  } catch (error) { v2Error = error; }
+
+  // V3 fallback for gateways where V2 is unavailable.
+  try {
+    const candles = await getV3Candles(({60:"1m",300:"5m",900:"15m",1800:"30m",3600:"1h",14400:"4h",28800:"8h",43200:"12h",86400:"1d"})[Number(interval)], 500);
+    return candles.sort((a,b) => a.timestamp-b.timestamp).slice(-500);
   } catch (v3Error) {
-    // Keep V2 as a compatibility fallback for regions where V3 is unavailable.
-    const time = Math.floor(Date.now()/1000) - (Number(interval) * 500);
-    const response = await get(`/v2/kline.do?symbol=${SYMBOL}&type=${({
-      60:"minute1",300:"minute5",900:"minute15",1800:"minute30",
-      3600:"hour1",14400:"hour4",28800:"hour8",43200:"hour12",86400:"day1"
-    })[Number(interval)]}&size=500&time=${time}`);
-    const candles = normalizeCandles(payload(response));
-    if (!candles.length) {
-      throw new Error(`LBank: V3 history failed (${v3Error.message}); V2 returned no candles`);
-    }
-    return candles.sort((a,b)=>a.timestamp-b.timestamp).slice(-500);
+    throw new Error(`LBank: V2 history failed (${v2Error?.message || "unknown"}); V3 history failed (${v3Error?.message || "unknown"})`);
   }
 }
