@@ -75,15 +75,17 @@ function normalizeCandles(response) {
 
 function normalizeLevels(value) {
   if (!Array.isArray(value)) return [];
-  return value.map(level => ({
-    rate: Number(level?.rate),
-    amountBase: Number(level?.amount_base),
-    amountQuoted: Number(level?.amount_quoted),
-    orders: Number(level?.orders)
-  })).filter(level =>
-    Number.isFinite(level.rate) &&
-    Number.isFinite(level.amountBase) &&
-    Number.isFinite(level.amountQuoted)
+  return value.map(level => {
+    const rate = Number(level?.rate ?? level?.price);
+    const amountBase = Number(level?.amount_base ?? level?.amountBase ?? level?.amount ?? level?.quantity);
+    const quotedRaw = level?.amount_quoted ?? level?.amountQuoted;
+    const amountQuoted = quotedRaw == null ? rate * amountBase : Number(quotedRaw);
+    const ordersRaw = level?.orders ?? level?.count;
+    return { rate, amountBase, amountQuoted, orders: ordersRaw == null ? null : Number(ordersRaw) };
+  }).filter(level =>
+    Number.isFinite(level.rate) && level.rate > 0 &&
+    Number.isFinite(level.amountBase) && level.amountBase > 0 &&
+    Number.isFinite(level.amountQuoted) && level.amountQuoted >= 0
   );
 }
 
@@ -100,14 +102,18 @@ export async function fetchBlackBitMarket() {
   if (!/^[0-9]+$/.test(pairId)) throw new Error("BlackBit: invalid ECR/USDT pair ID");
 
   const now = Math.floor(Date.now() / 1000);
-  const [bookResponse, candlesResponse] = await Promise.all([
+  // The order book is essential for live quotes; chart history is optional.
+  // A temporary graph_data outage must not take the whole BlackBit source offline.
+  const [bookResponse, candlesResult] = await Promise.all([
     get(`/site/v2/orders/book?currency_pair=${encodeURIComponent(pairId)}&depth=100`),
     get(`/site/graph_data?currency_pair=${encodeURIComponent(pairId)}&values=500&interval=900&end_time=${now}`)
+      .then(response => ({ response, error: null }))
+      .catch(error => ({ response: null, error }))
   ]);
 
   const book = bookResponse?.data && !bookResponse.levels_buy ? bookResponse.data : bookResponse;
   // Normalize all known graph_data response envelopes and candle formats.
-  const candles = normalizeCandles(candlesResponse);
+  const candles = candlesResult.response ? normalizeCandles(candlesResult.response) : [];
 
   // Display convention requested for the monitor:
   // BUY (green): minimum at top -> maximum at bottom.
@@ -224,7 +230,9 @@ export async function fetchBlackBitMarket() {
     receivedAt: new Date().toISOString(),
     apiStatus: Number(book.status ?? bookResponse.status ?? 200),
     apiResult: book.result ?? bookResponse.result ?? "ok",
-    bookVersion: book.version ?? null
+    bookVersion: book.version ?? null,
+    candleHistoryStatus: candlesResult.error ? "unavailable" : (candles.length ? "live" : "empty"),
+    candleHistoryMessage: candlesResult.error?.message ?? null
   };
 }
 
