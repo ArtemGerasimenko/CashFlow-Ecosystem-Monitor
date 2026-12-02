@@ -367,21 +367,8 @@ function renderEcrComparison(snapshot){
   if(!root || hasActiveFormControl(root)) return;
   const sources=snapshot?.sources||{};
   const bb=sources.blackbit, lb=sources.lbank;
-  // Prices must be positive, but 24h percentage changes may be negative or zero.
+  // Для сравнения используются только актуальные цены ASK и BID.
   const numeric=v=>v!==null&&v!==undefined&&v!==""&&Number.isFinite(Number(v))&&Number(v)>0?Number(v):null;
-  const signedNumeric=v=>v!==null&&v!==undefined&&v!==""&&Number.isFinite(Number(v))?Number(v):null;
-  // Use the same 24h market-stat field as the exchange market-data panels.
-  // Support the common API aliases as well, without deriving a percentage
-  // from the difference between BlackBit and LBank quotes.
-  const readMarketChange24h=source=>{
-    const d=source?.data||{};
-    const stats=d.stats24h||d.marketStats24h||d.ticker24h||{};
-    for(const value of [d.change24h,stats.change24h,stats.changePercent,stats.change_percent,d.changePercent,d.change_percent,d.pair?.change24h,d.pair?.change_24h,d.pair?.changePercent,d.pair?.change_percent,d.pair?.priceChangePercent]){
-      const parsed=signedNumeric(value);
-      if(parsed!==null) return parsed;
-    }
-    return null;
-  };
   const getAsk=source=>{
     if(!source?.ok) return null;
     const d=source.data||{};
