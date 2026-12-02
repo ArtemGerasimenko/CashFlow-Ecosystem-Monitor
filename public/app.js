@@ -32,7 +32,7 @@ function activatePage(pageId,persist=false){
   pages.forEach(page=>page.classList.toggle("active",page.id===pageId));
   const activeButton=pageButtons.find(button=>button.dataset.page===pageId);
   if(mobileMenuCurrent&&activeButton){
-    mobileMenuCurrent.textContent=activeButton.textContent.replace(/^[^\\p{L}\\p{N}]+/u,"").trim();
+    mobileMenuCurrent.textContent=activeButton.dataset.title||activeButton.querySelector(".nav-item-copy strong")?.textContent||"Обзор";
   }
   if(persist){
     try{localStorage.setItem("cashflow-monitor-active-page",pageId);}catch(_){}

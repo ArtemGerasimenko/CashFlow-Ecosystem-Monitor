@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cashflow-ecr-change24h-clean-20261202-v3';
+const CACHE_NAME = 'cashflow-mobile-nav-descriptions-20261202-v1';
 const APP_SHELL = [
   '/',
   '/index.html',
