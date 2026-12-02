@@ -11,7 +11,8 @@ const adapters = {
   erub: async () => ({ data: await fetchErubMarket() }),
   lbank: async () => ({ data: await fetchLBankMarket() })
 };
-let refreshPromise = null;
+const inFlight = new Map();
+const lastHistoryRecordAt = new Map();
 
 function validate(name, data) {
   if (!data || typeof data !== "object") throw new Error("Источник вернул пустые данные");
@@ -36,36 +37,82 @@ function validate(name, data) {
   return { status: "live", message: "Данные получены" };
 }
 
-export async function refreshAll() {
-  if (refreshPromise) return refreshPromise;
-  refreshPromise = (async () => {
-    await Promise.all(Object.entries(adapters).map(async ([name, adapter]) => {
-      try {
-        const result = await adapter();
-        const validation = validate(name, result.data);
-        await updateSource(name, { ok: validation.ok !== false, source: name, status: validation.status, message: validation.message, data: result.data, checkedAt: new Date().toISOString() });
-      } catch (error) {
-        await updateSource(name, { ok: false, source: name, status: "error", message: error?.message || String(error), checkedAt: new Date().toISOString() });
+async function refreshSource(name, { forceHistory = false } = {}) {
+  if (inFlight.has(name)) return inFlight.get(name);
+  const task = (async () => {
+    try {
+      const result = await adapters[name]();
+      const now = Date.now();
+      const recordHistory = forceHistory || !lastHistoryRecordAt.has(name) || now - lastHistoryRecordAt.get(name) >= config.statsPollIntervalMs;
+      // LBank exposes live quotes and 24h statistics in the same ticker response.
+      // Keep the 24h summary on the 30s display cadence while refreshing price/book every 5s.
+      if (name === "lbank" && !recordHistory) {
+        const previous = readState().sources?.lbank?.data;
+        if (previous) {
+          for (const key of ["change24h", "high24h", "low24h", "volumeBase24h", "volumeQuote24h"]) {
+            result.data[key] = previous[key] ?? result.data[key];
+          }
+        }
       }
-    }));
-    return readState();
+      const validation = validate(name, result.data);
+      await updateSource(name, {
+        ok: validation.ok !== false,
+        source: name,
+        status: validation.status,
+        message: validation.message,
+        data: result.data,
+        checkedAt: new Date().toISOString()
+      }, { recordHistory });
+      if (recordHistory) lastHistoryRecordAt.set(name, now);
+    } catch (error) {
+      await updateSource(name, {
+        ok: false,
+        source: name,
+        status: "error",
+        message: error?.message || String(error),
+        checkedAt: new Date().toISOString()
+      }, { recordHistory: false });
+    }
   })();
-  try { return await refreshPromise; } finally { refreshPromise = null; }
+  inFlight.set(name, task);
+  try { await task; } finally { inFlight.delete(name); }
+}
+
+async function refreshSources(names, options = {}) {
+  await Promise.all(names.map(name => refreshSource(name, options)));
+  return readState();
+}
+
+export async function refreshAll() {
+  return refreshSources(Object.keys(adapters), { forceHistory: true });
 }
 export function getSnapshot() { return readState(); }
+
 export function startScheduler() {
   let stopped = false;
-  const run = async () => {
+  const groups = [
+    // BlackBit and LBank use the fast cadence; Winance follows eRub at 10 seconds.
+    { name: "fast-market", names: ["blackbit", "lbank"], interval: config.fastPollIntervalMs },
+    { name: "standard-market", names: ["winance", "erub"], interval: config.standardPollIntervalMs }
+  ];
+  const timers = new Set();
+  const schedule = (group, delay) => {
+    if (stopped) return;
+    const timer = setTimeout(() => run(group), delay);
+    timers.add(timer);
+    timer.unref?.();
+  };
+  const run = async group => {
     if (stopped) return;
     const startedAt = Date.now();
-    try { await refreshAll(); } catch (error) { console.error("Monitor refresh failed:", error); }
-    if (!stopped) {
-      // Keep a 10-second start-to-start cadence without overlapping refreshAll calls.
-      const delay = Math.max(0, config.pollIntervalMs - (Date.now() - startedAt));
-      const timer = setTimeout(run, delay);
-      timer.unref?.();
-    }
+    try { await refreshSources(group.names); }
+    catch (error) { console.error(`Monitor ${group.name} refresh failed:`, error); }
+    if (!stopped) schedule(group, Math.max(0, group.interval - (Date.now() - startedAt)));
   };
-  run();
-  return () => { stopped = true; };
+  for (const group of groups) run(group);
+  return () => {
+    stopped = true;
+    for (const timer of timers) clearTimeout(timer);
+    timers.clear();
+  };
 }
