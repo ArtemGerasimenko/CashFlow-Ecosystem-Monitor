@@ -3312,3 +3312,220 @@ img,svg,video{max-width:100%}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}
 }
+
+
+/* =========================================================
+   CASHFLOW TYPOGRAPHY SYSTEM v14
+   One consistent hierarchy for every page and device.
+   ========================================================= */
+:root{
+  --cf-type-page:28px;
+  --cf-type-section:23px;
+  --cf-type-card:19px;
+  --cf-type-subsection:17px;
+  --cf-type-body:15px;
+  --cf-type-description:14px;
+  --cf-type-label:13px;
+  --cf-type-meta:12px;
+  --cf-type-micro:11px;
+  --cf-line-heading:1.24;
+  --cf-line-body:1.5;
+  --cf-line-compact:1.35;
+}
+html{font-size:16px}
+body{
+  font-size:var(--cf-type-body)!important;
+  line-height:var(--cf-line-body)!important;
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif!important;
+  font-kerning:normal;
+  text-rendering:optimizeLegibility;
+  -webkit-text-size-adjust:100%;
+}
+body *{font-family:inherit}
+button,input,select,textarea{font-family:inherit}
+h1,.page h1,#mainContent h1{
+  font-size:var(--cf-type-page)!important;
+  line-height:1.16!important;
+  font-weight:800!important;
+  letter-spacing:-.025em!important;
+}
+h2,.page h2,#mainContent h2{
+  font-size:var(--cf-type-section)!important;
+  line-height:var(--cf-line-heading)!important;
+  font-weight:780!important;
+  letter-spacing:-.018em!important;
+}
+h3,.page h3,#mainContent h3{
+  font-size:var(--cf-type-card)!important;
+  line-height:var(--cf-line-heading)!important;
+  font-weight:750!important;
+  letter-spacing:-.012em!important;
+}
+h4,.page h4,#mainContent h4{
+  font-size:var(--cf-type-subsection)!important;
+  line-height:var(--cf-line-heading)!important;
+  font-weight:720!important;
+}
+p,li,.page p,.page li{
+  font-size:var(--cf-type-body);
+  line-height:var(--cf-line-body);
+}
+.page>.muted,.page>p.muted,
+.erub-section-heading p,.ecr-compare-intro p,
+.ecr-converter-heading p,.withdraw-panel-description{
+  font-size:var(--cf-type-description)!important;
+  line-height:var(--cf-line-body)!important;
+}
+.eyebrow,.section-kicker,.ecr-winner-kicker,
+.withdraw-route-kicker{
+  font-size:var(--cf-type-label)!important;
+  line-height:var(--cf-line-compact)!important;
+  font-weight:750!important;
+  letter-spacing:.075em!important;
+}
+small,.small,.fine-print,.help,.hint,.caption,
+.market-meta,.source-state,.bb-summary span,.bb-summary small,
+.rate-source-card .muted,.updated-version{
+  font-size:var(--cf-type-meta)!important;
+  line-height:var(--cf-line-compact)!important;
+}
+.micro,.microcopy,.technical-note,.table-note{
+  font-size:var(--cf-type-micro)!important;
+  line-height:var(--cf-line-compact)!important;
+}
+.card,.source-detail,.erub-purchase-section,.erub-compare-card,
+.winance-market-card,.withdraw-route,.withdraw-exchange-panel{
+  font-size:var(--cf-type-body)!important;
+}
+.card>p,.source-detail>p,.erub-purchase-section>p{
+  font-size:var(--cf-type-description)!important;
+}
+.source-name,.rate-source-head h3,.market-head h3,
+.withdraw-panel-heading h3,.withdraw-route-header h3{
+  font-size:var(--cf-type-card)!important;
+  line-height:var(--cf-line-heading)!important;
+}
+.erub-section-heading h3,.ecr-converter-heading h3,
+.ecr-compare-intro h3,.erub-compare-title{
+  font-size:var(--cf-type-card)!important;
+  line-height:var(--cf-line-heading)!important;
+}
+.erub-compare-columns>div>span,.ecr-price-details,
+.withdraw-field-label,.formgrid label,.field-label,.label{
+  font-size:var(--cf-type-label)!important;
+  line-height:var(--cf-line-compact)!important;
+}
+.erub-compare-columns>div>small,.ecr-exchange-tag,
+.withdraw-footnote,.withdraw-route-kicker{
+  font-size:var(--cf-type-meta)!important;
+  line-height:var(--cf-line-compact)!important;
+}
+.erub-compare-columns>div>strong,.bb-summary strong,
+.withdraw-metric strong,.rate-row strong,
+.ecr-main-price,.ecr-ask-difference,.result strong,
+.metric-value,.price-value,.rate-value{
+  font-size:clamp(16px,1vw + 13px,21px)!important;
+  line-height:1.24!important;
+  font-weight:780!important;
+  font-variant-numeric:tabular-nums lining-nums!important;
+  font-feature-settings:"tnum" 1,"lnum" 1!important;
+}
+.erub-total,.erub-verdict,.ecr-winner,.ecr-saving{
+  font-size:var(--cf-type-description)!important;
+  line-height:1.45!important;
+}
+.status,.tag,.live-pill{
+  font-size:var(--cf-type-meta)!important;
+  line-height:1.25!important;
+  font-weight:700!important;
+}
+.btn,.actions button,nav button,.mobile-menu-toggle,
+button:not(.icon-btn){
+  font-size:var(--cf-type-label)!important;
+  line-height:1.3!important;
+  font-weight:700;
+}
+.icon-btn{font-size:18px!important}
+input,select,textarea{
+  font-size:16px!important;
+  line-height:1.4!important;
+}
+td,th{
+  font-size:var(--cf-type-label)!important;
+  line-height:1.4!important;
+  vertical-align:middle;
+  font-variant-numeric:tabular-nums;
+}
+footer,.footer,.site-footer{
+  font-size:var(--cf-type-meta)!important;
+  line-height:1.5!important;
+}
+.market-updated,.rate-updated{
+  font-size:var(--cf-type-meta)!important;
+  line-height:1.4!important;
+}
+.market-updated b,.rate-updated b{
+  font-size:var(--cf-type-meta)!important;
+  font-weight:700!important;
+}
+.market-updated strong,.rate-updated strong{
+  font-size:var(--cf-type-label)!important;
+  font-weight:650!important;
+  font-variant-numeric:tabular-nums;
+}
+.bb-level-head,.bb-levels .book-row,
+.ub-head,.ub-row,.ub-orders,.ub-count{
+  font-size:var(--cf-type-meta)!important;
+  line-height:1.4!important;
+  font-variant-numeric:tabular-nums;
+}
+nav .nav-item-copy strong{font-size:var(--cf-type-label)!important}
+nav .nav-item-copy small{font-size:var(--cf-type-meta)!important}
+.mobile-nav-intro strong{font-size:var(--cf-type-label)!important}
+.mobile-nav-intro span{font-size:var(--cf-type-meta)!important}
+*{font-synthesis:none}
+
+/* Desktop and large laptop */
+@media(min-width:1101px){
+  :root{
+    --cf-type-page:30px;
+    --cf-type-section:24px;
+    --cf-type-card:19px;
+    --cf-type-subsection:17px;
+  }
+}
+/* Tablet */
+@media(min-width:651px) and (max-width:1100px){
+  :root{
+    --cf-type-page:27px;
+    --cf-type-section:22px;
+    --cf-type-card:18px;
+    --cf-type-subsection:16px;
+  }
+}
+/* Phone: preserve the hierarchy, only gently reduce the largest headings. */
+@media(max-width:650px){
+  :root{
+    --cf-type-page:25px;
+    --cf-type-section:21px;
+    --cf-type-card:18px;
+    --cf-type-subsection:16px;
+    --cf-type-body:15px;
+    --cf-type-description:14px;
+    --cf-type-label:13px;
+    --cf-type-meta:12px;
+    --cf-type-micro:11px;
+  }
+  main h1{margin-top:4px!important;margin-bottom:12px!important}
+  .card h2,.card h3{margin-top:0}
+  .bb-level-head,.bb-levels .book-row{font-size:11px!important}
+}
+/* Narrow phones */
+@media(max-width:380px){
+  :root{
+    --cf-type-page:23px;
+    --cf-type-section:20px;
+    --cf-type-card:17px;
+    --cf-type-subsection:15px;
+  }
+}
