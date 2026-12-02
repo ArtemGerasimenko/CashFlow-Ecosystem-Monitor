@@ -427,9 +427,6 @@ function renderEcrComparison(snapshot){
     const diff=comparable&&deltaPct!==0
       ? `<span class="ecr-ask-difference ${priceClass}">${deltaPct>0?"+":""}${fmt(deltaPct,2)}% ${compareLabel}</span>`
       : "";
-    const change24h=readMarketChange24h(source);
-    const changeClass=change24h===null?"":change24h>0?"is-better":change24h<0?"is-worse":"";
-    const changeText=change24h===null?"—":`${change24h>0?"+":""}${fmt(change24h,2)}%`;
     return `<article class="card ecr-exchange-card ${side}">
       <div class="ecr-exchange-head"><div><div class="source-name">${name}</div><span class="source-state ${live?"live":"error"}">${live?"● LIVE":"Нет актуальных данных"}</span></div><span class="ecr-exchange-tag">ECR / USDT</span></div>
       <div class="ecr-main-price ${priceClass}">
@@ -440,7 +437,6 @@ function renderEcrComparison(snapshot){
       </div>
       <div class="ecr-price-details">
         <div><span>Лучшая покупка · BID</span><strong>${bid?fmt(bid)+" USDT":"—"}</strong></div>
-        <div><span>Изменение 24ч</span><strong class="ecr-24h-change ${changeClass}">${changeText}</strong></div>
       </div>
       <small class="muted">Последнее обновление: ${esc(formatUpdatedAt(d.receivedAt||source?.checkedAt))}</small>
     </article>`;
