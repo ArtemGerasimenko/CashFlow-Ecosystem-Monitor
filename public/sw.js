@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cashflow-preserve-user-input-20261202-7';
+const CACHE_NAME = 'cashflow-responsive-rates-final-20261202-1';
 const APP_SHELL = [
   '/',
   '/index.html',

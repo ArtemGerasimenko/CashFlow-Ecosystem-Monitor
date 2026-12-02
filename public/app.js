@@ -67,20 +67,34 @@ function renderRatesSources(snapshot){
       ? `${n.toLocaleString("ru-RU",{minimumFractionDigits:2,maximumFractionDigits:8})}${unit?` ${unit}`:""}`
       : "Курс пока недоступен";
   };
+  const time=(value)=>{
+    if(!value) return "—";
+    const date=new Date(value);
+    return Number.isNaN(date.getTime())?String(value):date.toLocaleString("ru-RU",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit"});
+  };
   const card=(title,source,rows)=>{
+    const checked=source?.data?.receivedAt||source?.checkedAt;
     if(!source?.ok){
-      return `<article class="card rate-source-card"><div class="source-name">${esc(title)}</div><div class="source-state error">Нет актуальных данных</div><p class="muted">${esc(source?.message||"Источник пока не вернул котировки")}</p><small class="muted">Последняя проверка: ${esc(source?.checkedAt||"—")}</small></article>`;
+      return `<article class="card rate-source-card is-error">
+        <header class="rate-source-head"><div class="source-name">${esc(title)}</div><span class="rate-status error">Нет данных</span></header>
+        <p class="rate-error-message">${esc(source?.message||"Источник пока не вернул котировки")}</p>
+        <footer class="rate-updated">Последняя проверка: ${esc(time(checked))}</footer>
+      </article>`;
     }
-    return `<article class="card rate-source-card"><div class="source-name">${esc(title)}</div><div class="source-state live">● LIVE</div><div class="rate-rows">${rows.length?rows.map(row=>`<div class="rate-row"><span>${esc(row.label)}</span><strong>${esc(format(row.value,row.unit))}</strong></div>`).join(""):'<p class="muted">Котировки не найдены в ответе источника</p>'}</div><small class="muted">Обновлено: ${esc(source.data?.receivedAt||source.checkedAt||"—")}</small></article>`;
+    return `<article class="card rate-source-card">
+      <header class="rate-source-head"><div class="source-name">${esc(title)}</div><span class="rate-status live"><i></i> LIVE</span></header>
+      <div class="rate-rows">${rows.length?rows.map(row=>`<div class="rate-row"><span>${esc(row.label)}</span><strong>${esc(format(row.value,row.unit))}</strong></div>`).join(""):'<p class="muted">Котировки не найдены в ответе источника</p>'}</div>
+      <footer class="rate-updated">Обновлено: ${esc(time(checked))}</footer>
+    </article>`;
   };
   const bb=sources.blackbit, lb=sources.lbank, win=sources.winance, erub=sources.erub;
   const bbRows=bb?.data?[
-    {label:"ECR/USDT · последняя цена",value:bb.data.lastRate??bb.data.pair?.rate,unit:"USDT"},
-    {label:"Лучшая покупка",value:bb.data.bestBid,unit:"USDT"},
-    {label:"Лучшая продажа",value:bb.data.bestAsk,unit:"USDT"}
+    {label:"Последняя цена · ECR/USDT",value:bb.data.lastRate??bb.data.pair?.rate,unit:"USDT"},
+    {label:"Лучшая покупка · BID",value:bb.data.bestBid,unit:"USDT"},
+    {label:"Лучшая продажа · ASK",value:bb.data.bestAsk,unit:"USDT"}
   ]:[];
   const lbRows=lb?.data?[
-    {label:"ECR/USDT · последняя цена",value:lb.data.lastRate,unit:"USDT"},
+    {label:"Последняя цена · ECR/USDT",value:lb.data.lastRate,unit:"USDT"},
     {label:"Изменение за 24 часа",value:lb.data.change24h,unit:"%"},
     {label:"Объём за 24 часа",value:lb.data.volumeBase24h,unit:"ECR"}
   ]:[];
@@ -101,7 +115,6 @@ function renderRatesSources(snapshot){
     card("еРубль",erub,erubRows)
   ].join("");
 }
-
 function unifiedBook(bids,asks,unit,baseLabel,format=(v)=>num(v),orders=false,midText="—"){
   // Keep the 10 best market levels, then apply the requested visual order.
   // SELL/ASK: choose the 10 lowest asks (closest to market), display descending.
@@ -560,7 +573,18 @@ function restoreScrollPositions(saved){
 
 function captureInteractiveState(){
   const regions=["sources","winanceData","erubData","blackbitData","historyData","withdrawCalculators","ecrCompareData"];
-  const snapshot={regions:{}};
+  const active=document.activeElement;
+  const snapshot={
+    regions:{},
+    focus:active && active.matches?.("input,textarea,select") ? {
+      id:active.id||null,
+      name:active.name||null,
+      region:active.closest("[id]")?.id||null,
+      start:typeof active.selectionStart==="number"?active.selectionStart:null,
+      end:typeof active.selectionEnd==="number"?active.selectionEnd:null,
+      direction:active.selectionDirection||"none"
+    } : null
+  };
   for(const id of regions){
     const root=$(id); if(!root) continue;
     const controls=[...root.querySelectorAll("input,textarea,select")];
@@ -593,6 +617,21 @@ function restoreInteractiveState(snapshot){
     [...root.querySelectorAll("details")].forEach((el,index)=>{
       if(index<state.details.length) el.open=state.details[index];
     });
+  }
+  // Restore keyboard focus and caret after the live snapshot replaces the form DOM.
+  // preventScroll keeps the user's viewport steady while typing.
+  const focus=snapshot.focus;
+  if(focus){
+    const region=focus.region?$(focus.region):document;
+    const target=focus.id?$(focus.id):focus.name
+      ? region.querySelector(`[name="${CSS.escape(focus.name)}"]`)
+      : null;
+    if(target && target.matches("input,textarea,select")){
+      try{target.focus({preventScroll:true});}catch{target.focus();}
+      if(focus.start!==null&&focus.end!==null&&typeof target.setSelectionRange==="function"){
+        try{target.setSelectionRange(focus.start,focus.end,focus.direction);}catch{}
+      }
+    }
   }
 }
 

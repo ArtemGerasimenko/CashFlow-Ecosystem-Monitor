@@ -2039,3 +2039,122 @@ footer {
 :root[data-theme="light"] #erubData .erub-calculator-panel .bonus-value {
   color: #167b60 !important;
 }
+
+
+/* =========================================================
+   Final responsive layout normalization — all site sections
+   ========================================================= */
+:root{
+  --page-gutter:clamp(14px,2.1vw,30px);
+  --section-gap:clamp(14px,1.8vw,22px);
+  --card-radius:18px;
+}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{line-height:1.55}
+.layout{width:100%;max-width:1600px;margin-inline:auto;min-width:0}
+main{padding:var(--page-gutter);min-width:0}
+.page{width:100%;max-width:100%;min-width:0}
+.page>h1{margin:4px 0 12px;line-height:1.16}
+.page>.muted{max-width:78ch;margin:0 0 20px;line-height:1.55}
+.page>.eyebrow{margin:0 0 5px}
+.page>.card,.page>.source-detail,.page>.market-card{margin:0 0 var(--section-gap)}
+.card,.source-detail,.market-card,.history-card{
+  min-width:0;max-width:100%;border-radius:var(--card-radius);
+}
+.grid{gap:var(--section-gap);align-items:stretch}
+.grid>.card{margin:0;height:100%}
+img,svg,canvas,video{max-width:100%}
+input,select,textarea{min-width:0;max-width:100%}
+.table-wrap,.book-scroll,.history-table{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+footer{line-height:1.5}
+
+/* Rates page: structured source cards with clear label/value separation. */
+#ratesSources{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:16px!important;
+  align-items:stretch;
+}
+#ratesSources>.rate-source-card{
+  display:flex;flex-direction:column;gap:14px;
+  min-width:0;margin:0!important;padding:18px!important;
+  border-radius:16px!important;
+}
+.rate-source-head{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
+.rate-source-head .source-name{font-size:clamp(17px,1.5vw,20px);line-height:1.25}
+.rate-status{
+  display:inline-flex;align-items:center;gap:7px;flex:0 0 auto;
+  padding:5px 9px;border-radius:999px;font-size:11px;font-weight:750;
+  border:1px solid var(--line);white-space:nowrap;
+}
+.rate-status i{width:7px;height:7px;border-radius:50%;background:var(--green)}
+.rate-status.live{color:var(--green);background:color-mix(in srgb,var(--green) 9%,var(--surface));border-color:color-mix(in srgb,var(--green) 30%,var(--line))}
+.rate-status.error{color:var(--red);background:color-mix(in srgb,var(--red) 8%,var(--surface));border-color:color-mix(in srgb,var(--red) 28%,var(--line))}
+.rate-rows{display:grid;gap:0;min-width:0}
+.rate-row{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);
+  align-items:center;gap:14px;padding:11px 0;
+  border-bottom:1px solid var(--line);min-width:0;
+}
+.rate-row:first-child{padding-top:0}
+.rate-row:last-child{border-bottom:0;padding-bottom:0}
+.rate-row span{min-width:0;color:var(--muted);font-size:13px;line-height:1.4}
+.rate-row strong{
+  min-width:0;text-align:right;color:var(--text);font-size:clamp(14px,1.35vw,16px);
+  font-weight:750;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;
+}
+.rate-updated{
+  margin-top:auto;padding-top:10px;border-top:1px solid var(--line);
+  color:var(--muted);font-size:11px;line-height:1.4;
+}
+.rate-error-message{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
+
+/* Market sections: consistent spacing and avoid cramped headings. */
+#blackbitData,#lbankData,#winanceData,#erubData,#historyData{min-width:0}
+#blackbitData h2,#lbankData h2,#winanceData h2,#erubData h2{line-height:1.25}
+.market-head,.market-head>*{min-width:0}
+.market-head{gap:12px}
+.market-metrics,.bb-summary,.withdraw-metrics-grid{gap:10px}
+.unified-book,.bb-book-grid,.candle-panel{min-width:0;max-width:100%}
+.withdraw-shell,.withdraw-grid,.withdraw-card,.withdraw-stage-grid{min-width:0}
+.withdraw-card{margin:0 0 var(--section-gap)}
+.ecr-converter-card{margin-top:var(--section-gap)}
+
+/* Navigation and touch targets. */
+nav{scrollbar-width:thin;overscroll-behavior-x:contain}
+nav button{min-height:42px}
+button,.btn{touch-action:manipulation}
+:focus-visible{scroll-margin-block:100px}
+
+/* Tablet and phone spacing. */
+@media(max-width:900px){
+  .layout{grid-template-columns:minmax(0,1fr)!important}
+  aside{position:sticky;top:0;z-index:6;padding:7px 12px!important}
+  nav{display:flex;flex-direction:row;gap:6px;overflow-x:auto;white-space:nowrap}
+  nav button{flex:0 0 auto;width:auto;margin:0}
+  main{padding:18px clamp(13px,3vw,24px)!important}
+}
+@media(max-width:650px){
+  #ratesSources{grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
+  #ratesSources>.rate-source-card{padding:15px!important;gap:12px}
+  .rate-row{gap:10px;padding:10px 0}
+  .rate-row span{font-size:13px}
+  .rate-row strong{font-size:15px}
+  .page>.muted{margin-bottom:16px}
+  .grid{grid-template-columns:minmax(0,1fr)!important;gap:12px}
+  .card,.source-detail{padding:15px!important}
+  .page>.card,.page>.source-detail{margin-bottom:12px}
+  .bb-summary{gap:8px}
+  .market-metrics{gap:8px}
+  .withdraw-stage-grid{grid-template-columns:minmax(0,1fr)!important}
+  .ecr-converter-grid{grid-template-columns:minmax(0,1fr)!important}
+  footer{padding-left:14px;padding-right:14px}
+}
+@media(max-width:390px){
+  main{padding:14px 10px!important}
+  .rate-row{grid-template-columns:minmax(0,1fr);gap:4px}
+  .rate-row strong{text-align:left}
+  #ratesSources>.rate-source-card{padding:13px!important}
+  .card,.source-detail{border-radius:14px!important}
+  .rate-source-head .source-name{font-size:17px}
+}
