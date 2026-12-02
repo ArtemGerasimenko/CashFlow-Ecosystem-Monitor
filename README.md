@@ -96,3 +96,8 @@ Historical candle panels for all four pairs (BlackBit ECR/USDT, LBank ECR/USDT, 
 - Added a USDT-denominated purchase calculator with live recalculation.
 - Kept detailed market metrics for both exchanges in a separate section below the main comparison.
 - Estimates use the best visible ASK only; fees, order-book depth and slippage are not included.
+
+
+## ECR comparison layout rollback
+
+Restored the previous ECR comparison layout with separate BlackBit and LBank market cards, the live best-ASK winner panel, and the ECR quantity-based savings field. This rollback applies only to the ECR comparison section; other monitor features remain unchanged.
