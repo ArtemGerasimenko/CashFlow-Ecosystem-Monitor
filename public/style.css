@@ -2318,3 +2318,109 @@ button,.btn{touch-action:manipulation}
     grid-template-columns:minmax(0,1fr)!important;
   }
 }
+
+
+/* Bounty calculator uses the same numbered section card design as ERUB converter. */
+#erubData .erub-calculator-panel{
+  display:block!important;
+  margin:18px 0 24px!important;
+  padding:17px!important;
+  border:1px solid var(--line)!important;
+  border-radius:16px!important;
+  background:var(--card,var(--surface))!important;
+  color:var(--text)!important;
+  box-sizing:border-box!important;
+  min-width:0!important;
+  max-width:100%!important;
+}
+#erubData .erub-calculator-panel .erub-section-heading{
+  display:flex;
+  align-items:flex-start;
+  gap:12px;
+  margin:0 0 18px!important;
+}
+#erubData .erub-calculator-panel .erub-section-heading>span{
+  flex:0 0 38px;
+  width:38px;
+  height:38px;
+  border-radius:12px;
+  display:grid;
+  place-items:center;
+  background:color-mix(in srgb,var(--red) 14%,var(--surface));
+  color:var(--red);
+  font-weight:800;
+}
+#erubData .erub-calculator-panel .erub-section-heading h3{
+  margin:0 0 5px!important;
+  color:var(--text)!important;
+  font-size:1.05rem!important;
+  line-height:1.3;
+}
+#erubData .erub-calculator-panel .erub-section-heading p{
+  margin:0!important;
+  color:var(--muted)!important;
+  font-size:.9rem!important;
+  line-height:1.45;
+}
+#erubData .erub-calculator-panel .erub-calculator{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  gap:14px;
+  margin:0!important;
+  min-width:0;
+}
+#erubData .erub-calculator-panel .erub-calculator label{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  width:100%;
+  min-width:0!important;
+  color:var(--text)!important;
+  font-size:.95rem!important;
+  font-weight:600;
+  box-sizing:border-box;
+}
+#erubData .erub-calculator-panel .erub-calculator input{
+  display:block;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  margin:0!important;
+  padding:13px 14px!important;
+  border:1px solid var(--line)!important;
+  border-radius:12px!important;
+  background:var(--input-bg,var(--surface))!important;
+  color:var(--text)!important;
+  font:inherit;
+  box-sizing:border-box!important;
+}
+#erubData .erub-calculator-panel .erub-calc-result{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-content:center;
+  gap:9px 12px;
+  min-width:0;
+  padding:14px!important;
+  border:1px solid var(--line)!important;
+  border-radius:14px!important;
+  background:var(--soft,var(--surface))!important;
+  box-sizing:border-box;
+}
+#erubData .erub-calculator-panel .erub-calc-result span{
+  color:var(--muted)!important;
+  font-size:.9rem!important;
+}
+#erubData .erub-calculator-panel .erub-calc-result strong{
+  color:var(--text)!important;
+  font-size:.95rem!important;
+  text-align:right;
+  overflow-wrap:anywhere;
+}
+#erubData .erub-calculator-panel .erub-calc-result strong.bonus-value{
+  color:var(--green,#23856d)!important;
+}
+@media(max-width:620px){
+  #erubData .erub-calculator-panel .erub-calculator{
+    grid-template-columns:minmax(0,1fr)!important;
+  }
+}
