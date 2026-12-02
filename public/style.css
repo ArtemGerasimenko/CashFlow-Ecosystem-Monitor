@@ -2158,3 +2158,85 @@ button,.btn{touch-action:manipulation}
   .card,.source-detail{border-radius:14px!important}
   .rate-source-head .source-name{font-size:17px}
 }
+
+
+/* LBank and Winance rates follow the same quote layout as BlackBit */
+#ratesSources .rate-source-card .rate-row strong{
+  font-variant-numeric:tabular-nums;
+  white-space:normal;
+}
+#ratesSources .rate-source-card .rate-row{
+  min-height:46px;
+}
+@media(max-width:650px){
+  #ratesSources .rate-source-card .rate-row{
+    grid-template-columns:minmax(0,1fr) minmax(0,auto);
+  }
+  #ratesSources .rate-source-card .rate-row span{
+    max-width:100%;
+  }
+}
+
+
+/* ECR converter: highlight the more profitable exchange consistently */
+.ecr-converter-results strong.is-better{
+  color:var(--green,#26a269)!important;
+}
+.ecr-converter-results strong.is-worse{
+  color:var(--red,#d84b58)!important;
+}
+:root[data-theme="dark"] .ecr-converter-results strong.is-better{
+  color:#65d6a5!important;
+}
+:root[data-theme="dark"] .ecr-converter-results strong.is-worse{
+  color:#f07883!important;
+}
+
+
+/* Mobile navigation carousel: smooth, snap-aligned, fully touch-friendly */
+@media(max-width:900px){
+  aside{min-width:0;overflow:hidden}
+  aside nav{
+    display:flex!important;
+    flex-flow:row nowrap!important;
+    align-items:center;
+    width:100%;
+    min-width:0!important;
+    gap:7px!important;
+    padding:3px 4px 7px!important;
+    overflow-x:auto!important;
+    overflow-y:hidden!important;
+    white-space:nowrap!important;
+    -webkit-overflow-scrolling:touch;
+    overscroll-behavior-x:contain;
+    touch-action:pan-x pan-y;
+    scroll-snap-type:x mandatory!important;
+    scroll-behavior:smooth;
+    scrollbar-width:none!important;
+    -ms-overflow-style:none;
+  }
+  aside nav::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+  aside nav button{
+    display:inline-flex!important;
+    align-items:center;
+    justify-content:center;
+    flex:0 0 auto!important;
+    width:auto!important;
+    min-width:max-content;
+    min-height:44px!important;
+    margin:0!important;
+    padding:10px 14px!important;
+    white-space:nowrap!important;
+    scroll-snap-align:center;
+    scroll-snap-stop:normal;
+    line-height:1.2;
+  }
+  aside nav button.active{flex-shrink:0!important}
+}
+@media(max-width:390px){
+  aside nav{gap:5px!important;padding-inline:2px!important}
+  aside nav button{padding:9px 11px!important;font-size:12px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  aside nav{scroll-behavior:auto!important}
+}

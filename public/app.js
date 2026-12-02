@@ -18,6 +18,16 @@ function activatePage(pageId,persist=false){
   if(!validPages.has(pageId)) pageId="dashboard";
   pageButtons.forEach(button=>button.classList.toggle("active",button.dataset.page===pageId));
   pages.forEach(page=>page.classList.toggle("active",page.id===pageId));
+  // Keep the selected tab visible and comfortably centered in the horizontal mobile nav.
+  const selectedButton=pageButtons.find(button=>button.dataset.page===pageId);
+  if(selectedButton&&navigation){
+    requestAnimationFrame(()=>{
+      const navRect=navigation.getBoundingClientRect();
+      const buttonRect=selectedButton.getBoundingClientRect();
+      const target=navigation.scrollLeft+(buttonRect.left-navRect.left)-(navigation.clientWidth-buttonRect.width)/2;
+      navigation.scrollTo({left:Math.max(0,Math.min(target,navigation.scrollWidth-navigation.clientWidth)),behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
+    });
+  }
   if(persist){
     try{localStorage.setItem("cashflow-monitor-active-page",pageId);}catch(_){}
     // Keep the selected tab in the URL as a reliable refresh-safe fallback.
@@ -33,7 +43,17 @@ activatePage(savedPage);
 if(navigation){
   try{
     const savedNavScroll=Number(localStorage.getItem("cashflow-monitor-nav-scroll"));
-    requestAnimationFrame(()=>{navigation.scrollLeft=Number.isFinite(savedNavScroll)?savedNavScroll:0;});
+    requestAnimationFrame(()=>{
+      if(!pageFromHash()&&savedNavScroll>0) navigation.scrollLeft=savedNavScroll;
+      const active=pageButtons.find(button=>button.classList.contains("active"));
+      if(active){
+        const navRect=navigation.getBoundingClientRect(), buttonRect=active.getBoundingClientRect();
+        if(buttonRect.left<navRect.left||buttonRect.right>navRect.right){
+          const target=navigation.scrollLeft+(buttonRect.left-navRect.left)-(navigation.clientWidth-buttonRect.width)/2;
+          navigation.scrollLeft=Math.max(0,Math.min(target,navigation.scrollWidth-navigation.clientWidth));
+        }
+      }
+    });
   }catch(_){}
   navigation.addEventListener("scroll",()=>{
     try{localStorage.setItem("cashflow-monitor-nav-scroll",String(navigation.scrollLeft));}catch(_){}
@@ -95,13 +115,18 @@ function renderRatesSources(snapshot){
   ]:[];
   const lbRows=lb?.data?[
     {label:"Последняя цена · ECR/USDT",value:lb.data.lastRate,unit:"USDT"},
-    {label:"Изменение за 24 часа",value:lb.data.change24h,unit:"%"},
-    {label:"Объём за 24 часа",value:lb.data.volumeBase24h,unit:"ECR"}
+    {label:"Лучшая покупка · BID",value:lb.data.bestBid,unit:"USDT"},
+    {label:"Лучшая продажа · ASK",value:lb.data.bestAsk,unit:"USDT"}
   ]:[];
   const pairs=win?.data?.pairs||{};
+  const books=win?.data?.orderBooks||{};
   const winRows=[
-    {label:"ERUB/USDT",value:pairs.erubUsdt?.rate,unit:"USDT за ERUB"},
-    {label:"ERUB/RUB",value:pairs.erubRub?.rate,unit:"RUB за ERUB"}
+    {label:"Последняя цена · ERUB/USDT",value:pairs.erubUsdt?.rate,unit:"USDT за ERUB"},
+    {label:"Лучшая покупка · BID · ERUB/USDT",value:books.erubUsdt?.bestBid,unit:"USDT"},
+    {label:"Лучшая продажа · ASK · ERUB/USDT",value:books.erubUsdt?.bestAsk,unit:"USDT"},
+    {label:"Последняя цена · ERUB/RUB",value:pairs.erubRub?.rate,unit:"RUB за ERUB"},
+    {label:"Лучшая покупка · BID · ERUB/RUB",value:books.erubRub?.bestBid,unit:"RUB"},
+    {label:"Лучшая продажа · ASK · ERUB/RUB",value:books.erubRub?.bestAsk,unit:"RUB"}
   ];
   const erubRows=(erub?.data?.rates||[]).map(item=>({
     label:`${item.from} → ${item.to}`,
@@ -432,10 +457,20 @@ function updateEcrPurchaseConverter(){
   const fmt=(value,unit,decimals=8)=>Number.isFinite(value)
     ? value.toLocaleString("ru-RU",{minimumFractionDigits:decimals,maximumFractionDigits:decimals})+" "+unit
     : "— "+unit;
-  $("ecrUsdtToBb").textContent=bb>0?fmt(usdt/bb,"ECR"):"— ECR";
-  $("ecrUsdtToLb").textContent=lb>0?fmt(usdt/lb,"ECR"):"— ECR";
-  $("ecrAmountToBb").textContent=bb>0?fmt(ecr*bb,"USDT"):"— USDT";
-  $("ecrAmountToLb").textContent=lb>0?fmt(ecr*lb,"USDT"):"— USDT";
+  const bbUsdt=$("ecrUsdtToBb"), lbUsdt=$("ecrUsdtToLb");
+  const bbCost=$("ecrAmountToBb"), lbCost=$("ecrAmountToLb");
+  bbUsdt.textContent=bb>0?fmt(usdt/bb,"ECR"):"— ECR";
+  lbUsdt.textContent=lb>0?fmt(usdt/lb,"ECR"):"— ECR";
+  bbCost.textContent=bb>0?fmt(ecr*bb,"USDT"):"— USDT";
+  lbCost.textContent=lb>0?fmt(ecr*lb,"USDT"):"— USDT";
+  [bbUsdt,lbUsdt,bbCost,lbCost].forEach(el=>el.classList.remove("is-better","is-worse"));
+  if(bb>0&&lb>0&&bb!==lb){
+    const bbBetter=bb<lb;
+    (bbBetter?bbUsdt:lbUsdt).classList.add("is-better");
+    (bbBetter?lbUsdt:bbUsdt).classList.add("is-worse");
+    (bbBetter?bbCost:lbCost).classList.add("is-better");
+    (bbBetter?lbCost:bbCost).classList.add("is-worse");
+  }
 }
 
 function updateEcrComparisonAmount(input){
