@@ -41,3 +41,8 @@ The monitor includes the LBank spot pair `ecr_usdt` using public market-data end
 
 The default API host is `https://api.lbkex.com`. Set `LBANK_API_BASE` to override it. The adapter also retries against `https://api.lbank.info` if the primary host is unavailable. No API key or private trading permission is used. Market snapshots follow the monitor polling interval (10 seconds by default).
 The trading-page link shown in the UI is https://www.lbkpro.net/ru/trade/ecr_usdt.
+
+
+### LBank candle-history fix
+
+Candle history now uses the documented public V3 spot Kline endpoint (`POST /api/v3/market/kline`) with `category=spot`, `symbol=ECRUSDT`, the selected interval, and `limit=500`. The request intentionally omits time bounds to retrieve the latest candles. V2 remains as a compatibility fallback. The UI displays the newest 30 candles and switches to stacked, readable candle cards on narrow mobile screens.
