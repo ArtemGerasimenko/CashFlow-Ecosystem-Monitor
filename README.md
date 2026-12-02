@@ -2,7 +2,9 @@
 
 ## Active sources
 - BlackBit: public ECR/USDT market data, order book and candles.
+- LBank: public ECR/USDT ticker, order book and candles.
 - Winance: public ERUB/USDT and ERUB/RUB pair rates, reported pair volumes, daily candles, and optional order-book requests.
+- eRub: public reference rates and purchase totals.
 
 ## Run
 Node.js 20+; no third-party npm packages are required.
@@ -64,7 +66,7 @@ Candle history now uses the documented public V3 spot Kline endpoint (`POST /api
 
 ## ECR exchange comparison
 
-A dedicated `Сравнение курсов ECR` page compares the live ECR/USDT best ASK (lowest current sell offer) from BlackBit and LBank. The lower ASK is marked as the cheaper venue to buy ECR. The page also shows last traded price and best BID, and calculates estimated savings for a user-entered ECR quantity. The comparison refreshes with the existing 10-second market snapshot. Fees, slippage and order-book impact are explicitly excluded from the estimate.
+A dedicated `Сравнение курсов ECR` page compares the live ECR/USDT best ASK (lowest current sell offer) from BlackBit and LBank. The lower ASK is marked as the cheaper venue to buy ECR. The page also shows last traded price and best BID, and calculates estimated savings for a user-entered ECR quantity. The comparison refreshes with the existing 5-second market snapshot. Fees, slippage and order-book impact are explicitly excluded from the estimate.
 
 
 ## Order book and BlackBit 24-hour change fixes
@@ -129,3 +131,15 @@ Restored the previous ECR comparison layout with separate BlackBit and LBank mar
 - eRub website reference rates: every 10 seconds.
 - 24-hour statistics: every 30 seconds using the existing adapter caches.
 - Historical candles remain on-demand.
+
+
+## Reliability audit fixes (2026-12-02)
+
+- Restored the missing `withdrawCalculators` mount point inside the withdrawal page so its calculator UI can render.
+- Kept BlackBit live order-book data available when the optional candle-history endpoint fails.
+- Kept Winance live pair rates/order books available when optional daily history fails.
+- Prevented Winance 24-hour statistics from falling back to stale candles outside the requested 24-hour window.
+- Kept LBank ticker data available when its optional order-book request fails; the book status is reported separately.
+- Corrected the ERUB-to-USDT calculator to treat the input as the desired net wallet receipt and reverse-calculate withdrawal and trading fees.
+- Fixed scheduler timer bookkeeping, made history persistence recover after a transient write error, and applied the documented `HISTORY_RETENTION_DAYS` setting.
+- Added correct PNG/JPEG/WebP MIME types and aligned the service-worker precache URLs with the assets referenced by `index.html`.
