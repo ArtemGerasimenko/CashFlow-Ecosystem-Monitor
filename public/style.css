@@ -2283,25 +2283,38 @@ button,.btn{touch-action:manipulation}
 @media(prefers-reduced-motion:reduce){.mobile-menu-chevron{transition:none!important}}
 
 
-/* Keep ERUB calculator fields strictly inside their cards, including focus state. */
-#erubData .erub-calculator,
+/* Bounty calculator: prevent input fields from exceeding the panel/card width. */
 #erubData .erub-calculator-panel,
-#erubData .erub-purchase-section,
-#erubData .erub-calculator label{
-  min-width:0;
-  max-width:100%;
-  box-sizing:border-box;
+#erubData .erub-calculator-panel .erub-calculator,
+#erubData .erub-calculator-panel .erub-calculator > *{
+  min-width:0!important;
+  max-width:100%!important;
+  box-sizing:border-box!important;
 }
-#erubData .erub-calculator input,
-#erubData input[type="number"]{
+#erubData .erub-calculator-panel{
+  width:100%;
+  overflow:hidden;
+}
+#erubData .erub-calculator-panel .erub-calculator{
+  width:100%;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+}
+#erubData .erub-calculator-panel .erub-calculator label{
+  display:block;
+  min-width:0!important;
+  width:100%;
+  box-sizing:border-box!important;
+}
+#erubData .erub-calculator-panel .erub-calculator input{
   display:block;
   width:100%!important;
   min-width:0!important;
   max-width:100%!important;
   box-sizing:border-box!important;
-  margin-inline:0!important;
+  padding-inline:12px;
 }
-#erubData input:focus,
-#ecrCompareData input:focus{
-  outline-offset:0;
+@media(max-width:620px){
+  #erubData .erub-calculator-panel .erub-calculator{
+    grid-template-columns:minmax(0,1fr)!important;
+  }
 }
