@@ -2424,3 +2424,10 @@ button,.btn{touch-action:manipulation}
     grid-template-columns:minmax(0,1fr)!important;
   }
 }
+
+
+/* ERUB comparison: match the bold input typography used by the other calculators. */
+#erubData input,
+#erubData .erub-calculator-panel input {
+  font-weight: 700!important;
+}

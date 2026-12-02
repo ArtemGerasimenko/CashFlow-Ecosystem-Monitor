@@ -504,6 +504,7 @@ function erubView(source, winanceSource){
   if(!source?.ok) return `<div class="source-detail"><div class="source-state error">${esc(source?.status||"нет данных")}</div><p>${esc(source?.message||"eRub пока не вернул данные")}</p><small>Проверка: ${esc(source?.checkedAt||"—")}</small></div>`;
   const d=source.data||{};
   window.__erubLatest=source;
+  const erubInputs=window.__erubInputValues||(window.__erubInputValues={convert:"",buyUsdt:"",buyRub:""});
   const fmt=(v,n=8)=>v===null||v===undefined||v===""||!Number.isFinite(Number(v))?"—":Number(v).toLocaleString("ru-RU",{maximumFractionDigits:n});
   const rate=(from,to)=> (d.rates||[]).find(x=>x.from===from&&x.to===to&&Number(x.rate)>0);
   const rubErub=rate("RUB","ERUB");
@@ -552,7 +553,7 @@ function erubView(source, winanceSource){
     <section class="erub-purchase-section erub-converter-section">
       <div class="erub-section-heading"><span>03</span><div><h3>Конвертер ERUB</h3><p>Введи количество ERUB — расчёт в USDT и RUB учитывает Bounty +10% по актуальным курсам eRub.site</p></div></div>
       <div class="erub-calculator">
-        <label>Сумма ERUB<input id="erubConvertAmount" type="number" min="0" step="any" inputmode="decimal" placeholder="Например, 1000"></label>
+        <label>Сумма ERUB<input id="erubConvertAmount" type="number" min="0" step="any" inputmode="decimal" value="${esc(erubInputs.convert)}" placeholder="Например, 1000"></label>
         <div class="erub-calc-result erub-converter-results">
           <div class="erub-converter-line"><span>USDT · без Bounty</span><strong id="erubConvertUsdtBase">— USDT</strong></div>
           <div class="erub-converter-line bonus"><span>USDT · с Bounty +10%</span><strong id="erubConvertUsdt">— USDT</strong></div>
@@ -564,9 +565,9 @@ function erubView(source, winanceSource){
     <section class="erub-purchase-section erub-calculator-panel">
       <div class="erub-section-heading"><span>04</span><div><h3>Калькулятор начисления Bounty</h3><p>Введи сумму покупки в USDT или RUB, чтобы увидеть базовое начисление, бонус +10% и итоговое зачисление ERUB</p></div></div>
     <div class="erub-calculator">
-      <label>Покупка за USDT<input id="erubBuyUsdt" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Например, 100"></label>
+      <label>Покупка за USDT<input id="erubBuyUsdt" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(erubInputs.buyUsdt)}" placeholder="Например, 100"></label>
       <div class="erub-calc-result"><span>Базовое начисление</span><strong id="erubBaseUsdt">— ERUB</strong><span>Бонус +10%</span><strong id="erubBonusUsdt" class="bonus-value">— ERUB</strong><span>Всего на баланс</span><strong id="erubTotalUsdt">— ERUB</strong></div>
-      <label>Покупка за RUB<input id="erubBuyRub" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Например, 10000"></label>
+      <label>Покупка за RUB<input id="erubBuyRub" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(erubInputs.buyRub)}" placeholder="Например, 10000"></label>
       <div class="erub-calc-result"><span>Базовое начисление</span><strong id="erubBaseRub">— ERUB</strong><span>Бонус +10%</span><strong id="erubBonusRub" class="bonus-value">— ERUB</strong><span>Всего на баланс</span><strong id="erubTotalRub">— ERUB</strong></div>
     </div></section>
     <p class="market-updated">Последнее получение: ${esc(d.receivedAt||source.checkedAt||"")} · Версия курса: ${esc((d.rates||[]).map(x=>x.version).filter(Boolean).sort().at(-1)??"—")}</p>
@@ -956,6 +957,9 @@ function updateErubConverter(usdtRate,rubRate){
   $("erubConvertRub").textContent=format(rubBonus,2,"RUB");
 }
 document.addEventListener("input",event=>{
+  if(event.target?.id==="erubConvertAmount") (window.__erubInputValues||(window.__erubInputValues={})).convert=event.target.value;
+  if(event.target?.id==="erubBuyUsdt") (window.__erubInputValues||(window.__erubInputValues={})).buyUsdt=event.target.value;
+  if(event.target?.id==="erubBuyRub") (window.__erubInputValues||(window.__erubInputValues={})).buyRub=event.target.value;
   if(event.target?.id==="ecrCompareAmount") updateEcrComparisonAmount(event.target);
   if(event.target?.id==="ecrBuyWithUsdt"||event.target?.id==="ecrBuyAmount") updateEcrPurchaseConverter();
   if(event.target?.id==="erubBuyUsdt") bindErubCalculator();
