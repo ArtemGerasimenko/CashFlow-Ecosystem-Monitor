@@ -61,3 +61,13 @@ Candle history now uses the documented public V3 spot Kline endpoint (`POST /api
 ## ECR exchange comparison
 
 A dedicated `Сравнение курсов ECR` page compares the live ECR/USDT best ASK (lowest current sell offer) from BlackBit and LBank. The lower ASK is marked as the cheaper venue to buy ECR. The page also shows last traded price and best BID, and calculates estimated savings for a user-entered ECR quantity. The comparison refreshes with the existing 10-second market snapshot. Fees, slippage and order-book impact are explicitly excluded from the estimate.
+
+
+## Order book and BlackBit 24-hour change fixes
+
+- Reworked mobile order-book levels into labelled cards with explicit price, quantity and total fields.
+- Fixed the LBank mobile order book so the total USDT column is not hidden when the exchange does not provide per-level order counts.
+- Aligned the desktop order-book grid to the actual number of columns and kept all 10 levels visible.
+- Reduced the depth overlay intensity on mobile and prevented quantity/total values from being clipped.
+- Added BlackBit 24-hour price change calculated from the historical 15-minute candle nearest to 24 hours ago. The value remains unavailable rather than fabricated if a matching reference candle is missing.
+- Added the 24-hour change and reference price to the BlackBit market summary.
