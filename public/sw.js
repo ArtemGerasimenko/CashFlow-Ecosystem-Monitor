@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cashflow-bounty-always-open-20261202-4';
+const CACHE_NAME = 'cashflow-ecr-purchase-converter-20261202-1';
 const APP_SHELL = [
   '/',
   '/index.html',

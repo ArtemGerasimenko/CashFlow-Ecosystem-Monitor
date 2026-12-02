@@ -1956,3 +1956,69 @@ footer {
 :root[data-theme="light"] #erubData .erub-calculator-details input::placeholder {
   color: #929ba6 !important;
 }
+
+
+/* Bounty calculator: fixed title, no disclosure/expand control */
+.erub-calculator-details > .erub-calculator-title{
+  display:block;
+  color:var(--text);
+  font-weight:750;
+  font-size:1.05rem;
+  line-height:1.35;
+  padding:0;
+  margin:0 0 18px;
+  cursor:default;
+  list-style:none;
+}
+
+
+/* Bounty calculator is a permanent panel, never collapsible or clickable */
+.erub-calculator-panel{
+  display:block!important;
+}
+.erub-calculator-panel > .erub-calculator-title{
+  display:block!important;
+  margin:0 0 18px!important;
+  padding:0!important;
+  font:inherit!important;
+  font-size:1.05rem!important;
+  font-weight:750!important;
+  line-height:1.35!important;
+  color:var(--text)!important;
+  cursor:default!important;
+  user-select:text;
+}
+.erub-calculator-panel > .erub-calculator-title::before,
+.erub-calculator-panel > .erub-calculator-title::after{
+  content:none!important;
+  display:none!important;
+}
+
+
+/* ECR purchase converter — inherits the active light/dark theme */
+.ecr-converter-card{margin-top:18px;padding:22px}
+.ecr-converter-heading{display:flex;align-items:flex-start;gap:12px;margin-bottom:18px}
+.ecr-converter-heading>span{
+  flex:0 0 34px;height:34px;border-radius:11px;display:grid;place-items:center;
+  background:color-mix(in srgb,var(--red) 15%,var(--surface));color:var(--red);font-weight:800
+}
+.ecr-converter-heading h3{margin:0 0 5px;color:var(--text);font-size:1.05rem}
+.ecr-converter-heading p{margin:0;color:var(--muted);font-size:.9rem;line-height:1.45}
+.ecr-converter-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ecr-converter-grid>label{display:flex;flex-direction:column;gap:8px;color:var(--muted);font-weight:600}
+.ecr-converter-grid input{
+  width:100%;min-width:0;padding:13px 14px;border:1px solid var(--border);
+  border-radius:12px;background:var(--input-bg,var(--surface));color:var(--text);font:inherit
+}
+.ecr-converter-results{
+  display:grid;gap:8px;padding:12px;border:1px solid var(--border);
+  border-radius:12px;background:var(--surface)
+}
+.ecr-converter-results>div{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.ecr-converter-results span{color:var(--muted);font-size:.88rem}
+.ecr-converter-results strong{color:var(--text);text-align:right;font-variant-numeric:tabular-nums}
+.ecr-converter-card>.muted{margin:14px 0 0;color:var(--muted);font-size:.82rem;line-height:1.45}
+@media(max-width:600px){
+  .ecr-converter-card{padding:16px}
+  .ecr-converter-grid{grid-template-columns:1fr}
+}

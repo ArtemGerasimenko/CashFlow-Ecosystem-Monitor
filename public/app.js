@@ -377,8 +377,45 @@ function renderEcrComparison(snapshot){
       </label>
       <p class="muted">Расчёт экономии основан на текущем лучшем ASK и не включает торговые комиссии, проскальзывание и возможное изменение стакана при крупном ордере.</p>
     </section>
+    <section class="card ecr-converter-card">
+      <div class="ecr-converter-heading"><span>02</span><div><h3>Конвертер покупки ECR</h3><p>Рассчитай, сколько ECR можно купить за USDT или сколько USDT потребуется на заданное количество ECR. Используются текущие цены ASK.</p></div></div>
+      <div class="ecr-converter-grid">
+        <label>Сумма в USDT
+          <input id="ecrBuyWithUsdt" type="number" min="0" step="any" inputmode="decimal" placeholder="Например, 100">
+        </label>
+        <div class="ecr-converter-results">
+          <div><span>BlackBit · без комиссии</span><strong id="ecrUsdtToBb">— ECR</strong></div>
+          <div><span>LBank · без комиссии</span><strong id="ecrUsdtToLb">— ECR</strong></div>
+        </div>
+        <label>Количество ECR
+          <input id="ecrBuyAmount" type="number" min="0" step="any" inputmode="decimal" placeholder="Например, 1000">
+        </label>
+        <div class="ecr-converter-results">
+          <div><span>BlackBit · стоимость</span><strong id="ecrAmountToBb">— USDT</strong></div>
+          <div><span>LBank · стоимость</span><strong id="ecrAmountToLb">— USDT</strong></div>
+        </div>
+      </div>
+      <p class="muted">Расчёт ориентировочный: без торговых комиссий и проскальзывания. Для покупки используется лучший ASK из актуального стакана.</p>
+    </section>
     <p class="market-updated">Сравнение обновляется вместе с рыночными данными монитора. Источник котировок: публичные стаканы BlackBit и LBank.</p>
     </div>`;
+  updateEcrPurchaseConverter();
+}
+
+function updateEcrPurchaseConverter(){
+  const root=$("ecrCompareData");
+  const wrapper=root?.querySelector(".ecr-compare-root");
+  if(!wrapper) return;
+  const bb=Number(wrapper.dataset.bbAsk), lb=Number(wrapper.dataset.lbAsk);
+  const usdt=Math.max(0,Number($("ecrBuyWithUsdt")?.value)||0);
+  const ecr=Math.max(0,Number($("ecrBuyAmount")?.value)||0);
+  const fmt=(value,unit,decimals=8)=>Number.isFinite(value)
+    ? value.toLocaleString("ru-RU",{minimumFractionDigits:decimals,maximumFractionDigits:decimals})+" "+unit
+    : "— "+unit;
+  $("ecrUsdtToBb").textContent=bb>0?fmt(usdt/bb,"ECR"):"— ECR";
+  $("ecrUsdtToLb").textContent=lb>0?fmt(usdt/lb,"ECR"):"— ECR";
+  $("ecrAmountToBb").textContent=bb>0?fmt(ecr*bb,"USDT"):"— USDT";
+  $("ecrAmountToLb").textContent=lb>0?fmt(ecr*lb,"USDT"):"— USDT";
 }
 
 function updateEcrComparisonAmount(input){
@@ -456,13 +493,13 @@ function erubView(source, winanceSource){
         </div>
       </div>
     </section>
-    <details class="erub-calculator-details" open><summary>Калькулятор начисления Bounty</summary>
+    <section class="erub-calculator-panel"><h3 class="erub-calculator-title">Калькулятор начисления Bounty</h3>
     <div class="erub-calculator">
       <label>Покупка за USDT<input id="erubBuyUsdt" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Например, 100"></label>
       <div class="erub-calc-result"><span>Базовое начисление</span><strong id="erubBaseUsdt">— ERUB</strong><span>Бонус +10%</span><strong id="erubBonusUsdt" class="bonus-value">— ERUB</strong><span>Всего на баланс</span><strong id="erubTotalUsdt">— ERUB</strong></div>
       <label>Покупка за RUB<input id="erubBuyRub" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Например, 10000"></label>
       <div class="erub-calc-result"><span>Базовое начисление</span><strong id="erubBaseRub">— ERUB</strong><span>Бонус +10%</span><strong id="erubBonusRub" class="bonus-value">— ERUB</strong><span>Всего на баланс</span><strong id="erubTotalRub">— ERUB</strong></div>
-    </div></details>
+    </div></section>
     <p class="market-updated">Последнее получение: ${esc(d.receivedAt||source.checkedAt||"")} · Версия курса: ${esc((d.rates||[]).map(x=>x.version).filter(Boolean).sort().at(-1)??"—")}</p>
     <p class="muted">Bounty рассчитывается как 10% от суммы ERUB, полученной по базовому курсу: итоговое зачисление = базовое начисление × 1,10. Фактические правила начисления и ограничения программы должны соответствовать условиям сайта.</p>`;
 }
@@ -798,6 +835,7 @@ function updateErubConverter(usdtRate,rubRate){
 }
 document.addEventListener("input",event=>{
   if(event.target?.id==="ecrCompareAmount") updateEcrComparisonAmount(event.target);
+  if(event.target?.id==="ecrBuyWithUsdt"||event.target?.id==="ecrBuyAmount") updateEcrPurchaseConverter();
   if(event.target?.id==="erubBuyUsdt") bindErubCalculator();
   if(event.target?.id==="erubBuyRub") bindErubCalculator();
   if(event.target?.id==="erubConvertAmount") bindErubCalculator();
