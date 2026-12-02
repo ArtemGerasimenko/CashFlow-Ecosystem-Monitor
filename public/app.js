@@ -6,8 +6,10 @@ const num = value => {
   return Number.isFinite(n) ? n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:8}) : "—";
 };
 const fixedDigits = (value,digits) => { const n=Number(value); return value===null||value===undefined||value===""||!Number.isFinite(n)?"—":n.toLocaleString("ru-RU",{minimumFractionDigits:digits,maximumFractionDigits:digits,useGrouping:true}); };
-const navigation=document.querySelector("nav");
-const pageButtons=[...document.querySelectorAll("nav button[data-page]")];
+const navigation=document.querySelector("#primaryNavigation");
+const mobileMenuToggle=document.querySelector("#mobileMenuToggle");
+const mobileMenuCurrent=document.querySelector("#mobileMenuCurrent");
+const pageButtons=[...document.querySelectorAll("#primaryNavigation button[data-page]")];
 const pages=[...document.querySelectorAll(".page")];
 const validPages=new Set(pages.map(page=>page.id));
 function pageFromHash(){
@@ -18,15 +20,9 @@ function activatePage(pageId,persist=false){
   if(!validPages.has(pageId)) pageId="dashboard";
   pageButtons.forEach(button=>button.classList.toggle("active",button.dataset.page===pageId));
   pages.forEach(page=>page.classList.toggle("active",page.id===pageId));
-  // Keep the selected tab visible and comfortably centered in the horizontal mobile nav.
-  const selectedButton=pageButtons.find(button=>button.dataset.page===pageId);
-  if(selectedButton&&navigation){
-    requestAnimationFrame(()=>{
-      const navRect=navigation.getBoundingClientRect();
-      const buttonRect=selectedButton.getBoundingClientRect();
-      const target=navigation.scrollLeft+(buttonRect.left-navRect.left)-(navigation.clientWidth-buttonRect.width)/2;
-      navigation.scrollTo({left:Math.max(0,Math.min(target,navigation.scrollWidth-navigation.clientWidth)),behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
-    });
+  const activeButton=pageButtons.find(button=>button.dataset.page===pageId);
+  if(mobileMenuCurrent&&activeButton){
+    mobileMenuCurrent.textContent=activeButton.textContent.replace(/^[^\\p{L}\\p{N}]+/u,"").trim();
   }
   if(persist){
     try{localStorage.setItem("cashflow-monitor-active-page",pageId);}catch(_){}
@@ -59,9 +55,25 @@ if(navigation){
     try{localStorage.setItem("cashflow-monitor-nav-scroll",String(navigation.scrollLeft));}catch(_){}
   },{passive:true});
 }
+function setMobileMenuOpen(open){
+  if(!mobileMenuToggle||!navigation) return;
+  mobileMenuToggle.setAttribute("aria-expanded",String(open));
+  mobileMenuToggle.classList.toggle("is-open",open);
+  navigation.classList.toggle("is-open",open);
+}
+mobileMenuToggle?.addEventListener("click",()=>{
+  setMobileMenuOpen(mobileMenuToggle.getAttribute("aria-expanded")!=="true");
+});
 pageButtons.forEach(button=>button.addEventListener("click",()=>{
   activatePage(button.dataset.page,true);
+  setMobileMenuOpen(false);
 }));
+document.addEventListener("keydown",event=>{
+  if(event.key==="Escape") setMobileMenuOpen(false);
+});
+document.addEventListener("click",event=>{
+  if(!event.target.closest("aside")) setMobileMenuOpen(false);
+});
 window.addEventListener("hashchange",()=>{
   const page=pageFromHash();
   if(page) activatePage(page,false);
@@ -413,13 +425,14 @@ function renderEcrComparison(snapshot){
       ${priceCard("LBank",lb,lbAsk,lbBid,lbLast,"lbank")}
     </div>
     <section class="card ecr-amount-card">
+      <div class="ecr-converter-heading"><span>01</span><div><h3>Сравнение стоимости покупки</h3><p>Введи количество ECR, которое планируешь купить, чтобы сравнить затраты на BlackBit и LBank.</p></div></div>
       <label for="ecrCompareAmount">Количество ECR для покупки
         <input id="ecrCompareAmount" type="number" min="0" step="any" inputmode="decimal" value="${Number.isFinite(amount)?amount:1000}" placeholder="Например, 1000">
       </label>
       <p class="muted">Расчёт экономии основан на текущем лучшем ASK и не включает торговые комиссии, проскальзывание и возможное изменение стакана при крупном ордере.</p>
     </section>
     <section class="card ecr-converter-card">
-      <div class="ecr-converter-heading"><span>02</span><div><h3>Конвертер покупки ECR</h3><p>Рассчитай, сколько ECR можно купить за USDT или сколько USDT потребуется на заданное количество ECR. Используются текущие цены ASK.</p></div></div>
+      <div class="ecr-converter-heading"><span>02</span><div><h3>Конвертер покупки ECR</h3><p>Введи сумму в USDT, чтобы узнать количество ECR, или количество ECR, чтобы рассчитать стоимость в USDT. Используются текущие цены ASK.</p></div></div>
       <div class="ecr-converter-grid">
         <label>Сумма в USDT
           <input id="ecrBuyWithUsdt" type="number" min="0" step="any" inputmode="decimal" placeholder="Например, 100">
@@ -609,9 +622,21 @@ function restoreScrollPositions(saved){
 function captureInteractiveState(){
   const regions=["sources","winanceData","erubData","blackbitData","historyData","withdrawCalculators","ecrCompareData"];
   const active=document.activeElement;
+  // Android can retain activeElement after the soft keyboard is dismissed.
+  // Restore focus only while the on-screen keyboard is actually visible.
+  const viewport=window.visualViewport;
+  const isTouchDevice=!!(
+    (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) ||
+    (navigator.maxTouchPoints && navigator.maxTouchPoints>0)
+  );
+  // Desktop/laptop inputs use a physical keyboard and must keep focus.
+  // On touch devices, restore focus only while the software keyboard is open.
+  const viewportGap=viewport ? Math.max(0,window.innerHeight-viewport.height) : 0;
+  const keyboardVisible=!isTouchDevice || viewportGap>110; 
+  const hasInputFocus=!!(active && active.matches?.("input,textarea,select"));
   const snapshot={
     regions:{},
-    focus:active && active.matches?.("input,textarea,select") ? {
+    focus:hasInputFocus && keyboardVisible ? {
       id:active.id||null,
       name:active.name||null,
       region:active.closest("[id]")?.id||null,

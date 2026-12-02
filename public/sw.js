@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cashflow-nav-carousel-fix-20261202-1';
+const CACHE_NAME = 'cashflow-hamburger-menu-20261202-2';
 const APP_SHELL = [
   '/',
   '/index.html',
