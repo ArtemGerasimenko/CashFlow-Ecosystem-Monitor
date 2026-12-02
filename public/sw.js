@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cashflow-market-refresh5s-colors3';
+const CACHE_NAME = 'cashflow-bounty-always-open-20261202-4';
 const APP_SHELL = [
   '/',
   '/index.html',

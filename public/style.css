@@ -1916,3 +1916,43 @@ footer {
 .erub-converter-line.bonus span,.erub-converter-line.bonus strong,.bonus-value{color:var(--erub-bonus-text)!important}
 .erub-compare-columns strong,.erub-route-card strong,.erub-calc-result strong,.erub-calculator-details summary{color:var(--text)}
 :root[data-theme="light"] .erub-total,:root[data-theme="light"] .erub-purchase-section,:root[data-theme="light"] .erub-calculator-details{box-shadow:var(--shadow)}
+
+
+/* Targeted fix: Bounty calculator light-theme surfaces and typography */
+:root[data-theme="light"] #erubData .erub-calculator-details {
+  background: #ffffff !important;
+  border: 1px solid #dfe4e9 !important;
+  color: #202630 !important;
+}
+:root[data-theme="light"] #erubData .erub-calculator-details > summary {
+  color: #202630 !important;
+}
+:root[data-theme="light"] #erubData .erub-calculator-details .erub-calculator {
+  background: transparent !important;
+}
+:root[data-theme="light"] #erubData .erub-calculator-details .erub-calculator > label {
+  color: #66717e !important;
+}
+:root[data-theme="light"] #erubData .erub-calculator-details .erub-calc-result {
+  background: #f4f6f8 !important;
+  border: 1px solid #dfe4e9 !important;
+  color: #202630 !important;
+  border-radius: 12px !important;
+}
+:root[data-theme="light"] #erubData .erub-calculator-details .erub-calc-result > span {
+  color: #66717e !important;
+}
+:root[data-theme="light"] #erubData .erub-calculator-details .erub-calc-result > strong {
+  color: #202630 !important;
+}
+:root[data-theme="light"] #erubData .erub-calculator-details .erub-calc-result > strong.bonus-value {
+  color: #167b60 !important;
+}
+:root[data-theme="light"] #erubData .erub-calculator-details input {
+  background: #ffffff !important;
+  color: #202630 !important;
+  border: 1px solid #d5dce4 !important;
+}
+:root[data-theme="light"] #erubData .erub-calculator-details input::placeholder {
+  color: #929ba6 !important;
+}

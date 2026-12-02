@@ -456,7 +456,7 @@ function erubView(source, winanceSource){
         </div>
       </div>
     </section>
-    <details class="erub-calculator-details"><summary>Калькулятор начисления Bounty</summary>
+    <details class="erub-calculator-details" open><summary>Калькулятор начисления Bounty</summary>
     <div class="erub-calculator">
       <label>Покупка за USDT<input id="erubBuyUsdt" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Например, 100"></label>
       <div class="erub-calc-result"><span>Базовое начисление</span><strong id="erubBaseUsdt">— ERUB</strong><span>Бонус +10%</span><strong id="erubBonusUsdt" class="bonus-value">— ERUB</strong><span>Всего на баланс</span><strong id="erubTotalUsdt">— ERUB</strong></div>
