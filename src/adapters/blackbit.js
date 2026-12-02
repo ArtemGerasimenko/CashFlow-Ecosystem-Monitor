@@ -113,6 +113,25 @@ export async function fetchBlackBitMarket() {
   const priceSource = selectedPrice.source;
   const priceInsideSpread = lastRate >= bestBid && lastRate <= bestAsk;
 
+  // Derive the 24-hour change from the historical 15-minute candle nearest
+  // to the same time yesterday. Do not invent a value if history is missing.
+  const nowSeconds = Math.floor(Date.now() / 1000);
+  const target24h = nowSeconds - 86400;
+  const referenceCandle = candles
+    .map(candle => ({
+      ...candle,
+      timestampSeconds: candle.timestamp > 1e12 ? Math.floor(candle.timestamp / 1000) : candle.timestamp
+    }))
+    .filter(candle => Number.isFinite(candle.timestampSeconds) && Number(candle.close) > 0)
+    .sort((a, b) => Math.abs(a.timestampSeconds - target24h) - Math.abs(b.timestampSeconds - target24h))[0];
+  const referenceAge = referenceCandle
+    ? Math.abs(referenceCandle.timestampSeconds - target24h)
+    : Infinity;
+  const change24hReferenceRate = referenceAge <= 1800 ? Number(referenceCandle.close) : null;
+  const change24h = change24hReferenceRate > 0
+    ? (lastRate / change24hReferenceRate - 1) * 100
+    : null;
+
   return {
     source: "blackbit.exchange public website endpoints",
     symbol: PAIR_NAME,
@@ -129,6 +148,9 @@ export async function fetchBlackBitMarket() {
       volumeQuoted: Number(pair.volume_quoted)
     },
     lastRate,
+    change24h,
+    change24hReferenceRate,
+    change24hReferenceTimestamp: change24hReferenceRate ? referenceCandle.timestampSeconds : null,
     priceSource,
     priceInsideSpread,
     bestBid,
