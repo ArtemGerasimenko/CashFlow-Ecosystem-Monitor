@@ -2281,3 +2281,27 @@ button,.btn{touch-action:manipulation}
   #primaryNavigation button.active{background:color-mix(in srgb,var(--red) 12%,var(--surface))!important;color:var(--red)!important}
 }
 @media(prefers-reduced-motion:reduce){.mobile-menu-chevron{transition:none!important}}
+
+
+/* Keep ERUB calculator fields strictly inside their cards, including focus state. */
+#erubData .erub-calculator,
+#erubData .erub-calculator-panel,
+#erubData .erub-purchase-section,
+#erubData .erub-calculator label{
+  min-width:0;
+  max-width:100%;
+  box-sizing:border-box;
+}
+#erubData .erub-calculator input,
+#erubData input[type="number"]{
+  display:block;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  box-sizing:border-box!important;
+  margin-inline:0!important;
+}
+#erubData input:focus,
+#ecrCompareData input:focus{
+  outline-offset:0;
+}

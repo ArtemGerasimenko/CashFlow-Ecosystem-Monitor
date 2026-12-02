@@ -619,20 +619,34 @@ function restoreScrollPositions(saved){
   window.scrollTo(saved.page.x,saved.page.y);
 }
 
+function isSoftKeyboardVisible(){
+  const viewport=window.visualViewport;
+  if(!viewport) return false;
+  const innerGap=window.innerHeight-viewport.height;
+  const screenGap=window.screen?.height ? window.screen.height-viewport.height : 0;
+  return innerGap>110 || viewport.height<window.innerHeight*0.78 || screenGap>240;
+}
+function shouldPreserveLiveInput(regionId){
+  const region=$(regionId), active=document.activeElement;
+  if(!region || !active || !active.matches?.("input,textarea,select") || !region.contains(active)) return false;
+  const touch=!!((window.matchMedia&&window.matchMedia("(pointer: coarse)").matches)||(navigator.maxTouchPoints>0));
+  // Keep the live control mounted while a user is typing. Once the mobile keyboard
+  // is dismissed, allow the next refresh to rebuild the section normally.
+  return !touch || isSoftKeyboardVisible();
+}
+
 function captureInteractiveState(){
   const regions=["sources","winanceData","erubData","blackbitData","historyData","withdrawCalculators","ecrCompareData"];
   const active=document.activeElement;
   // Android can retain activeElement after the soft keyboard is dismissed.
   // Restore focus only while the on-screen keyboard is actually visible.
-  const viewport=window.visualViewport;
   const isTouchDevice=!!(
     (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) ||
     (navigator.maxTouchPoints && navigator.maxTouchPoints>0)
   );
-  // Desktop/laptop inputs use a physical keyboard and must keep focus.
-  // On touch devices, restore focus only while the software keyboard is open.
-  const viewportGap=viewport ? Math.max(0,window.innerHeight-viewport.height) : 0;
-  const keyboardVisible=!isTouchDevice || viewportGap>110; 
+  // Desktop/laptop inputs use a physical keyboard; mobile focus is restored only
+  // while visualViewport confirms that the software keyboard is still open.
+  const keyboardVisible=!isTouchDevice || isSoftKeyboardVisible();
   const hasInputFocus=!!(active && active.matches?.("input,textarea,select"));
   const snapshot={
     regions:{},
@@ -877,8 +891,13 @@ async function load() {
     $("updated").textContent=s.updatedAt?`Обновлено: ${new Date(s.updatedAt).toLocaleString("ru-RU")}`:"Ожидание первого обновления";
     $("sources").innerHTML=Object.entries(s.sources||{}).map(([k,v])=>sourceCard(k,v)).join("")||'<div class="card">Источники ещё не опрошены</div>';
     // Rates are rendered above with actual quotes, not source-status placeholders.
-    $("lbankData").innerHTML=lbankView(s.sources?.lbank); $("winanceData").innerHTML=winanceView(s.sources?.winance); $("erubData").innerHTML=erubView(s.sources?.erub,s.sources?.winance);
-    $("blackbitData").innerHTML=blackbitView(s.sources?.blackbit); bindErubCalculator(); renderEcrComparison(s);
+    const keepErubInput=shouldPreserveLiveInput("erubData");
+    const keepEcrInput=shouldPreserveLiveInput("ecrCompareData");
+    $("lbankData").innerHTML=lbankView(s.sources?.lbank); $("winanceData").innerHTML=winanceView(s.sources?.winance);
+    if(!keepErubInput) $("erubData").innerHTML=erubView(s.sources?.erub,s.sources?.winance);
+    $("blackbitData").innerHTML=blackbitView(s.sources?.blackbit);
+    if(!keepErubInput) bindErubCalculator();
+    if(!keepEcrInput) renderEcrComparison(s);
     $("historyData").innerHTML=(s.history||[]).slice(-30).reverse().map(x=>`<div class="source-state">${esc(x.at)} · ${esc(x.source)}</div>`).join("")||"История пока пуста";
     restoreInteractiveState(savedInteractive);
     requestAnimationFrame(()=>requestAnimationFrame(()=>restoreScrollPositions(savedScroll)));

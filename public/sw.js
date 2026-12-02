@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cashflow-hamburger-menu-20261202-2';
+const CACHE_NAME = 'cashflow-input-stability-20261202-3';
 const APP_SHELL = [
   '/',
   '/index.html',
