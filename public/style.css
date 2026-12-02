@@ -3529,3 +3529,107 @@ nav .nav-item-copy small{font-size:var(--cf-type-meta)!important}
     --cf-type-subsection:15px;
   }
 }
+
+
+/* =========================================================
+   CASHFLOW DESIGN SYSTEM v15 — final component normalization
+   Same typography, numbered headings, spacing and badges
+   across all pages, sections and both color themes.
+   ========================================================= */
+:root{
+  --cf-type-page:28px;
+  --cf-type-section:23px;
+  --cf-type-card:19px;
+  --cf-type-subsection:17px;
+  --cf-type-body:15px;
+  --cf-type-description:14px;
+  --cf-type-label:13px;
+  --cf-type-meta:12px;
+  --cf-type-micro:11px;
+  --cf-heading-badge-size:48px;
+  --cf-heading-gap:14px;
+}
+/* One predictable heading hierarchy; remove local size/weight drift. */
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif!important}
+main h1,.page h1,#mainContent h1{font-size:var(--cf-type-page)!important;line-height:1.16!important;font-weight:800!important;letter-spacing:-.025em!important}
+main h2,.page h2,#mainContent h2{font-size:var(--cf-type-section)!important;line-height:1.24!important;font-weight:780!important;letter-spacing:-.018em!important}
+main h3,.page h3,#mainContent h3{font-size:var(--cf-type-card)!important;line-height:1.24!important;font-weight:750!important;letter-spacing:-.012em!important}
+main h4,.page h4,#mainContent h4{font-size:var(--cf-type-subsection)!important;line-height:1.3!important;font-weight:700!important}
+main p,.page p{line-height:1.5}
+/* All numbered section headings share the same grid and badge geometry. */
+#erubData .erub-section-heading,
+#erubData .erub-purchase-section>.erub-section-heading,
+#erubData .erub-calculator-panel .erub-section-heading,
+.ecr-converter-heading,.ecr-compare-intro,
+.withdraw-heading{
+  display:grid!important;
+  grid-template-columns:var(--cf-heading-badge-size) minmax(0,1fr)!important;
+  align-items:start!important;
+  column-gap:var(--cf-heading-gap)!important;
+  row-gap:0!important;
+  margin:0 0 18px!important;
+  min-width:0!important;
+}
+#erubData .erub-section-heading>span,
+#erubData .erub-purchase-section>.erub-section-heading>span,
+#erubData .erub-calculator-panel .erub-section-heading>span,
+.ecr-converter-heading>span,.ecr-compare-intro>span,
+.withdraw-count{
+  box-sizing:border-box!important;
+  width:var(--cf-heading-badge-size)!important;
+  min-width:var(--cf-heading-badge-size)!important;
+  height:var(--cf-heading-badge-size)!important;
+  min-height:var(--cf-heading-badge-size)!important;
+  flex:none!important;
+  display:grid!important;
+  place-items:center!important;
+  margin:0!important;
+  padding:0!important;
+  border-radius:14px!important;
+  font-size:16px!important;
+  line-height:1!important;
+  font-weight:800!important;
+  font-variant-numeric:tabular-nums!important;
+}
+#erubData .erub-section-heading>div,.ecr-converter-heading>div,
+.ecr-compare-intro>div,.withdraw-heading>div{min-width:0!important;margin:0!important;padding:0!important}
+#erubData .erub-section-heading h3,.ecr-converter-heading h3,
+.ecr-compare-intro h3,.withdraw-heading strong{
+  margin:0 0 5px!important;
+  font-size:var(--cf-type-card)!important;
+  line-height:1.24!important;
+  font-weight:750!important;
+  letter-spacing:-.012em!important;
+}
+#erubData .erub-section-heading p,.ecr-converter-heading p,
+.ecr-compare-intro p,.withdraw-heading small{
+  margin:0!important;
+  font-size:var(--cf-type-description)!important;
+  line-height:1.5!important;
+  font-weight:400!important;
+}
+/* Shared card spacing and form rhythm. */
+.card,.erub-purchase-section,.withdraw-card,.withdraw-exchange-panel{
+  border-radius:16px;
+}
+.erub-purchase-section{padding:18px!important}
+.erub-calculator{gap:14px}
+.erub-calculator label,.withdraw-input-label,.formgrid label{
+  font-size:var(--cf-type-label)!important;line-height:1.4!important;font-weight:500!important
+}
+.erub-calculator input,.formgrid input, input,select,textarea{
+  font-family:inherit!important;font-size:16px!important;line-height:1.4!important
+}
+.erub-converter-line span,.erub-calc-result span{font-size:var(--cf-type-label)!important;line-height:1.4!important}
+.erub-converter-line strong,.erub-calc-result strong{font-size:15px!important;line-height:1.35!important;font-weight:750!important}
+/* Keep the hierarchy stable on tablets and phones. */
+@media(max-width:650px){
+  :root{--cf-type-page:25px;--cf-type-section:21px;--cf-type-card:18px;--cf-type-subsection:16px;--cf-heading-badge-size:48px;--cf-heading-gap:12px}
+  #erubData .erub-section-heading h3,.ecr-converter-heading h3,.ecr-compare-intro h3,.withdraw-heading strong{font-size:18px!important}
+  #erubData .erub-section-heading p,.ecr-converter-heading p,.ecr-compare-intro p,.withdraw-heading small{font-size:14px!important}
+  .erub-purchase-section{padding:16px!important}
+}
+@media(max-width:380px){
+  :root{--cf-type-page:23px;--cf-type-section:20px;--cf-type-card:17px;--cf-heading-badge-size:44px;--cf-heading-gap:10px}
+  #erubData .erub-section-heading>span,#erubData .erub-purchase-section>.erub-section-heading>span,#erubData .erub-calculator-panel .erub-section-heading>span,.withdraw-count{font-size:15px!important;border-radius:12px!important}
+}
