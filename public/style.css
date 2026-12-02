@@ -1810,3 +1810,110 @@ footer {
   .ub-row .ub-quantity,
   .ub-row .ub-total { font-size: 10px; }
 }
+
+/* Collapsible candle history: collapsed by default on all exchange pairs. */
+.candle-panel {
+  min-width: 0;
+  margin: 18px 0 10px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  overflow: hidden;
+}
+.candle-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 66px;
+  padding: 13px 15px;
+  border: 0;
+  border-radius: 0;
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.candle-toggle-copy,
+.candle-toggle-action {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+}
+.candle-toggle-copy strong {
+  font-size: 15px;
+  font-weight: 750;
+}
+.candle-toggle-copy small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.candle-toggle-action {
+  flex-direction: row;
+  align-items: center;
+  gap: 9px;
+  flex: 0 0 auto;
+  color: var(--red);
+  font-size: 13px;
+  font-weight: 700;
+}
+.candle-toggle-chevron {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border-radius: 50%;
+  background: color-mix(in srgb,var(--red) 10%,var(--surface));
+  font-size: 19px;
+  line-height: 1;
+}
+.candle-panel-content {
+  padding: 0 14px 14px;
+  border-top: 1px solid var(--line);
+}
+.candle-panel-content[hidden] { display: none !important; }
+.candle-panel-content h3 { margin-top: 14px; }
+.candle-panel-content .candle-controls { margin-top: 12px !important; }
+@media (max-width: 480px) {
+  .candle-toggle { min-height: 60px; padding: 11px 12px; }
+  .candle-toggle-copy strong { font-size: 14px; }
+  .candle-toggle-action { font-size: 12px; }
+  .candle-panel-content { padding: 0 9px 10px; }
+}
+
+/* ECR comparison redesigned to follow the clearer ERUB purchase-comparison layout. */
+#ecrCompareData .ecr-purchase-section { margin:18px 0; padding:17px; }
+#ecrCompareData .ecr-simple-columns > div { background:var(--surface, #f3f5f7); color:var(--text); border-color:var(--line); }
+#ecrCompareData .ecr-simple-columns span,
+#ecrCompareData .ecr-simple-columns small { color:var(--muted); }
+#ecrCompareData .ecr-simple-columns strong { color:var(--text); }
+#ecrCompareData .ecr-simple-columns .ecr-best-value { color:var(--green); }
+#ecrCompareData .ecr-winner { margin:14px 0 0; }
+#ecrCompareData .ecr-usdt-label { display:block; font-weight:750; margin:4px 0 12px; }
+#ecrCompareData .ecr-usdt-label input { display:block; width:100%; max-width:440px; min-height:48px; margin-top:7px; padding:11px 13px; border:1px solid var(--line); border-radius:11px; background:var(--surface, #f3f5f7); color:var(--text); font:inherit; }
+#ecrCompareData .ecr-amount-results { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; margin:12px 0; }
+#ecrCompareData .ecr-amount-results > div { min-width:0; padding:13px; border:1px solid var(--line); border-radius:11px; background:var(--surface, #f3f5f7); }
+#ecrCompareData .ecr-amount-results span { display:block; color:var(--muted); font-size:12px; }
+#ecrCompareData .ecr-amount-results strong { display:block; margin-top:6px; color:var(--text); font-size:clamp(16px,2.4vw,21px); overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
+#ecrCompareData .ecr-amount-difference strong { color:var(--green); }
+#ecrCompareData .ecr-exchange-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+#ecrCompareData .ecr-exchange-card { background:var(--surface, #fff); color:var(--text); }
+#ecrCompareData .ecr-main-price,
+#ecrCompareData .ecr-price-details > div { background:var(--surface-secondary, #f3f5f7); }
+#ecrCompareData .ecr-price-details { grid-template-columns:repeat(2,minmax(0,1fr)); }
+@media(max-width:750px) {
+  #ecrCompareData .ecr-exchange-grid { grid-template-columns:minmax(0,1fr); }
+  #ecrCompareData .ecr-amount-results { grid-template-columns:1fr; }
+}
+@media(max-width:620px) {
+  #ecrCompareData .ecr-purchase-section { padding:13px; margin:15px 0; }
+  #ecrCompareData .ecr-simple-columns { grid-template-columns:1fr; }
+  #ecrCompareData .ecr-simple-columns > div { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:4px 10px; }
+  #ecrCompareData .ecr-simple-columns span { grid-column:1; }
+  #ecrCompareData .ecr-simple-columns strong { grid-column:2; grid-row:1 / span 2; text-align:right; font-size:16px; }
+  #ecrCompareData .ecr-simple-columns small { grid-column:1; }
+}
