@@ -3,11 +3,13 @@ import { readState, updateSource } from "./store.js";
 import { fetchWinanceMarket } from "./adapters/winance.js";
 import { fetchBlackBitMarket } from "./adapters/blackbit.js";
 import { fetchErubMarket } from "./adapters/erub.js";
+import { fetchLBankMarket } from "./adapters/lbank.js";
 
 const adapters = {
   blackbit: async () => ({ data: await fetchBlackBitMarket() }),
   winance: async () => ({ data: await fetchWinanceMarket() }),
-  erub: async () => ({ data: await fetchErubMarket() })
+  erub: async () => ({ data: await fetchErubMarket() }),
+  lbank: async () => ({ data: await fetchLBankMarket() })
 };
 let refreshPromise = null;
 
@@ -30,6 +32,7 @@ function validate(name, data) {
     }
   }
   if (name === "erub" && !Array.isArray(data.rates)) throw new Error("eRub: список курсов отсутствует");
+  if (name === "lbank" && !(Number(data.lastRate) > 0)) throw new Error("LBank: текущая цена ECR/USDT отсутствует");
   return { status: "live", message: "Данные получены" };
 }
 
