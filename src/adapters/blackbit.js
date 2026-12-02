@@ -56,12 +56,18 @@ async function getCachedMarketCandles(pairId) {
   candlesCache.promise = (async () => {
     const end = Math.floor(Date.now() / 1000);
     const response = await get(`/site/graph_data?currency_pair=${encodeURIComponent(pairId)}&values=500&interval=900&end_time=${end}`);
-    const raw = Array.isArray(response?.data) ? response.data : [];
+    const raw = Array.isArray(response?.data) ? response.data
+      : Array.isArray(response?.data?.data) ? response.data.data
+      : Array.isArray(response?.result) ? response.result : [];
     const candles = raw.map(candle => ({
-      timestamp: Number(candle.timestamp), open: Number(candle.open), high: Number(candle.high),
-      low: Number(candle.low), close: Number(candle.close), volume: Number(candle.volume)
+      timestamp: Number(candle.timestamp ?? candle.time ?? candle[0]),
+      open: Number(candle.open ?? candle[1]), high: Number(candle.high ?? candle[2]),
+      low: Number(candle.low ?? candle[3]), close: Number(candle.close ?? candle[4]),
+      // Missing volume must not discard otherwise valid price candles.
+      volume: Number(candle.volume ?? candle.vol ?? candle[5] ?? 0)
     })).filter(candle => Number.isFinite(candle.timestamp) &&
-      [candle.open,candle.high,candle.low,candle.close,candle.volume].every(Number.isFinite));
+      [candle.open,candle.high,candle.low,candle.close].every(value => Number.isFinite(value) && value > 0) &&
+      Number.isFinite(candle.volume));
     candlesCache = { pairId, at: Date.now(), data: candles, promise: null };
     return candles;
   })();
@@ -205,7 +211,9 @@ export async function fetchBlackBitCandles(interval = 900) {
   const pairId = String(pair.id ?? DEFAULT_PAIR_ID);
   const now = Math.floor(Date.now() / 1000);
   const response = await get(`/site/graph_data?currency_pair=${encodeURIComponent(pairId)}&values=500&interval=${interval}&end_time=${now}`);
-  const raw = Array.isArray(response?.data) ? response.data : [];
-  return raw.map(c => ({ timestamp:Number(c.timestamp), open:Number(c.open), high:Number(c.high), low:Number(c.low), close:Number(c.close), volume:Number(c.volume) }))
-    .filter(c => Number.isFinite(c.timestamp) && [c.open,c.high,c.low,c.close,c.volume].every(Number.isFinite));
+  const raw = Array.isArray(response?.data) ? response.data
+    : Array.isArray(response?.data?.data) ? response.data.data
+    : Array.isArray(response?.result) ? response.result : [];
+  return raw.map(c => ({ timestamp:Number(c.timestamp ?? c.time ?? c[0]), open:Number(c.open ?? c[1]), high:Number(c.high ?? c[2]), low:Number(c.low ?? c[3]), close:Number(c.close ?? c[4]), volume:Number(c.volume ?? c.vol ?? c[5] ?? 0) }))
+    .filter(c => Number.isFinite(c.timestamp) && [c.open,c.high,c.low,c.close].every(v => Number.isFinite(v) && v > 0) && Number.isFinite(c.volume));
 }

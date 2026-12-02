@@ -130,8 +130,9 @@ export async function fetchLBankMarket() {
   };
 }
 const INTERVALS = new Map([
-  [60,"1m"],[300,"5m"],[900,"15m"],[1800,"30m"],
-  [3600,"1h"],[14400,"4h"],[28800,"8h"],[43200,"12h"],[86400,"1d"]
+  // LBank V3 interval identifiers use words such as 15min and 1hour.
+  [60,"1min"],[300,"5min"],[900,"15min"],[1800,"30min"],
+  [3600,"1hour"],[14400,"4hour"],[28800,"8hour"],[43200,"12hour"],[86400,"1day"]
 ]);
 
 async function getV3Candles(interval, limit = 500) {
@@ -155,7 +156,7 @@ async function getV3Candles(interval, limit = 500) {
   if (Number(json?.code) !== 200) {
     throw new Error(json?.message || `LBank V3 kline: API code ${json?.code ?? "unknown"}`);
   }
-  const rows = json?.data?.list ?? json?.data;
+  const rows = json?.data?.list ?? json?.data?.rows ?? json?.data?.items ?? json?.data?.data ?? json?.data;
   const candles = normalizeCandles(rows);
   if (!candles.length) throw new Error("LBank V3: история свечей пуста");
   return candles;
