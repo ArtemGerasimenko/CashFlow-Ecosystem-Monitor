@@ -66,9 +66,18 @@ if(navigation){
   },{passive:true});
 }
 let mobileMenuScrollY=0;
+function updateMobileMenuHeaderOffset(){
+  const topbar=document.querySelector(".topbar");
+  if(!topbar) return;
+  const height=Math.ceil(topbar.getBoundingClientRect().height);
+  document.documentElement.style.setProperty("--cf-topbar-height",`${height}px`);
+}
+updateMobileMenuHeaderOffset();
+window.addEventListener("resize",updateMobileMenuHeaderOffset,{passive:true});
 function setMobileMenuOpen(open){
   if(!mobileMenuToggle||!navigation) return;
   const isMobile=window.matchMedia("(max-width: 1100px)").matches;
+  if(isMobile) updateMobileMenuHeaderOffset();
   const wasOpen=mobileMenuToggle.getAttribute("aria-expanded")==="true";
   if(open&&isMobile&&!wasOpen){
     mobileMenuScrollY=window.scrollY||document.documentElement.scrollTop||0;
