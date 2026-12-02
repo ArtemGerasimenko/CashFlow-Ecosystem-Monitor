@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cashflow-ecr-purchase-converter-20261202-1';
+const CACHE_NAME = 'cashflow-preserve-user-input-20261202-7';
 const APP_SHELL = [
   '/',
   '/index.html',

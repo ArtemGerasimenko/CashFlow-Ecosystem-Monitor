@@ -333,6 +333,9 @@ function renderEcrComparison(snapshot){
   const bbLast=numeric(bb?.data?.lastRate??bb?.data?.pair?.rate);
   const lbLast=numeric(lb?.data?.lastRate);
   const amountInput=root.querySelector("#ecrCompareAmount");
+  // Preserve user-entered values while the market snapshot refreshes.
+  const buyWithUsdtValue=root.querySelector("#ecrBuyWithUsdt")?.value??"";
+  const buyAmountValue=root.querySelector("#ecrBuyAmount")?.value??"";
   const amount=Math.max(0,Number(amountInput?.value??1000)||0);
   let winner=null, savingPerCoin=null, savingTotal=null, savingPct=null;
   if(bbAsk&&lbAsk&&bbAsk!==lbAsk){
@@ -399,6 +402,10 @@ function renderEcrComparison(snapshot){
     </section>
     <p class="market-updated">Сравнение обновляется вместе с рыночными данными монитора. Источник котировок: публичные стаканы BlackBit и LBank.</p>
     </div>`;
+  const nextUsdtInput=root.querySelector("#ecrBuyWithUsdt");
+  const nextEcrInput=root.querySelector("#ecrBuyAmount");
+  if(nextUsdtInput) nextUsdtInput.value=buyWithUsdtValue;
+  if(nextEcrInput) nextEcrInput.value=buyAmountValue;
   updateEcrPurchaseConverter();
 }
 

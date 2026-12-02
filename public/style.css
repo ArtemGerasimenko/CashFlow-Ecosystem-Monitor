@@ -2022,3 +2022,20 @@ footer {
   .ecr-converter-card{padding:16px}
   .ecr-converter-grid{grid-template-columns:1fr}
 }
+
+
+/* Restore the green Bounty accent in the light theme */
+:root[data-theme="light"] #erubData .erub-converter-line.bonus,
+:root[data-theme="light"] #erubData .erub-calc-result .bonus-value,
+:root[data-theme="light"] #erubData .erub-bounty-mark {
+  color: #167b60 !important;
+}
+:root[data-theme="light"] #erubData .erub-converter-line.bonus strong,
+:root[data-theme="light"] #erubData .erub-converter-line.bonus span,
+:root[data-theme="light"] #erubData .erub-calc-result strong.bonus-value {
+  color: #167b60 !important;
+}
+:root[data-theme="light"] #erubData .erub-calculator-panel .erub-calc-result .bonus-value,
+:root[data-theme="light"] #erubData .erub-calculator-panel .bonus-value {
+  color: #167b60 !important;
+}
