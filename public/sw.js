@@ -1,10 +1,10 @@
-const CACHE_NAME = 'cashflow-design-system-20261202-v15';
+const CACHE_NAME = 'cashflow-compact-unified-20261202-v17';
 const APP_SHELL = [
   '/',
   '/index.html',
-  '/style.css?v=20261202-design-system-v15',
-  '/app.js?v=20261202-design-system-v15',
-  '/app-install.js?v=20261202-design-system-v15',
+  '/style.css?v=20261202-v17',
+  '/app.js?v=20261202-v17',
+  '/app-install.js?v=20261202-v17',
   '/manifest.webmanifest',
   '/icons/icon-192.png',
   '/icons/icon-512.png'

@@ -3532,104 +3532,52 @@ nav .nav-item-copy small{font-size:var(--cf-type-meta)!important}
 
 
 /* =========================================================
-   CASHFLOW DESIGN SYSTEM v15 — final component normalization
-   Same typography, numbered headings, spacing and badges
-   across all pages, sections and both color themes.
+   CASHFLOW DESIGN SYSTEM v16 — compact unified scale
+   Consistent, less oversized typography and spacing across
+   every page, numbered block, theme and screen size.
    ========================================================= */
 :root{
-  --cf-type-page:28px;
-  --cf-type-section:23px;
-  --cf-type-card:19px;
-  --cf-type-subsection:17px;
-  --cf-type-body:15px;
-  --cf-type-description:14px;
-  --cf-type-label:13px;
-  --cf-type-meta:12px;
-  --cf-type-micro:11px;
-  --cf-heading-badge-size:48px;
-  --cf-heading-gap:14px;
+  --cf-type-page:25px;
+  --cf-type-section:21px;
+  --cf-type-card:17px;
+  --cf-type-subsection:15px;
+  --cf-type-body:14px;
+  --cf-type-description:13px;
+  --cf-type-label:12px;
+  --cf-type-meta:11px;
+  --cf-type-micro:10px;
+  --cf-heading-badge-size:42px;
+  --cf-heading-gap:11px;
 }
-/* One predictable heading hierarchy; remove local size/weight drift. */
-body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif!important}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif!important;font-size:var(--cf-type-body)!important;line-height:1.48!important}
 main h1,.page h1,#mainContent h1{font-size:var(--cf-type-page)!important;line-height:1.16!important;font-weight:800!important;letter-spacing:-.025em!important}
-main h2,.page h2,#mainContent h2{font-size:var(--cf-type-section)!important;line-height:1.24!important;font-weight:780!important;letter-spacing:-.018em!important}
+main h2,.page h2,#mainContent h2{font-size:var(--cf-type-section)!important;line-height:1.22!important;font-weight:780!important;letter-spacing:-.018em!important}
 main h3,.page h3,#mainContent h3{font-size:var(--cf-type-card)!important;line-height:1.24!important;font-weight:750!important;letter-spacing:-.012em!important}
-main h4,.page h4,#mainContent h4{font-size:var(--cf-type-subsection)!important;line-height:1.3!important;font-weight:700!important}
-main p,.page p{line-height:1.5}
-/* All numbered section headings share the same grid and badge geometry. */
-#erubData .erub-section-heading,
-#erubData .erub-purchase-section>.erub-section-heading,
-#erubData .erub-calculator-panel .erub-section-heading,
-.ecr-converter-heading,.ecr-compare-intro,
-.withdraw-heading{
-  display:grid!important;
-  grid-template-columns:var(--cf-heading-badge-size) minmax(0,1fr)!important;
-  align-items:start!important;
-  column-gap:var(--cf-heading-gap)!important;
-  row-gap:0!important;
-  margin:0 0 18px!important;
-  min-width:0!important;
-}
-#erubData .erub-section-heading>span,
-#erubData .erub-purchase-section>.erub-section-heading>span,
-#erubData .erub-calculator-panel .erub-section-heading>span,
-.ecr-converter-heading>span,.ecr-compare-intro>span,
-.withdraw-count{
-  box-sizing:border-box!important;
-  width:var(--cf-heading-badge-size)!important;
-  min-width:var(--cf-heading-badge-size)!important;
-  height:var(--cf-heading-badge-size)!important;
-  min-height:var(--cf-heading-badge-size)!important;
-  flex:none!important;
-  display:grid!important;
-  place-items:center!important;
-  margin:0!important;
-  padding:0!important;
-  border-radius:14px!important;
-  font-size:16px!important;
-  line-height:1!important;
-  font-weight:800!important;
-  font-variant-numeric:tabular-nums!important;
-}
-#erubData .erub-section-heading>div,.ecr-converter-heading>div,
-.ecr-compare-intro>div,.withdraw-heading>div{min-width:0!important;margin:0!important;padding:0!important}
-#erubData .erub-section-heading h3,.ecr-converter-heading h3,
-.ecr-compare-intro h3,.withdraw-heading strong{
-  margin:0 0 5px!important;
-  font-size:var(--cf-type-card)!important;
-  line-height:1.24!important;
-  font-weight:750!important;
-  letter-spacing:-.012em!important;
-}
-#erubData .erub-section-heading p,.ecr-converter-heading p,
-.ecr-compare-intro p,.withdraw-heading small{
-  margin:0!important;
-  font-size:var(--cf-type-description)!important;
-  line-height:1.5!important;
-  font-weight:400!important;
-}
-/* Shared card spacing and form rhythm. */
-.card,.erub-purchase-section,.withdraw-card,.withdraw-exchange-panel{
-  border-radius:16px;
-}
-.erub-purchase-section{padding:18px!important}
-.erub-calculator{gap:14px}
-.erub-calculator label,.withdraw-input-label,.formgrid label{
-  font-size:var(--cf-type-label)!important;line-height:1.4!important;font-weight:500!important
-}
-.erub-calculator input,.formgrid input, input,select,textarea{
-  font-family:inherit!important;font-size:16px!important;line-height:1.4!important
-}
-.erub-converter-line span,.erub-calc-result span{font-size:var(--cf-type-label)!important;line-height:1.4!important}
-.erub-converter-line strong,.erub-calc-result strong{font-size:15px!important;line-height:1.35!important;font-weight:750!important}
-/* Keep the hierarchy stable on tablets and phones. */
-@media(max-width:650px){
-  :root{--cf-type-page:25px;--cf-type-section:21px;--cf-type-card:18px;--cf-type-subsection:16px;--cf-heading-badge-size:48px;--cf-heading-gap:12px}
-  #erubData .erub-section-heading h3,.ecr-converter-heading h3,.ecr-compare-intro h3,.withdraw-heading strong{font-size:18px!important}
-  #erubData .erub-section-heading p,.ecr-converter-heading p,.ecr-compare-intro p,.withdraw-heading small{font-size:14px!important}
-  .erub-purchase-section{padding:16px!important}
-}
-@media(max-width:380px){
-  :root{--cf-type-page:23px;--cf-type-section:20px;--cf-type-card:17px;--cf-heading-badge-size:44px;--cf-heading-gap:10px}
-  #erubData .erub-section-heading>span,#erubData .erub-purchase-section>.erub-section-heading>span,#erubData .erub-calculator-panel .erub-section-heading>span,.withdraw-count{font-size:15px!important;border-radius:12px!important}
-}
+main h4,.page h4,#mainContent h4{font-size:var(--cf-type-subsection)!important;line-height:1.28!important;font-weight:700!important}
+main p,.page p{font-size:var(--cf-type-body);line-height:1.48}
+.page>.muted,.page>p.muted,.erub-section-heading p,.ecr-compare-intro p,.ecr-converter-heading p,.withdraw-panel-description{font-size:var(--cf-type-description)!important;line-height:1.48!important}
+small,.small,.fine-print,.help,.hint,.caption,.market-meta,.source-state,.bb-summary span,.bb-summary small,.rate-source-card .muted,.updated-version{font-size:var(--cf-type-meta)!important;line-height:1.35!important}
+.micro,.microcopy,.technical-note,.table-note{font-size:var(--cf-type-micro)!important;line-height:1.35!important}
+.card,.source-detail,.erub-purchase-section,.erub-compare-card,.winance-market-card,.withdraw-route,.withdraw-exchange-panel{font-size:var(--cf-type-body)!important}
+.source-name,.rate-source-head h3,.market-head h3,.withdraw-panel-heading h3,.withdraw-route-header h3,.erub-section-heading h3,.ecr-converter-heading h3,.ecr-compare-intro h3,.erub-compare-title{font-size:var(--cf-type-card)!important;line-height:1.24!important}
+.erub-compare-columns>div>span,.ecr-price-details,.withdraw-field-label,.formgrid label,.field-label,.label,.btn,.actions button,nav button,.mobile-menu-toggle,button:not(.icon-btn),td,th{font-size:var(--cf-type-label)!important;line-height:1.35!important}
+input,select,textarea{font-size:15px!important;line-height:1.35!important}
+.erub-compare-columns>div>strong,.bb-summary strong,.withdraw-metric strong,.rate-row strong,.ecr-main-price,.ecr-ask-difference,.result strong,.metric-value,.price-value,.rate-value{font-size:clamp(15px,3.8vw,18px)!important;line-height:1.22!important;font-weight:780!important;font-variant-numeric:tabular-nums lining-nums!important}
+.erub-total,.erub-verdict,.ecr-winner,.ecr-saving{font-size:var(--cf-type-description)!important;line-height:1.4!important}
+.status,.tag,.live-pill,.market-updated,.rate-updated,footer,.footer,.site-footer{font-size:var(--cf-type-meta)!important;line-height:1.4!important}
+#erubData .erub-section-heading,#erubData .erub-purchase-section>.erub-section-heading,#erubData .erub-calculator-panel .erub-section-heading,.ecr-converter-heading,.ecr-compare-intro,.withdraw-heading{display:grid!important;grid-template-columns:var(--cf-heading-badge-size) minmax(0,1fr)!important;align-items:start!important;column-gap:var(--cf-heading-gap)!important;row-gap:0!important;margin:0 0 14px!important;min-width:0!important}
+#erubData .erub-section-heading>span,#erubData .erub-purchase-section>.erub-section-heading>span,#erubData .erub-calculator-panel .erub-section-heading>span,.ecr-converter-heading>span,.ecr-compare-intro>span,.withdraw-count{box-sizing:border-box!important;width:var(--cf-heading-badge-size)!important;min-width:var(--cf-heading-badge-size)!important;height:var(--cf-heading-badge-size)!important;min-height:var(--cf-heading-badge-size)!important;display:grid!important;place-items:center!important;margin:0!important;padding:0!important;border-radius:12px!important;font-size:14px!important;line-height:1!important;font-weight:800!important}
+#erubData .erub-section-heading>div,.ecr-converter-heading>div,.ecr-compare-intro>div,.withdraw-heading>div{min-width:0!important;margin:0!important;padding:0!important}
+#erubData .erub-section-heading h3,.ecr-converter-heading h3,.ecr-compare-intro h3,.withdraw-heading strong{margin:0 0 4px!important;font-size:var(--cf-type-card)!important;line-height:1.24!important;font-weight:750!important}
+#erubData .erub-section-heading p,.ecr-converter-heading p,.ecr-compare-intro p,.withdraw-heading small{margin:0!important;font-size:var(--cf-type-description)!important;line-height:1.48!important;font-weight:400!important}
+.card,.erub-purchase-section,.withdraw-card,.withdraw-exchange-panel{border-radius:15px}
+.erub-purchase-section{padding:16px!important}
+.erub-calculator{gap:12px}
+.erub-calculator label,.withdraw-input-label,.formgrid label{font-size:var(--cf-type-label)!important;line-height:1.35!important;font-weight:500!important}
+.erub-calculator input,.formgrid input,input,select,textarea{font-family:inherit!important;font-size:15px!important;line-height:1.35!important}
+.erub-converter-line span,.erub-calc-result span{font-size:var(--cf-type-label)!important;line-height:1.35!important}
+.erub-converter-line strong,.erub-calc-result strong{font-size:14px!important;line-height:1.3!important;font-weight:750!important}
+@media(min-width:1101px){:root{--cf-type-page:27px;--cf-type-section:22px;--cf-type-card:18px;--cf-type-subsection:16px;--cf-type-body:14px}}
+@media(min-width:651px) and (max-width:1100px){:root{--cf-type-page:24px;--cf-type-section:20px;--cf-type-card:17px;--cf-type-subsection:15px;--cf-heading-badge-size:42px}}
+@media(max-width:650px){:root{--cf-type-page:22px;--cf-type-section:19px;--cf-type-card:16px;--cf-type-subsection:14px;--cf-type-body:13px;--cf-type-description:12.5px;--cf-type-label:11.5px;--cf-type-meta:10.5px;--cf-type-micro:10px;--cf-heading-badge-size:40px;--cf-heading-gap:10px}.erub-purchase-section{padding:14px!important}main h1{margin-top:3px!important;margin-bottom:10px!important}.bb-level-head,.bb-levels .book-row{font-size:10px!important}}
+@media(max-width:380px){:root{--cf-type-page:21px;--cf-type-section:18px;--cf-type-card:15.5px;--cf-type-subsection:13.5px;--cf-heading-badge-size:38px;--cf-heading-gap:9px}}
