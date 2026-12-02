@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cashflow-mobile-nav-descriptions-20261202-v1';
+const CACHE_NAME = 'cashflow-responsive-layout-20261202-v2';
 const APP_SHELL = [
   '/',
   '/index.html',
