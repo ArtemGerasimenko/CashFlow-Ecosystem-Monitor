@@ -71,3 +71,13 @@ A dedicated `Сравнение курсов ECR` page compares the live ECR/USD
 - Reduced the depth overlay intensity on mobile and prevented quantity/total values from being clipped.
 - Added BlackBit 24-hour price change calculated from the historical 15-minute candle nearest to 24 hours ago. The value remains unavailable rather than fabricated if a matching reference candle is missing.
 - Added the 24-hour change and reference price to the BlackBit market summary.
+
+
+## BlackBit 24-hour market statistics
+
+BlackBit's ECR/USDT market card now mirrors the LBank market-stat fields: last price, best bid/ask, spread, 24-hour change, 24-hour base/quote volume, and 24-hour high/low. Since the current BlackBit public adapter does not provide a dedicated 24-hour ticker in this integration, these statistics are derived from the latest 15-minute candles. Base volume is summed from candle volume; quote volume is estimated as each candle's base volume multiplied by its close. The UI labels this methodology so estimated values are not mistaken for an exchange-reported ticker.
+
+
+## Winance ERUB 24-hour market statistics
+
+Both Winance spot pairs (ERUB/USDT and ERUB/RUB) now show the same core market-statistics fields as the other exchange cards: last price, best bid, best ask, spread, 24-hour change, 24-hour base volume, estimated quote volume, 24-hour high/low, and minimum order size. The 24-hour change/high/low/base volume are calculated from the latest 15-minute public candles. Quote volume is an estimate calculated as candle base volume multiplied by each candle close; it is labelled as an estimate in the UI. If the exchange returns insufficient candle history, unavailable statistics remain blank rather than being fabricated.
