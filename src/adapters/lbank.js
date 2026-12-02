@@ -156,6 +156,7 @@ export async function fetchLBankMarket() {
     bestAsk,
     spread,
     change24h,
+    stats24h: { change24h, source: change24h !== null ? "LBank 24h ticker or 15m candles" : "24h statistic unavailable" },
     high24h: numeric(ticker.high),
     low24h: numeric(ticker.low),
     volumeBase24h: numeric(ticker.vol),

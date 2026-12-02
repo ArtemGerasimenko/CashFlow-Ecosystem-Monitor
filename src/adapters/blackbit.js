@@ -197,6 +197,7 @@ export async function fetchBlackBitMarket() {
     },
     lastRate,
     change24h,
+    stats24h: { change24h, source: candles24h.length ? "15m candles" : "15m candles unavailable" },
     high24h,
     low24h,
     volumeBase24h,
