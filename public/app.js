@@ -370,6 +370,18 @@ function renderEcrComparison(snapshot){
   // Prices must be positive, but 24h percentage changes may be negative or zero.
   const numeric=v=>v!==null&&v!==undefined&&v!==""&&Number.isFinite(Number(v))&&Number(v)>0?Number(v):null;
   const signedNumeric=v=>v!==null&&v!==undefined&&v!==""&&Number.isFinite(Number(v))?Number(v):null;
+  // Use the same 24h market-stat field as the exchange market-data panels.
+  // Support the common API aliases as well, without deriving a percentage
+  // from the difference between BlackBit and LBank quotes.
+  const readMarketChange24h=source=>{
+    const d=source?.data||{};
+    const stats=d.stats24h||d.marketStats24h||d.ticker24h||{};
+    for(const value of [d.change24h,stats.change24h,stats.changePercent,stats.change_percent,d.changePercent,d.change_percent]){
+      const parsed=signedNumeric(value);
+      if(parsed!==null) return parsed;
+    }
+    return null;
+  };
   const getAsk=source=>{
     if(!source?.ok) return null;
     const d=source.data||{};
@@ -415,7 +427,7 @@ function renderEcrComparison(snapshot){
     const diff=comparable&&deltaPct!==0
       ? `<span class="ecr-ask-difference ${priceClass}">${deltaPct>0?"+":""}${fmt(deltaPct,2)}% ${compareLabel}</span>`
       : "";
-    const change24h=signedNumeric(d.change24h);
+    const change24h=readMarketChange24h(source);
     const changeClass=change24h===null?"":change24h>0?"is-better":change24h<0?"is-worse":"";
     const changeText=change24h===null?"—":`${change24h>0?"+":""}${fmt(change24h,2)}%`;
     return `<article class="card ecr-exchange-card ${side}">
