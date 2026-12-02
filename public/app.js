@@ -11,6 +11,8 @@ const formatUpdatedAt = value => {
   const timePart=date.toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
   return `${datePart} в ${timePart}`;
 };
+const updatedAtMarkup = (value,label="Последнее обновление") =>
+  `<span class="updated-clock" aria-hidden="true">◷</span><span><b>${label}</b><strong>${esc(formatUpdatedAt(value))}</strong></span>`;
 const num = value => {
   const n = Number(value);
   return Number.isFinite(n) ? n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:8}) : "—";
@@ -146,7 +148,7 @@ async function api(path) {
 function sourceCard(name,v) {
   const labels={blackbit:"BlackBit",lbank:"LBank",winance:"Winance",erub:"еРубль"};
   const status=v?.status||"нет статуса";
-  return `<article class="card"><div class="source-name">${esc(labels[name]||name)}</div><div class="source-state ${v?.ok?"live":status==="error"?"error":""}">${esc(status)}</div><div class="muted">${esc(v?.message||(v?.ok?"Источник отвечает":"Нет данных"))}</div><div class="muted">${esc(v?.checkedAt||"")}</div></article>`;
+  return `<article class="card"><div class="source-name">${esc(labels[name]||name)}</div><div class="source-state ${v?.ok?"live":status==="error"?"error":""}">${esc(status)}</div><div class="muted">${esc(v?.message||(v?.ok?"Источник отвечает":"Нет данных"))}</div><div class="market-updated">${updatedAtMarkup(v?.data?.receivedAt||v?.checkedAt,"Последнее обновление")}</div></article>`;
 }
 function renderRatesSources(snapshot){
   const root=$("ratesSources");
@@ -165,13 +167,13 @@ function renderRatesSources(snapshot){
       return `<article class="card rate-source-card is-error">
         <header class="rate-source-head"><div class="source-name">${esc(title)}</div><span class="rate-status error">Нет данных</span></header>
         <p class="rate-error-message">${esc(source?.message||"Источник пока не вернул котировки")}</p>
-        <footer class="rate-updated">Последняя проверка: ${esc(time(checked))}</footer>
+        <footer class="rate-updated market-updated">${updatedAtMarkup(checked,"Последняя проверка")}</footer>
       </article>`;
     }
     return `<article class="card rate-source-card">
       <header class="rate-source-head"><div class="source-name">${esc(title)}</div><span class="rate-status live"><i></i> LIVE</span></header>
       <div class="rate-rows">${rows.length?rows.map(row=>`<div class="rate-row"><span>${esc(row.label)}</span><strong>${esc(format(row.value,row.unit))}</strong></div>`).join(""):'<p class="muted">Котировки не найдены в ответе источника</p>'}</div>
-      <footer class="rate-updated">Обновлено: ${esc(time(checked))}</footer>
+      <footer class="rate-updated market-updated">${updatedAtMarkup(checked)}</footer>
     </article>`;
   };
   const bb=sources.blackbit, lb=sources.lbank, win=sources.winance, erub=sources.erub;
@@ -329,7 +331,7 @@ document.addEventListener("click",async event=>{
 });
 
 function blackbitView(source){
-  if(!source?.ok) return `<div class="source-detail"><div class="source-state error">${esc(source?.status||"нет данных")}</div><p>${esc(source?.message||"BlackBit пока не вернул данные")}</p><small>Проверка: ${esc(source?.checkedAt||"—")}</small></div>`;
+  if(!source?.ok) return `<div class="source-detail"><div class="source-state error">${esc(source?.status||"нет данных")}</div><p>${esc(source?.message||"BlackBit пока не вернул данные")}</p><small class="market-updated">${updatedAtMarkup(source?.checkedAt,"Последняя проверка")}</small></div>`;
   const d=source.data||{};
   const bids=Array.isArray(d.bids)?d.bids:[], asks=Array.isArray(d.asks)?d.asks:[];
   const spread=Number(d.bestAsk)-Number(d.bestBid);
@@ -347,7 +349,7 @@ function blackbitView(source){
 }
 
 function lbankView(source){
-  if(!source?.ok) return `<div class="source-detail"><div class="source-state error">${esc(source?.status||"нет данных")}</div><p>${esc(source?.message||"LBank пока не вернул данные")}</p><small>Проверка: ${esc(source?.checkedAt||"—")}</small><p><a href="https://www.lbkpro.net/ru/trade/ecr_usdt" target="_blank" rel="noopener">Открыть ECR/USDT на LBank ↗</a></p></div>`;
+  if(!source?.ok) return `<div class="source-detail"><div class="source-state error">${esc(source?.status||"нет данных")}</div><p>${esc(source?.message||"LBank пока не вернул данные")}</p><small class="market-updated">${updatedAtMarkup(source?.checkedAt,"Последняя проверка")}</small><p><a href="https://www.lbkpro.net/ru/trade/ecr_usdt" target="_blank" rel="noopener">Открыть ECR/USDT на LBank ↗</a></p></div>`;
   const d=source.data||{};
   const spread=d.spread??(Number(d.bestAsk)-Number(d.bestBid));
   const spreadPct=Number(d.bestBid)>0&&Number.isFinite(Number(spread))?Number(spread)/Number(d.bestBid)*100:null;
@@ -373,7 +375,7 @@ function lbankView(source){
 }
 
 function winanceView(source){
-  if(!source?.ok) return `<div class="source-detail"><div class="source-state error">${esc(source?.status||"нет данных")}</div><p>${esc(source?.message||"Winance пока не вернул данные")}</p><small>Проверка: ${esc(source?.checkedAt||"—")}</small></div>`;
+  if(!source?.ok) return `<div class="source-detail"><div class="source-state error">${esc(source?.status||"нет данных")}</div><p>${esc(source?.message||"Winance пока не вернул данные")}</p><small class="market-updated">${updatedAtMarkup(source?.checkedAt,"Последняя проверка")}</small></div>`;
   const d=source.data||{}, pairs=d.pairs||{}, books=d.orderBooks||{};
   const fmt=v=>v===null||v===undefined||v===""||!Number.isFinite(Number(v))?"—":Number(v).toLocaleString("ru-RU",{maximumFractionDigits:8});
   const levels=(rows,unit)=>rows.slice(0,10).map(r=>`<div class="book-row"><strong>${fmt(r.rate)}</strong><span>${fmt(r.amountBase)} ERUB</span><span>${fmt(r.amountQuoted)} ${unit}</span><small>${fmt(r.orders)} орд.</small></div>`).join("");
@@ -404,7 +406,7 @@ function winanceView(source){
       <p class="market-meta">${bookMeta}</p>
       ${book?.ok?unifiedBook(book.bids,book.asks,unit,"ERUB",fmt,true,pair?.rate):`<section class="unified-book"><div class="ub-toolbar"><strong>Стакан заявок</strong><span class="ub-count">Нет данных</span></div><p class="muted">Стакан недоступен: ${esc(book?.message||"Публичный стакан пока не получен")}</p></section>`}
       ${candles(d.dailyHistory?.[key],unit,key,pairName)}
-      <p class="market-updated">Последнее получение: ${esc(d.receivedAt||source.checkedAt||"")}</p>
+      <p class="market-updated"><span class="updated-clock" aria-hidden="true">◷</span><span><b>Последнее обновление</b><strong>${esc(formatUpdatedAt(d.receivedAt||source.checkedAt))}</strong></span></p>
     </section>`;
   };
   return `${market("erubUsdt","ERUB / USDT","USDT")}${market("erubRub","ERUB / RUB","RUB")}
@@ -483,7 +485,7 @@ function renderEcrComparison(snapshot){
         <div><span>Лучшая покупка · BID</span><strong>${bid?fmt(bid)+" USDT":"—"}</strong></div>
         <div><span>Изменение 24ч</span><strong class="${change24h===null?"":change24h>0?"bid-label":change24h<0?"ask-label":""}">${change24h===null?"—":`${change24h>0?"+":""}${fmt(change24h,2)}%`}</strong></div>
       </div>
-      <small class="muted">Последнее обновление: ${esc(formatUpdatedAt(d.receivedAt||source?.checkedAt))}</small>
+      <small class="muted market-updated">${updatedAtMarkup(d.receivedAt||source?.checkedAt)}</small>
     </article>`;
   };
   let verdict="";
@@ -597,12 +599,13 @@ function erubView(source, winanceSource){
     window.__erubLatest=source;
   } else {
     source=window.__erubLastGoodSource||source;
-    if(!source?.ok) return `<div class="source-detail"><div class="source-state error">${esc(source?.status||"нет данных")}</div><p>${esc(source?.message||"eRub пока не вернул данные")}</p><small>Проверка: ${esc(source?.checkedAt||"—")}</small></div>`;
+    if(!source?.ok) return `<div class="source-detail"><div class="source-state error">${esc(source?.status||"нет данных")}</div><p>${esc(source?.message||"eRub пока не вернул данные")}</p><small class="market-updated">${updatedAtMarkup(source?.checkedAt,"Последняя проверка")}</small></div>`;
   }
   const d=source.data||{};
   window.__erubLatest=source;
   const erubInputs=window.__erubInputValues||(window.__erubInputValues={convert:"",buyUsdt:"",buyRub:""});
   const fmt=(v,n=8)=>v===null||v===undefined||v===""||!Number.isFinite(Number(v))?"—":Number(v).toLocaleString("ru-RU",{maximumFractionDigits:n});
+  const fmtRate=v=>v===null||v===undefined||v===""||!Number.isFinite(Number(v))?"—":Number(v).toLocaleString("ru-RU",{minimumFractionDigits:8,maximumFractionDigits:8});
   const rate=(from,to)=> (d.rates||[]).find(x=>x.from===from&&x.to===to&&Number(x.rate)>0);
   const rubErub=rate("RUB","ERUB");
   const usdtErub=rate("USDT","ERUB");
@@ -631,9 +634,9 @@ function erubView(source, winanceSource){
     return `<div class="erub-compare-card">
       <div class="erub-compare-title">${label}</div>
       <div class="erub-compare-columns">
-        <div><span>еРубль · базовый курс</span><strong>${fmt(baseRate?.rate)} ERUB</strong><small>за 1 ${unit}</small></div>
-        <div><span>еРубль · с Bounty +10%</span><strong class="bonus-value">${fmt(eEff)} ERUB</strong><small>эффективно за 1 ${unit}</small></div>
-        <div><span>Winance · без бонуса</span><strong>${fmt(winanceBase)} ERUB</strong><small>за 1 ${unit}</small></div>
+        <div><span>еРубль · базовый курс</span><strong>${fmtRate(baseRate?.rate)} ERUB</strong><small>за 1 ${unit}</small></div>
+        <div><span>еРубль · с Bounty +10%</span><strong class="bonus-value">${fmtRate(eEff)} ERUB</strong><small>эффективно за 1 ${unit}</small></div>
+        <div><span>Winance · без бонуса</span><strong>${fmtRate(winanceBase)} ERUB</strong><small>за 1 ${unit}</small></div>
       </div>
       <div class="erub-verdict ${comparison.cls}">${comparison.text}</div>
     </div>`;
@@ -667,7 +670,7 @@ function erubView(source, winanceSource){
       <label>Покупка за RUB<input id="erubBuyRub" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(erubInputs.buyRub)}" placeholder="Например, 10000"></label>
       <div class="erub-calc-result"><span>Базовое начисление</span><strong id="erubBaseRub">— ERUB</strong><span>Бонус +10%</span><strong id="erubBonusRub" class="bonus-value">— ERUB</strong><span>Всего на баланс</span><strong id="erubTotalRub">— ERUB</strong></div>
     </div></section>
-    <p class="market-updated">Последнее получение: ${esc(d.receivedAt||source.checkedAt||"")} · Версия курса: ${esc((d.rates||[]).map(x=>x.version).filter(Boolean).sort().at(-1)??"—")}</p>
+    <p class="market-updated">${updatedAtMarkup(d.receivedAt||source.checkedAt)} <span class="updated-version">Версия курса: ${esc((d.rates||[]).map(x=>x.version).filter(Boolean).sort().at(-1)??"—")}</span></p>
     <p class="muted">Bounty рассчитывается как 10% от суммы ERUB, полученной по базовому курсу: итоговое зачисление = базовое начисление × 1,10. Фактические правила начисления и ограничения программы должны соответствовать условиям сайта.</p>`;
 }
 
