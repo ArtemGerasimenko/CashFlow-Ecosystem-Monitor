@@ -91,13 +91,60 @@ export async function fetchLBankMarket() {
   };
 }
 const INTERVALS = new Map([
-  [60,"minute1"],[300,"minute5"],[900,"minute15"],[1800,"minute30"],
-  [3600,"hour1"],[14400,"hour4"],[28800,"hour8"],[43200,"hour12"],[86400,"day1"]
+  [60,"1m"],[300,"5m"],[900,"15m"],[1800,"30m"],
+  [3600,"1h"],[14400,"4h"],[28800,"8h"],[43200,"12h"],[86400,"1d"]
 ]);
+
+async function getV3Candles(interval, limit = 500) {
+  const response = await fetch("https://openapi.lbank.com/api/v3/market/kline", {
+    method: "POST",
+    headers: {
+      "accept": "application/json",
+      "content-type": "application/json"
+    },
+    body: JSON.stringify({
+      category: "spot",
+      symbol: "ECRUSDT",
+      interval,
+      limit
+    }),
+    signal: AbortSignal.timeout(12000),
+    cache: "no-store"
+  });
+  if (!response.ok) throw new Error(`LBank V3 kline: HTTP ${response.status}`);
+  const json = await response.json();
+  if (Number(json?.code) !== 200) {
+    throw new Error(json?.message || `LBank V3 kline: API code ${json?.code ?? "unknown"}`);
+  }
+  const rows = json?.data?.list ?? json?.data;
+  const candles = normalizeCandles(rows);
+  if (!candles.length) throw new Error("LBank V3: история свечей пуста");
+  return candles;
+}
+
 export async function fetchLBankCandles(interval = 900) {
   const type = INTERVALS.get(Number(interval));
   if (!type) throw new Error("LBank: неподдерживаемый интервал свечей");
-  const time = Math.floor(Date.now()/1000);
-  const response = await get(`/v2/kline.do?symbol=${SYMBOL}&type=${type}&size=500&time=${time}`);
-  return normalizeCandles(payload(response));
+
+  // V3 supports an explicit spot symbol, interval and limit (up to 1000).
+  // Omitting the time bounds asks LBank for the most recent candles rather
+  // than anchoring the query at the current second and returning a tiny tail.
+  try {
+    const candles = await getV3Candles(type, 500);
+    return candles
+      .sort((a,b) => a.timestamp-b.timestamp)
+      .slice(-500);
+  } catch (v3Error) {
+    // Keep V2 as a compatibility fallback for regions where V3 is unavailable.
+    const time = Math.floor(Date.now()/1000) - (Number(interval) * 500);
+    const response = await get(`/v2/kline.do?symbol=${SYMBOL}&type=${({
+      60:"minute1",300:"minute5",900:"minute15",1800:"minute30",
+      3600:"hour1",14400:"hour4",28800:"hour8",43200:"hour12",86400:"day1"
+    })[Number(interval)]}&size=500&time=${time}`);
+    const candles = normalizeCandles(payload(response));
+    if (!candles.length) {
+      throw new Error(`LBank: V3 history failed (${v3Error.message}); V2 returned no candles`);
+    }
+    return candles.sort((a,b)=>a.timestamp-b.timestamp).slice(-500);
+  }
 }
