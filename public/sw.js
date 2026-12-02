@@ -1,10 +1,10 @@
-const CACHE_NAME = 'cashflow-nav-sticky-under-header-20261202-v7';
+const CACHE_NAME = 'cashflow-nav-sticky-under-header-20261202-full-site-alignment-v13';
 const APP_SHELL = [
   '/',
   '/index.html',
-  '/style.css?v=20261202-winance-erub-sync3',
-  '/app.js?v=20261202-winance-erub-sync3',
-  '/app-install.js?v=20261202-winance-erub-sync3',
+  '/style.css?v=20261202-full-site-alignment-v13',
+  '/app.js?v=20261202-full-site-alignment-v13',
+  '/app-install.js?v=20261202-full-site-alignment-v13',
   '/manifest.webmanifest',
   '/icons/icon-192.png',
   '/icons/icon-512.png'
