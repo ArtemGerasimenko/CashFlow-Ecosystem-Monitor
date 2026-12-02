@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cashflow-erub-dom-preserve-20261202-3';
+const CACHE_NAME = 'cashflow-ecr-ask-compare-20261202-1';
 const APP_SHELL = [
   '/',
   '/index.html',

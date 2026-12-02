@@ -380,8 +380,6 @@ function renderEcrComparison(snapshot){
   const fmt=(v,d=6)=>v===null||v===undefined||!Number.isFinite(Number(v))?"—":Number(v).toLocaleString("ru-RU",{minimumFractionDigits:d,maximumFractionDigits:d});
   const bbAsk=getAsk(bb), lbAsk=getAsk(lb);
   const bbBid=getBid(bb), lbBid=getBid(lb);
-  const bbLast=numeric(bb?.data?.lastRate??bb?.data?.pair?.rate);
-  const lbLast=numeric(lb?.data?.lastRate);
   const amountInput=root.querySelector("#ecrCompareAmount");
   // Preserve user-entered values while the market snapshot refreshes.
   const buyWithUsdtValue=root.querySelector("#ecrBuyWithUsdt")?.value??"";
@@ -394,14 +392,29 @@ function renderEcrComparison(snapshot){
     savingTotal=savingPerCoin*amount;
     savingPct=savingPerCoin/Math.max(bbAsk,lbAsk)*100;
   } else if(bbAsk&&lbAsk) winner="equal";
-  const priceCard=(name,source,ask,bid,last,side)=>{
+  const priceCard=(name,source,ask,bid,otherAsk,side)=>{
     const live=!!source?.ok;
     const d=source?.data||{};
+    const comparable=!!(ask&&otherAsk);
+    const favorable=comparable&&ask<otherAsk;
+    const lessFavorable=comparable&&ask>otherAsk;
+    const deltaPct=comparable?(ask-otherAsk)/otherAsk*100:null;
+    const priceClass=favorable?"is-better":lessFavorable?"is-worse":"";
+    const status=comparable
+      ? (favorable?"Выгоднее для покупки":lessFavorable?"Менее выгодно":"Одинаковая цена")
+      : "Нет сравнения";
+    const diff=comparable&&deltaPct!==0
+      ? `<span class="ecr-ask-difference ${priceClass}">${deltaPct>0?"+":""}${fmt(deltaPct,2)}% к другой бирже</span>`
+      : "";
     return `<article class="card ecr-exchange-card ${side}">
       <div class="ecr-exchange-head"><div><div class="source-name">${name}</div><span class="source-state ${live?"live":"error"}">${live?"● LIVE":"Нет актуальных данных"}</span></div><span class="ecr-exchange-tag">ECR / USDT</span></div>
-      <div class="ecr-main-price"><span>Цена покупки · ASK</span><strong>${ask?fmt(ask)+" USDT":"—"}</strong><small>${ask?"Лучшая цена продажи на бирже":"Стакан продажи недоступен"}</small></div>
+      <div class="ecr-main-price ${priceClass}">
+        <div class="ecr-ask-heading"><span>Цена покупки · ASK</span>${comparable?`<b class="ecr-ask-status ${priceClass}">${status}</b>`:""}</div>
+        <strong class="${priceClass}">${ask?fmt(ask)+" USDT":"—"}</strong>
+        <small>${ask?"Цена за 1 ECR при покупке":"Стакан продажи недоступен"}</small>
+        ${diff}
+      </div>
       <div class="ecr-price-details">
-        <div><span>Последняя сделка</span><strong>${last?fmt(last)+" USDT":"—"}</strong></div>
         <div><span>Лучшая покупка · BID</span><strong>${bid?fmt(bid)+" USDT":"—"}</strong></div>
         <div><span>Изменение 24ч</span><strong>${d.change24h===null||d.change24h===undefined?"—":fmt(d.change24h,2)+"%"}</strong></div>
       </div>
@@ -421,8 +434,8 @@ function renderEcrComparison(snapshot){
     <div class="ecr-compare-intro"><div><span class="live-pill">● ЦЕНА И СТАКАН · КАЖДЫЕ 5 СЕКУНД · СТАТИСТИКА · 30 СЕКУНД</span><p>Для определения выгодной покупки используется ASK — цена, по которой можно купить ECR прямо сейчас. Последняя сделка не подменяет цену покупки.</p></div></div>
     ${verdict}
     <div class="ecr-exchange-grid">
-      ${priceCard("BlackBit",bb,bbAsk,bbBid,bbLast,"blackbit")}
-      ${priceCard("LBank",lb,lbAsk,lbBid,lbLast,"lbank")}
+      ${priceCard("BlackBit",bb,bbAsk,bbBid,lbAsk,"blackbit")}
+      ${priceCard("LBank",lb,lbAsk,lbBid,bbAsk,"lbank")}
     </div>
     <section class="card ecr-amount-card">
       <div class="ecr-converter-heading"><span>01</span><div><h3>Сравнение стоимости покупки</h3><p>Введи количество ECR, которое планируешь купить, чтобы сравнить затраты на BlackBit и LBank.</p></div></div>

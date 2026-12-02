@@ -2431,3 +2431,31 @@ button,.btn{touch-action:manipulation}
 #erubData .erub-calculator-panel input {
   font-weight: 700!important;
 }
+
+
+/* ECR exchange cards: compare purchase ASK directly across exchanges. */
+.ecr-main-price.is-better {
+  border-color: color-mix(in srgb, var(--green) 58%, var(--line));
+  background: color-mix(in srgb, var(--green) 9%, var(--soft));
+}
+.ecr-main-price.is-worse {
+  border-color: color-mix(in srgb, var(--red) 58%, var(--line));
+  background: color-mix(in srgb, var(--red) 8%, var(--soft));
+}
+.ecr-main-price strong.is-better,
+.ecr-ask-status.is-better,
+.ecr-ask-difference.is-better { color: var(--green); }
+.ecr-main-price strong.is-worse,
+.ecr-ask-status.is-worse,
+.ecr-ask-difference.is-worse { color: var(--red); }
+.ecr-ask-heading {
+  display:flex; align-items:center; justify-content:space-between;
+  flex-wrap:wrap; gap:6px;
+}
+.ecr-ask-heading > span { color:var(--muted); font-size:12px; }
+.ecr-ask-status {
+  font-size:10px; font-weight:800; letter-spacing:.02em;
+}
+.ecr-ask-difference {
+  display:block; margin-top:5px; font-size:12px; font-weight:750;
+}
