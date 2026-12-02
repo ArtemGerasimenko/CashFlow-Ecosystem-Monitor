@@ -121,3 +121,11 @@ Restored the previous ECR comparison layout with separate BlackBit and LBank mar
 - Winance ERUB/USDT and ERUB/RUB live prices and order books refresh every 10 seconds, in sync with the eRub website rates.
 - BlackBit and LBank remain on the 5-second cadence.
 - 24-hour candle-derived statistics remain cached/refreshed on a 30-second cadence.
+
+
+## Market refresh policy (2026-12-02)
+- BlackBit and LBank quotes/order books: every 5 seconds.
+- Winance ERUB/USDT and ERUB/RUB quotes/order books: every 5 seconds.
+- eRub website reference rates: every 10 seconds.
+- 24-hour statistics: every 30 seconds using the existing adapter caches.
+- Historical candles remain on-demand.
