@@ -91,9 +91,10 @@ export function getSnapshot() { return readState(); }
 export function startScheduler() {
   let stopped = false;
   const groups = [
-    // BlackBit and LBank use the fast cadence; Winance follows eRub at 10 seconds.
-    { name: "fast-market", names: ["blackbit", "lbank"], interval: config.fastPollIntervalMs },
-    { name: "standard-market", names: ["winance", "erub"], interval: config.standardPollIntervalMs }
+    // All exchange quotes and order books share the 5-second market cadence.
+    // The eRub website reference rates remain on the 10-second cadence.
+    { name: "fast-market", names: ["blackbit", "lbank", "winance"], interval: config.fastPollIntervalMs },
+    { name: "standard-market", names: ["erub"], interval: config.standardPollIntervalMs }
   ];
   const timers = new Set();
   const schedule = (group, delay) => {
