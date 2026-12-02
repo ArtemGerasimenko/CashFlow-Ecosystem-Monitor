@@ -1317,3 +1317,72 @@ footer { background:var(--panel); color:var(--muted) !important; border-color:va
   .history-table,.table-wrap { overflow-x:auto !important; }
   .history-table table,.table-wrap table { min-width:560px; }
 }
+
+
+/* LBank candle history: use the documented V3 response with a compact mobile list. */
+.candle-history-caption {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.candle-history table {
+  width: 100%;
+  min-width: 0 !important;
+  table-layout: fixed;
+}
+.candle-history th,
+.candle-history td {
+  padding: 9px 8px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 620px) {
+  .candle-history {
+    overflow: visible;
+    border: 0;
+    background: transparent !important;
+  }
+  .candle-history table,
+  .candle-history tbody {
+    display: block;
+    width: 100%;
+  }
+  .candle-history thead {
+    display: none;
+  }
+  .candle-history tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 12px;
+    margin: 0 0 9px;
+    padding: 8px 11px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+  }
+  .candle-history td {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 6px 0;
+    border: 0 !important;
+    background: transparent !important;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+  .candle-history td::before {
+    content: attr(data-label);
+    margin-bottom: 2px;
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 700;
+  }
+  .candle-history td:first-child {
+    grid-column: 1 / -1;
+    padding-bottom: 8px;
+    margin-bottom: 3px;
+    border-bottom: 1px solid var(--line) !important;
+    font-weight: 700;
+  }
+}

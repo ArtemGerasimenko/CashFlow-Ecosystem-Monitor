@@ -156,7 +156,7 @@ function candleRows(items,source,interval=86400){
     return `${d.toLocaleDateString("ru-RU")} ${d.toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit",hour12:false})}`;
   };
   const sorted=(Array.isArray(items)?items:[]).filter(c=>Number.isFinite(Number(c.timestamp))).sort((a,b)=>Number(b.timestamp)-Number(a.timestamp)).slice(0,30);
-  return `<div class="table-wrap history-table"><table><thead><tr><th>Дата и время</th><th>Открытие</th><th>Макс.</th><th>Мин.</th><th>Закрытие</th><th>Объём</th></tr></thead><tbody>${sorted.map(c=>`<tr><td>${date(c)}</td><td>${fixedDigits(c.open,6)}</td><td>${fixedDigits(c.high,6)}</td><td>${fixedDigits(c.low,6)}</td><td>${fixedDigits(c.close,6)}</td><td>${fixedDigits(c.volume,8)}</td></tr>`).join("")}</tbody></table></div>`;
+  return `<div class="candle-history-caption">Последние ${sorted.length} свечей · новые сверху</div><div class="table-wrap history-table candle-history"><table><thead><tr><th>Дата и время</th><th>Открытие</th><th>Макс.</th><th>Мин.</th><th>Закрытие</th><th>Объём</th></tr></thead><tbody>${sorted.map(c=>`<tr><td data-label="Дата и время">${date(c)}</td><td data-label="Открытие">${fixedDigits(c.open,6)}</td><td data-label="Макс.">${fixedDigits(c.high,6)}</td><td data-label="Мин.">${fixedDigits(c.low,6)}</td><td data-label="Закрытие">${fixedDigits(c.close,6)}</td><td data-label="Объём">${fixedDigits(c.volume,8)}</td></tr>`).join("")}</tbody></table></div>`;
 }
 document.addEventListener("click",async event=>{
   const button=event.target.closest("[data-candle-interval]"); if(!button) return;

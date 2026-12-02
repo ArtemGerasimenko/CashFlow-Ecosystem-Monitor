@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cashflow-lbank-market-20261202-1';
+const CACHE_NAME = 'cashflow-lbank-history-fix-20261202-2';
 const APP_SHELL = [
   '/',
   '/index.html',
