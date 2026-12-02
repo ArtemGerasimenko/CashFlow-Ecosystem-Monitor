@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cashflow-responsive-layout-20261202-v2';
+const CACHE_NAME = 'cashflow-responsive-scroll-lock-20261202-v3';
 const APP_SHELL = [
   '/',
   '/index.html',

@@ -65,8 +65,28 @@ if(navigation){
     try{localStorage.setItem("cashflow-monitor-nav-scroll",String(navigation.scrollLeft));}catch(_){}
   },{passive:true});
 }
+let mobileMenuScrollY=0;
 function setMobileMenuOpen(open){
   if(!mobileMenuToggle||!navigation) return;
+  const isMobile=window.matchMedia("(max-width: 1100px)").matches;
+  const wasOpen=mobileMenuToggle.getAttribute("aria-expanded")==="true";
+  if(open&&isMobile&&!wasOpen){
+    mobileMenuScrollY=window.scrollY||document.documentElement.scrollTop||0;
+    document.body.style.position="fixed";
+    document.body.style.top=`-${mobileMenuScrollY}px`;
+    document.body.style.left="0";
+    document.body.style.right="0";
+    document.body.style.width="100%";
+    document.body.style.overflow="hidden";
+  }else if(!open&&isMobile&&wasOpen){
+    document.body.style.position="";
+    document.body.style.top="";
+    document.body.style.left="";
+    document.body.style.right="";
+    document.body.style.width="";
+    document.body.style.overflow="";
+    window.scrollTo(0,mobileMenuScrollY);
+  }
   mobileMenuToggle.setAttribute("aria-expanded",String(open));
   mobileMenuToggle.classList.toggle("is-open",open);
   navigation.classList.toggle("is-open",open);
