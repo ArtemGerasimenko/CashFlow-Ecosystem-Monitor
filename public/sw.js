@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cashflow-global-time-format-20261202-1';
+const CACHE_NAME = 'cashflow-24h-stats-fix-20261202-1';
 const APP_SHELL = [
   '/',
   '/index.html',
