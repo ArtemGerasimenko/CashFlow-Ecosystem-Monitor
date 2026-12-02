@@ -3581,3 +3581,139 @@ input,select,textarea{font-size:15px!important;line-height:1.35!important}
 @media(min-width:651px) and (max-width:1100px){:root{--cf-type-page:24px;--cf-type-section:20px;--cf-type-card:17px;--cf-type-subsection:15px;--cf-heading-badge-size:42px}}
 @media(max-width:650px){:root{--cf-type-page:22px;--cf-type-section:19px;--cf-type-card:16px;--cf-type-subsection:14px;--cf-type-body:13px;--cf-type-description:12.5px;--cf-type-label:11.5px;--cf-type-meta:10.5px;--cf-type-micro:10px;--cf-heading-badge-size:40px;--cf-heading-gap:10px}.erub-purchase-section{padding:14px!important}main h1{margin-top:3px!important;margin-bottom:10px!important}.bb-level-head,.bb-levels .book-row{font-size:10px!important}}
 @media(max-width:380px){:root{--cf-type-page:21px;--cf-type-section:18px;--cf-type-card:15.5px;--cf-type-subsection:13.5px;--cf-heading-badge-size:38px;--cf-heading-gap:9px}}
+
+
+/* =========================================================
+   CASHFLOW RESPONSIVE BASELINE — full monitor
+   Fixes narrow heading grid and standardizes all breakpoints.
+   ========================================================= */
+
+/* The ECR intro has no numbered badge: keep it full-width. */
+.ecr-compare-intro{
+  display:block!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  grid-template-columns:none!important;
+  margin:8px 0 14px!important;
+}
+.ecr-compare-intro>div{
+  display:block!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+}
+.ecr-compare-intro .live-pill{
+  display:inline-flex!important;
+  align-items:center!important;
+  flex-wrap:wrap!important;
+  max-width:100%!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+  line-height:1.45!important;
+  vertical-align:top;
+}
+.ecr-compare-intro p{
+  width:100%!important;
+  max-width:100%!important;
+  overflow-wrap:break-word;
+}
+.ecr-compare-root,
+#ecrCompareData,
+#erubData,
+#mainContent,
+main,
+.page{
+  min-width:0!important;
+  max-width:100%;
+}
+.layout{width:100%;max-width:1560px}
+main{width:100%;min-width:0}
+.page>*{min-width:0;max-width:100%}
+.card,.source-detail,.erub-purchase-section,
+.ecr-exchange-card,.ecr-amount-card,.ecr-converter-card{
+  min-width:0;
+  max-width:100%;
+}
+img,svg,canvas,video{max-width:100%}
+input,select,textarea{max-width:100%;min-width:0}
+pre,code{max-width:100%;overflow-x:auto}
+.table-wrap,.history-table,.book-scroll{
+  max-width:100%;
+  overscroll-behavior-x:contain;
+}
+.ecr-exchange-grid{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:stretch;
+}
+.ecr-exchange-card>*{min-width:0}
+.ecr-exchange-head>*{min-width:0}
+.ecr-main-price,.ecr-saving,.ecr-winner,
+.erub-compare-columns strong,.bb-summary strong{
+  overflow-wrap:anywhere;
+  word-break:normal;
+}
+
+/* Desktop: use available space without stretching content excessively. */
+@media(min-width:1101px){
+  .layout{grid-template-columns:240px minmax(0,1fr)}
+  main{padding:30px clamp(28px,3vw,46px)}
+  .page{max-width:1320px;margin-inline:auto}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ecr-exchange-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* Tablet and compact laptops. */
+@media(min-width:751px) and (max-width:1100px){
+  .layout{grid-template-columns:190px minmax(0,1fr)}
+  aside{padding:14px}
+  main{padding:22px 20px}
+  .page{max-width:100%}
+  .grid,.formgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ecr-exchange-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* Phones: stack content cards and keep controls readable. */
+@media(max-width:750px){
+  .layout{display:grid;grid-template-columns:minmax(0,1fr);width:100%}
+  aside{min-width:0}
+  main{padding:18px 14px!important}
+  .topbar{padding:10px 12px;gap:8px}
+  .topbar-actions{min-width:0;gap:7px}
+  .brand{min-width:0;gap:9px}
+  .brand>span:last-child{min-width:0}
+  .brand small{letter-spacing:.06em}
+  .grid,.formgrid{grid-template-columns:minmax(0,1fr)}
+  .ecr-exchange-grid{grid-template-columns:minmax(0,1fr)!important;gap:10px}
+  .erub-compare-columns{grid-template-columns:minmax(0,1fr)}
+  .erub-calculator{grid-template-columns:minmax(0,1fr)}
+  .ecr-converter-grid{grid-template-columns:minmax(0,1fr)}
+  .actions{align-items:stretch}
+  .actions .btn{width:100%}
+  .card{padding:14px}
+  footer{padding:16px 12px}
+}
+
+/* Very narrow phones. */
+@media(max-width:420px){
+  main{padding:15px 11px!important}
+  .topbar{padding:9px 10px}
+  .logo{width:36px;height:36px}
+  .brand{font-size:13px}
+  .brand small{font-size:8px}
+  .status{max-width:120px;white-space:normal;text-align:center}
+  .ecr-exchange-card{padding:12px}
+  .ecr-main-price{padding:11px}
+  .ecr-converter-heading,.withdraw-heading,
+  #erubData .erub-section-heading{column-gap:9px!important}
+}
+
+/* Reduced motion preference. */
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    scroll-behavior:auto!important;
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.01ms!important;
+  }
+}
