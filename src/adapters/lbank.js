@@ -108,7 +108,10 @@ export async function fetchLBankMarket() {
   const bestBid = bids[0]?.rate ?? null;
   const bestAsk = asks[0]?.rate ?? null;
   const spread = bestBid > 0 && bestAsk > 0 ? bestAsk-bestBid : null;
-  let change24h = percent(ticker.change ?? ticker.changePercent ?? ticker.cr);
+  // Prefer explicitly percentage-valued ticker fields. Some API variants
+  // expose `change` as an absolute price delta, so derive the percentage
+  // from real 15-minute candles when no percentage field is present.
+  let change24h = percent(ticker.changePercent ?? ticker.cr ?? ticker.change_percent);
   if (change24h === null) {
     try { change24h = derive24hChange(await getLBankStatsCandles(), lastRate); }
     catch (error) { console.warn("LBank 24h candle fallback unavailable:", error?.message || error); }

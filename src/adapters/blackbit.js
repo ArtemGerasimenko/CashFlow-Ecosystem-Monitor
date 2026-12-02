@@ -127,7 +127,9 @@ export async function fetchBlackBitMarket() {
   const referenceAge = referenceCandle
     ? Math.abs(referenceCandle.timestampSeconds - target24h)
     : Infinity;
-  const change24hReferenceRate = referenceAge <= 1800 ? Number(referenceCandle.close) : null;
+  // Allow delayed/missing 15-minute candles; a 2-hour window is still a
+  // real historical observation near the 24-hour reference point.
+  const change24hReferenceRate = referenceAge <= 7200 ? Number(referenceCandle.close) : null;
   const change24h = change24hReferenceRate > 0
     ? (lastRate / change24hReferenceRate - 1) * 100
     : null;
