@@ -80,7 +80,19 @@ async function fetchOrderBook(pair) {
   }
 }
 
-async function fetch24hStats(pair) {
+const statsCache = new Map();
+const dailyHistoryCache = new Map();
+async function cachedFetch(cache, key, ttl, loader) {
+  const current = cache.get(key);
+  if (current?.data && Date.now() - current.at < ttl) return current.data;
+  if (current?.promise) return current.promise;
+  const promise = loader().then(data => { cache.set(key, { data, at: Date.now(), promise: null }); return data; })
+    .catch(error => { cache.delete(key); throw error; });
+  cache.set(key, { data: current?.data ?? null, at: current?.at ?? 0, promise });
+  return promise;
+}
+
+async function fetch24hStatsUncached(pair) {
   try {
     const response = await get(`/site/graph_data?currency_pair=${encodeURIComponent(pair.id)}&interval=900`);
     const rows = Array.isArray(response.data) ? response.data : [];
@@ -142,6 +154,15 @@ async function fetch24hStats(pair) {
   }
 }
 
+async function fetch24hStats(pair) {
+  return cachedFetch(statsCache, String(pair.id), config.statsPollIntervalMs, () => fetch24hStatsUncached(pair));
+}
+async function fetchDailyHistory(pair) {
+  return cachedFetch(dailyHistoryCache, String(pair.id), config.historyCacheMs, () =>
+    get(`/site/graph_data?currency_pair=${encodeURIComponent(pair.id)}&interval=86400`)
+  );
+}
+
 export async function fetchWinanceMarket() {
   const pairsResponse = await get("/site/currency_pairs");
   const pairs = pairsResponse.currency_pairs;
@@ -152,8 +173,8 @@ export async function fetchWinanceMarket() {
   if (!erubUsdt || !erubRub) throw new Error("Winance: ERUB/USDT or ERUB/RUB pair not found");
 
   const [usdtHistory, rubHistory, usdtBook, rubBook, usdtStats, rubStats] = await Promise.all([
-    get(`/site/graph_data?currency_pair=${encodeURIComponent(erubUsdt.id)}&interval=86400`),
-    get(`/site/graph_data?currency_pair=${encodeURIComponent(erubRub.id)}&interval=86400`),
+    fetchDailyHistory(erubUsdt),
+    fetchDailyHistory(erubRub),
     fetchOrderBook(erubUsdt),
     fetchOrderBook(erubRub),
     fetch24hStats(erubUsdt),

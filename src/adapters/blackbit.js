@@ -47,6 +47,28 @@ function normalizeLevels(value) {
   );
 }
 
+
+let candlesCache = { pairId: null, at: 0, data: null, promise: null };
+async function getCachedMarketCandles(pairId) {
+  const now = Date.now();
+  if (candlesCache.pairId === pairId && candlesCache.data && now - candlesCache.at < config.statsPollIntervalMs) return candlesCache.data;
+  if (candlesCache.promise) return candlesCache.promise;
+  candlesCache.promise = (async () => {
+    const end = Math.floor(Date.now() / 1000);
+    const response = await get(`/site/graph_data?currency_pair=${encodeURIComponent(pairId)}&values=500&interval=900&end_time=${end}`);
+    const raw = Array.isArray(response?.data) ? response.data : [];
+    const candles = raw.map(candle => ({
+      timestamp: Number(candle.timestamp), open: Number(candle.open), high: Number(candle.high),
+      low: Number(candle.low), close: Number(candle.close), volume: Number(candle.volume)
+    })).filter(candle => Number.isFinite(candle.timestamp) &&
+      [candle.open,candle.high,candle.low,candle.close,candle.volume].every(Number.isFinite));
+    candlesCache = { pairId, at: Date.now(), data: candles, promise: null };
+    return candles;
+  })();
+  try { return await candlesCache.promise; }
+  catch (error) { candlesCache.promise = null; throw error; }
+}
+
 export async function fetchBlackBitMarket() {
   const pairsResponse = await get("/site/currency_pairs");
   const matches = collectObjects(pairsResponse);
@@ -59,25 +81,12 @@ export async function fetchBlackBitMarket() {
   const pairId = String(pair.id ?? DEFAULT_PAIR_ID);
   if (!/^[0-9]+$/.test(pairId)) throw new Error("BlackBit: invalid ECR/USDT pair ID");
 
-  const now = Math.floor(Date.now() / 1000);
-  const [bookResponse, candlesResponse] = await Promise.all([
+  const [bookResponse, candles] = await Promise.all([
     get(`/site/v2/orders/book?currency_pair=${encodeURIComponent(pairId)}&depth=100`),
-    get(`/site/graph_data?currency_pair=${encodeURIComponent(pairId)}&values=500&interval=900&end_time=${now}`)
+    getCachedMarketCandles(pairId)
   ]);
 
   const book = bookResponse?.data && !bookResponse.levels_buy ? bookResponse.data : bookResponse;
-  const candlesRaw = Array.isArray(candlesResponse?.data) ? candlesResponse.data : [];
-  const candles = candlesRaw.map(candle => ({
-    timestamp: Number(candle.timestamp),
-    open: Number(candle.open),
-    high: Number(candle.high),
-    low: Number(candle.low),
-    close: Number(candle.close),
-    volume: Number(candle.volume)
-  })).filter(candle =>
-    Number.isFinite(candle.timestamp) &&
-    [candle.open, candle.high, candle.low, candle.close, candle.volume].every(Number.isFinite)
-  );
 
   // Display convention requested for the monitor:
   // BUY (green): minimum at top -> maximum at bottom.
