@@ -367,7 +367,9 @@ function renderEcrComparison(snapshot){
   if(!root || hasActiveFormControl(root)) return;
   const sources=snapshot?.sources||{};
   const bb=sources.blackbit, lb=sources.lbank;
-  const numeric=v=>Number.isFinite(Number(v))&&Number(v)>0?Number(v):null;
+  // Prices must be positive, but 24h percentage changes may be negative or zero.
+  const numeric=v=>v!==null&&v!==undefined&&v!==""&&Number.isFinite(Number(v))&&Number(v)>0?Number(v):null;
+  const signedNumeric=v=>v!==null&&v!==undefined&&v!==""&&Number.isFinite(Number(v))?Number(v):null;
   const getAsk=source=>{
     if(!source?.ok) return null;
     const d=source.data||{};
@@ -413,7 +415,7 @@ function renderEcrComparison(snapshot){
     const diff=comparable&&deltaPct!==0
       ? `<span class="ecr-ask-difference ${priceClass}">${deltaPct>0?"+":""}${fmt(deltaPct,2)}% ${compareLabel}</span>`
       : "";
-    const change24h=numeric(d.change24h);
+    const change24h=signedNumeric(d.change24h);
     const changeClass=change24h===null?"":change24h>0?"is-better":change24h<0?"is-worse":"";
     const changeText=change24h===null?"—":`${change24h>0?"+":""}${fmt(change24h,2)}%`;
     return `<article class="card ecr-exchange-card ${side}">
