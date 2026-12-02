@@ -80,6 +80,68 @@ async function fetchOrderBook(pair) {
   }
 }
 
+async function fetch24hStats(pair) {
+  try {
+    const response = await get(`/site/graph_data?currency_pair=${encodeURIComponent(pair.id)}&interval=900`);
+    const rows = Array.isArray(response.data) ? response.data : [];
+    const candles = rows.map(c => ({
+      timestamp: Number(c.timestamp),
+      open: Number(c.open),
+      high: Number(c.high),
+      low: Number(c.low),
+      close: Number(c.close),
+      volume: Number(c.volume)
+    })).filter(c =>
+      Number.isFinite(c.timestamp) &&
+      [c.open,c.high,c.low,c.close,c.volume].every(Number.isFinite) &&
+      c.high > 0 && c.low > 0 && c.volume >= 0
+    ).map(c => ({
+      ...c,
+      timestamp: c.timestamp > 1e12 ? Math.floor(c.timestamp / 1000) : c.timestamp
+    })).sort((a,b)=>a.timestamp-b.timestamp);
+
+    if (!candles.length) {
+      return {
+        change24h: null, high24h: null, low24h: null,
+        volumeBase24h: null, volumeQuote24h: null,
+        statsSource: "15-minute candles unavailable"
+      };
+    }
+
+    const now = Math.floor(Date.now()/1000);
+    const start = now - 24*60*60;
+    const windowCandles = candles.filter(c => c.timestamp >= start && c.timestamp <= now + 15*60);
+    const selected = windowCandles.length ? windowCandles : candles.slice(-96);
+    const first = selected[0];
+    const last = selected[selected.length-1];
+    const currentRate = Number(pair.rate);
+    const reference = Number(first.open);
+    const change24h = reference > 0 && currentRate > 0
+      ? (currentRate / reference - 1) * 100
+      : null;
+    const volumeBase24h = selected.reduce((sum,c)=>sum+c.volume,0);
+    const volumeQuote24h = selected.reduce((sum,c)=>sum+c.volume*c.close,0);
+
+    return {
+      change24h,
+      change24hReferenceRate: reference > 0 ? reference : null,
+      high24h: Math.max(...selected.map(c=>c.high)),
+      low24h: Math.min(...selected.map(c=>c.low)),
+      volumeBase24h,
+      volumeQuote24h,
+      statsCandles: selected.length,
+      statsSource: "15-minute public candles",
+      statsReceivedAt: new Date().toISOString()
+    };
+  } catch (error) {
+    return {
+      change24h: null, high24h: null, low24h: null,
+      volumeBase24h: null, volumeQuote24h: null,
+      statsSource: `24h statistics unavailable: ${error?.message || String(error)}`
+    };
+  }
+}
+
 export async function fetchWinanceMarket() {
   const pairsResponse = await get("/site/currency_pairs");
   const pairs = pairsResponse.currency_pairs;
@@ -89,11 +151,13 @@ export async function fetchWinanceMarket() {
   const erubRub = pairs.find(x => x.name === "ERUB/RUB");
   if (!erubUsdt || !erubRub) throw new Error("Winance: ERUB/USDT or ERUB/RUB pair not found");
 
-  const [usdtHistory, rubHistory, usdtBook, rubBook] = await Promise.all([
+  const [usdtHistory, rubHistory, usdtBook, rubBook, usdtStats, rubStats] = await Promise.all([
     get(`/site/graph_data?currency_pair=${encodeURIComponent(erubUsdt.id)}&interval=86400`),
     get(`/site/graph_data?currency_pair=${encodeURIComponent(erubRub.id)}&interval=86400`),
     fetchOrderBook(erubUsdt),
-    fetchOrderBook(erubRub)
+    fetchOrderBook(erubRub),
+    fetch24hStats(erubUsdt),
+    fetch24hStats(erubRub)
   ]);
 
   const normalizeHistory = value => (Array.isArray(value.data) ? value.data : [])
@@ -121,8 +185,8 @@ export async function fetchWinanceMarket() {
   return {
     receivedAt: new Date().toISOString(),
     pairs: {
-      erubUsdt: normalizePair(erubUsdt),
-      erubRub: normalizePair(erubRub)
+      erubUsdt: { ...normalizePair(erubUsdt), ...usdtStats },
+      erubRub: { ...normalizePair(erubRub), ...rubStats }
     },
     orderBooks: {
       erubUsdt: usdtBook,

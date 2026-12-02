@@ -132,6 +132,22 @@ export async function fetchBlackBitMarket() {
     ? (lastRate / change24hReferenceRate - 1) * 100
     : null;
 
+  // Match LBank's 24-hour market statistics using BlackBit's own 15-minute
+  // candles. Volume is expressed in base currency (ECR); quote volume is
+  // estimated candle-by-candle as base volume multiplied by candle close.
+  const candles24h = candles.filter(candle => {
+    const ts = candle.timestamp > 1e12 ? Math.floor(candle.timestamp / 1000) : candle.timestamp;
+    return Number.isFinite(ts) && ts >= nowSeconds - 86400 && ts <= nowSeconds + 900;
+  });
+  const high24h = candles24h.length ? Math.max(...candles24h.map(c => c.high)) : null;
+  const low24h = candles24h.length ? Math.min(...candles24h.map(c => c.low)) : null;
+  const volumeBase24h = candles24h.length
+    ? candles24h.reduce((sum, c) => sum + Math.max(0, c.volume), 0)
+    : null;
+  const volumeQuote24h = candles24h.length
+    ? candles24h.reduce((sum, c) => sum + Math.max(0, c.volume) * Math.max(0, c.close), 0)
+    : null;
+
   return {
     source: "blackbit.exchange public website endpoints",
     symbol: PAIR_NAME,
@@ -149,6 +165,12 @@ export async function fetchBlackBitMarket() {
     },
     lastRate,
     change24h,
+    high24h,
+    low24h,
+    volumeBase24h,
+    volumeQuote24h,
+    stats24hSource: candles24h.length ? "15m candles" : null,
+    stats24hCandles: candles24h.length,
     change24hReferenceRate,
     change24hReferenceTimestamp: change24hReferenceRate ? referenceCandle.timestampSeconds : null,
     priceSource,
