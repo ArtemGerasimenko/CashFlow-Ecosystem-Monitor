@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cashflow-bounty-card-style-20261202-1';
+const CACHE_NAME = 'cashflow-global-refresh-safe-20261202-1';
 const APP_SHELL = [
   '/',
   '/index.html',

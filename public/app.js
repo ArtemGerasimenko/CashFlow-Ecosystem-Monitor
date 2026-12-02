@@ -358,7 +358,7 @@ function winanceView(source){
 
 function renderEcrComparison(snapshot){
   const root=$("ecrCompareData");
-  if(!root) return;
+  if(!root || hasActiveFormControl(root)) return;
   const sources=snapshot?.sources||{};
   const bb=sources.blackbit, lb=sources.lbank;
   const numeric=v=>Number.isFinite(Number(v))&&Number(v)>0?Number(v):null;
@@ -696,9 +696,17 @@ function restoreInteractiveState(snapshot){
   }
 }
 
+// Live polling must never replace a DOM subtree containing the user's active field.
+// Keep it mounted until the user leaves the field; this also handles Android when
+// the user dismisses the soft keyboard but the input remains focused.
+function hasActiveFormControl(root){
+  const active=document.activeElement;
+  return !!(root && active && active.matches?.("input,textarea,select") && root.contains(active));
+}
+
 function renderWithdrawalCalculators(snapshot){
   const root=$("withdrawCalculators");
-  if(!root) return;
+  if(!root || hasActiveFormControl(root)) return;
 
   const blackbit=snapshot?.sources?.blackbit;
   const winance=snapshot?.sources?.winance;
@@ -866,22 +874,29 @@ async function load() {
   if (loadInProgress || document.hidden) return;
   loadInProgress = true;
   let savedScroll=null;
-  const savedInteractive=captureInteractiveState();
   try {
     const s=await api("/status");
     window.__lastMonitorSnapshot=s;
     renderWithdrawalCalculators(s);
-    // Render the dedicated rates page immediately from the same live snapshot.
+    // The rates summary contains no form controls and can refresh independently.
     renderRatesSources(s);
     savedScroll=captureScrollPositions();
     $("overall").textContent="● Сервер работает"; $("overall").className="status ok";
     $("updated").textContent=s.updatedAt?`Обновлено: ${new Date(s.updatedAt).toLocaleString("ru-RU")}`:"Ожидание первого обновления";
-    $("sources").innerHTML=Object.entries(s.sources||{}).map(([k,v])=>sourceCard(k,v)).join("")||'<div class="card">Источники ещё не опрошены</div>';
-    // Rates are rendered above with actual quotes, not source-status placeholders.
-    $("lbankData").innerHTML=lbankView(s.sources?.lbank); $("winanceData").innerHTML=winanceView(s.sources?.winance); $("erubData").innerHTML=erubView(s.sources?.erub,s.sources?.winance);
-    $("blackbitData").innerHTML=blackbitView(s.sources?.blackbit); bindErubCalculator(); renderEcrComparison(s);
-    $("historyData").innerHTML=(s.history||[]).slice(-30).reverse().map(x=>`<div class="source-state">${esc(x.at)} · ${esc(x.source)}</div>`).join("")||"История пока пуста";
-    restoreInteractiveState(savedInteractive);
+    const renderIfIdle=(id,html)=>{
+      const root=$(id);
+      if(root && !hasActiveFormControl(root)) root.innerHTML=html;
+    };
+    renderIfIdle("sources",Object.entries(s.sources||{}).map(([k,v])=>sourceCard(k,v)).join("")||'<div class="card">Источники ещё не опрошены</div>');
+    // Each market panel is refreshed independently; a focused form is never replaced.
+    renderIfIdle("lbankData",lbankView(s.sources?.lbank));
+    renderIfIdle("winanceData",winanceView(s.sources?.winance));
+    const erubIdle=!hasActiveFormControl($("erubData"));
+    if(erubIdle) $("erubData").innerHTML=erubView(s.sources?.erub,s.sources?.winance);
+    renderIfIdle("blackbitData",blackbitView(s.sources?.blackbit));
+    if(erubIdle) bindErubCalculator();
+    renderEcrComparison(s);
+    renderIfIdle("historyData",(s.history||[]).slice(-30).reverse().map(x=>`<div class="source-state">${esc(x.at)} · ${esc(x.source)}</div>`).join("")||"История пока пуста");
     requestAnimationFrame(()=>requestAnimationFrame(()=>restoreScrollPositions(savedScroll)));
   } catch(e) {
     $("overall").textContent="● Сервер недоступен"; $("overall").className="status error";
