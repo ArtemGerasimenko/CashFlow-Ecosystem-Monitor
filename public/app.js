@@ -78,6 +78,7 @@ function setMobileMenuOpen(open){
     document.body.style.right="0";
     document.body.style.width="100%";
     document.body.style.overflow="hidden";
+    document.body.classList.add("mobile-menu-open");
   }else if(!open&&isMobile&&wasOpen){
     document.body.style.position="";
     document.body.style.top="";
@@ -85,6 +86,7 @@ function setMobileMenuOpen(open){
     document.body.style.right="";
     document.body.style.width="";
     document.body.style.overflow="";
+    document.body.classList.remove("mobile-menu-open");
     window.scrollTo(0,mobileMenuScrollY);
   }
   mobileMenuToggle.setAttribute("aria-expanded",String(open));
@@ -94,9 +96,27 @@ function setMobileMenuOpen(open){
 mobileMenuToggle?.addEventListener("click",()=>{
   setMobileMenuOpen(mobileMenuToggle.getAttribute("aria-expanded")!=="true");
 });
+window.addEventListener("resize",()=>{
+  if(window.matchMedia("(min-width: 1101px)").matches&&mobileMenuToggle?.getAttribute("aria-expanded")==="true"){
+    document.body.style.position="";
+    document.body.style.top="";
+    document.body.style.left="";
+    document.body.style.right="";
+    document.body.style.width="";
+    document.body.style.overflow="";
+    document.body.classList.remove("mobile-menu-open");
+    mobileMenuToggle.setAttribute("aria-expanded","false");
+    mobileMenuToggle.classList.remove("is-open");
+    navigation?.classList.remove("is-open");
+    window.scrollTo(0,mobileMenuScrollY);
+  }
+});
+
 pageButtons.forEach(button=>button.addEventListener("click",()=>{
   activatePage(button.dataset.page,true);
   setMobileMenuOpen(false);
+  // Start the newly selected section at its beginning, not at the previous page's scroll offset.
+  window.scrollTo(0,0);
 }));
 document.addEventListener("keydown",event=>{
   if(event.key==="Escape") setMobileMenuOpen(false);
