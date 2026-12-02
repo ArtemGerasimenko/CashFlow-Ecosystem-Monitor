@@ -56,3 +56,8 @@ Candle history now uses the documented public V3 spot Kline endpoint (`POST /api
 - Added long-lived immutable caching for versioned CSS/JS assets; HTML remains no-cache so deployments update cleanly.
 - Bumped asset and service-worker cache versions so installed PWA clients receive the new interface.
 - Kept the existing 10-second monitor refresh cadence and pause-while-hidden behavior.
+
+
+## ECR exchange comparison
+
+A dedicated `Сравнение курсов ECR` page compares the live ECR/USDT best ASK (lowest current sell offer) from BlackBit and LBank. The lower ASK is marked as the cheaper venue to buy ECR. The page also shows last traded price and best BID, and calculates estimated savings for a user-entered ECR quantity. The comparison refreshes with the existing 10-second market snapshot. Fees, slippage and order-book impact are explicitly excluded from the estimate.
