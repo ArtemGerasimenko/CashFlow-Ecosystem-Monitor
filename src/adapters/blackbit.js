@@ -157,12 +157,20 @@ export async function fetchBlackBitMarket() {
   const referenceAge = referenceCandle
     ? Math.abs(referenceCandle.timestampSeconds - target24h)
     : Infinity;
-  // A sparse market may have gaps. Use only a real candle no more than
-  // four hours from the 24h reference point; never manufacture a percentage.
-  const change24hReferenceRate = referenceAge <= 14400 ? Number(referenceCandle.close) : null;
-  const change24h = change24hReferenceRate > 0
+  // Prefer an exchange-supplied 24h percentage when present. BlackBit's
+  // currency-pair payload can expose it under different field names.
+  const pairChange24hRaw = pair.change24h ?? pair.change_24h ?? pair.changePercent ??
+    pair.change_percent ?? pair.priceChangePercent ?? pair.price_change_percent;
+  const pairChange24h = pairChange24hRaw === null || pairChange24hRaw === undefined || pairChange24hRaw === ""
+    ? null : Number(String(pairChange24hRaw).replace(/%$/, ""));
+  // Otherwise calculate from the real 15m candle nearest to exactly 24h ago.
+  // Allow a wider 12h tolerance for sparse/newly listed markets; the reference
+  // timestamp and price are returned so the UI can disclose the basis.
+  const change24hReferenceRate = referenceAge <= 43200 ? Number(referenceCandle.close) : null;
+  const candleChange24h = change24hReferenceRate > 0
     ? (lastRate / change24hReferenceRate - 1) * 100
     : null;
+  const change24h = Number.isFinite(pairChange24h) ? pairChange24h : candleChange24h;
 
   // Match LBank's 24-hour market statistics using BlackBit's own 15-minute
   // candles. Volume is expressed in base currency (ECR); quote volume is
@@ -197,7 +205,7 @@ export async function fetchBlackBitMarket() {
     },
     lastRate,
     change24h,
-    stats24h: { change24h, source: candles24h.length ? "15m candles" : "15m candles unavailable" },
+    stats24h: { change24h, source: Number.isFinite(pairChange24h) ? "BlackBit pair 24h field" : (change24h !== null ? "15m candles" : "24h history unavailable") },
     high24h,
     low24h,
     volumeBase24h,

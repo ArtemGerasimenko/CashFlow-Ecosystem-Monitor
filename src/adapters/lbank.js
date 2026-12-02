@@ -62,8 +62,9 @@ function derive24hChange(candles, currentRate) {
     .filter(c => Number(c.timestamp) > 0 && Number(c.close) > 0)
     .map(c => ({ ...c, age: Math.abs(Number(c.timestamp) - target) }))
     .sort((a, b) => a.age - b.age)[0];
-  // 15-minute history can arrive a little late; tolerate up to two hours.
-  if (!reference || reference.age > 7200) return null;
+  // Prefer a real historical candle near the 24h point. Sparse ECR trading
+  // can leave gaps, so tolerate up to 12h and expose no fabricated value.
+  if (!reference || reference.age > 43200) return null;
   return (currentRate / Number(reference.close) - 1) * 100;
 }
 function payload(json) {
@@ -143,7 +144,8 @@ export async function fetchLBankMarket() {
   // LBank V2's documented 24h ticker returns `change` as a percentage.
   // The ticker may be nested differently between API gateways, so unwrapTicker
   // searches the full response rather than assuming a single response shape.
-  let change24h = percent(ticker.changePercent ?? ticker.change_percent ?? ticker.cr ?? ticker.change);
+  let change24h = percent(ticker.changePercent ?? ticker.change_percent ?? ticker.priceChangePercent ??
+    ticker.price_change_percent ?? ticker.change24h ?? ticker.change_24h ?? ticker.cr ?? ticker.change);
   if (change24h === null) {
     try { change24h = derive24hChange(await getLBankStatsCandles(), lastRate); }
     catch (error) { console.warn("LBank 24h candle fallback unavailable:", error?.message || error); }
