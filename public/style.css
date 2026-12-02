@@ -3775,3 +3775,92 @@ pre,code{max-width:100%;overflow-x:auto}
   #winanceData .winance-market-card + .winance-market-card{padding-top:12px!important;margin-top:10px!important}
   #winanceData .winance-market-card > .market-head{margin-bottom:10px!important}
 }
+
+
+/* Winance: visually separate ERUB/USDT and ERUB/RUB into independent cards. */
+#winanceData .winance-market-card{
+  display:block!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  margin:18px 0!important;
+  padding:18px!important;
+  border:1px solid var(--line)!important;
+  border-radius:16px!important;
+  background:var(--surface)!important;
+  box-shadow:var(--shadow)!important;
+}
+#winanceData .winance-market-card + .winance-market-card{
+  margin-top:22px!important;
+  padding-top:18px!important;
+  border-top:1px solid var(--line)!important;
+}
+#winanceData .winance-market-card > .market-head{
+  margin:0 0 14px!important;
+}
+#winanceData .winance-market-card > .bb-summary{
+  margin:12px 0 14px!important;
+}
+@media(max-width:650px){
+  #winanceData .winance-market-card{
+    margin:14px 0!important;
+    padding:15px!important;
+    border-radius:15px!important;
+  }
+  #winanceData .winance-market-card + .winance-market-card{
+    margin-top:18px!important;
+    padding-top:15px!important;
+  }
+}
+
+
+/* v21 — unmistakable separation of Winance ERUB markets */
+#winanceData > .winance-market-card{
+  position:relative!important;
+  display:block!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  margin:24px 0!important;
+  padding:22px!important;
+  background:var(--soft)!important;
+  border:1px solid var(--line)!important;
+  border-radius:18px!important;
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--line) 45%,transparent),
+             0 8px 22px rgba(0,0,0,.08)!important;
+}
+#winanceData > .winance-market-card + .winance-market-card{
+  margin-top:30px!important;
+  padding-top:22px!important;
+  border-top:1px solid var(--line)!important;
+}
+#winanceData > .winance-market-card > .market-head{
+  display:flex!important;
+  align-items:flex-start!important;
+  justify-content:space-between!important;
+  gap:12px!important;
+  margin:0 0 16px!important;
+  padding:0 0 12px!important;
+  border-bottom:1px solid var(--line)!important;
+}
+#winanceData > .winance-market-card > .bb-summary{
+  margin:14px 0!important;
+}
+#winanceData > .winance-market-card > .unified-book,
+#winanceData > .winance-market-card > .candle-panel,
+#winanceData > .winance-market-card > .history-panel{
+  border-radius:12px!important;
+}
+@media(max-width:650px){
+  #winanceData > .winance-market-card{
+    margin:20px 0!important;
+    padding:15px!important;
+    border-radius:16px!important;
+  }
+  #winanceData > .winance-market-card + .winance-market-card{
+    margin-top:24px!important;
+    padding-top:15px!important;
+  }
+  #winanceData > .winance-market-card > .market-head{
+    margin-bottom:12px!important;
+    padding-bottom:10px!important;
+  }
+}
