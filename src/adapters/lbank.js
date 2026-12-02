@@ -27,9 +27,43 @@ async function get(path) {
   throw new Error(`LBank API: ${lastError?.message || "нет ответа"}`);
 }
 const numeric = value => {
+  if (value === null || value === undefined || value === "") return null;
   const n = Number(value);
   return Number.isFinite(n) ? n : null;
 };
+const percent = value => {
+  if (value === null || value === undefined || value === "") return null;
+  const n = Number(String(value).trim().replace(/%$/, ""));
+  return Number.isFinite(n) ? n : null;
+};
+
+let statsCandlesCache = { at: 0, data: null, promise: null };
+async function getLBankStatsCandles() {
+  const now = Date.now();
+  if (statsCandlesCache.data && now - statsCandlesCache.at < config.statsPollIntervalMs) return statsCandlesCache.data;
+  if (statsCandlesCache.promise) return statsCandlesCache.promise;
+  statsCandlesCache.promise = fetchLBankCandles(900);
+  try {
+    const data = await statsCandlesCache.promise;
+    statsCandlesCache = { at: Date.now(), data, promise: null };
+    return data;
+  } catch (error) {
+    statsCandlesCache.promise = null;
+    throw error;
+  }
+}
+function derive24hChange(candles, currentRate) {
+  if (!Array.isArray(candles) || !candles.length || !(currentRate > 0)) return null;
+  const now = Math.floor(Date.now() / 1000);
+  const target = now - 86400;
+  const reference = candles
+    .filter(c => Number(c.timestamp) > 0 && Number(c.close) > 0)
+    .map(c => ({ ...c, age: Math.abs(Number(c.timestamp) - target) }))
+    .sort((a, b) => a.age - b.age)[0];
+  // 15-minute history can arrive a little late; tolerate up to two hours.
+  if (!reference || reference.age > 7200) return null;
+  return (currentRate / Number(reference.close) - 1) * 100;
+}
 function payload(json) {
   return json?.data ?? json;
 }
@@ -72,6 +106,11 @@ export async function fetchLBankMarket() {
   const bestBid = bids[0]?.rate ?? null;
   const bestAsk = asks[0]?.rate ?? null;
   const spread = bestBid > 0 && bestAsk > 0 ? bestAsk-bestBid : null;
+  let change24h = percent(ticker.change ?? ticker.changePercent ?? ticker.cr);
+  if (change24h === null) {
+    try { change24h = derive24hChange(await getLBankStatsCandles(), lastRate); }
+    catch (error) { console.warn("LBank 24h candle fallback unavailable:", error?.message || error); }
+  }
   return {
     source: "LBank public spot market API",
     symbol: "ECR/USDT",
@@ -79,7 +118,7 @@ export async function fetchLBankMarket() {
     bestBid,
     bestAsk,
     spread,
-    change24h: numeric(ticker.change),
+    change24h,
     high24h: numeric(ticker.high),
     low24h: numeric(ticker.low),
     volumeBase24h: numeric(ticker.vol),
