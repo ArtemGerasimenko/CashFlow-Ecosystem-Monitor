@@ -1,13 +1,11 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { config } from "./config.js";
 
 const defaultDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../data");
 const dir = process.env.DATA_DIR || defaultDir;
 const file = path.join(dir, "monitor-history.json");
-const configuredMaxHistory = Number(process.env.MAX_HISTORY_ITEMS ?? 100);
-const MAX_HISTORY = Number.isFinite(configuredMaxHistory) ? Math.max(20, Math.floor(configuredMaxHistory)) : 100;
+const MAX_HISTORY = Math.max(20, Number(process.env.MAX_HISTORY_ITEMS || 100));
 let state = { updatedAt:null, sources:{}, history:[] };
 let persistQueue = Promise.resolve();
 let persistSequence = 0;
@@ -53,22 +51,12 @@ export async function loadStore() {
     state={
       updatedAt:parsed.updatedAt??null,
       sources:parsed.sources&&typeof parsed.sources==="object"?Object.fromEntries(Object.entries(parsed.sources).filter(([name])=>name!=="xt")):{},
-      history:Array.isArray(parsed.history)
-        ? pruneHistory(parsed.history.filter(item=>item?.source!=="xt")).slice(-MAX_HISTORY)
-        : []
+      history:Array.isArray(parsed.history)?parsed.history.filter(item=>item?.source!=="xt").slice(-MAX_HISTORY):[]
     };
   } catch(error) {
     if(error.code!=="ENOENT") console.error("History file is invalid; starting empty:",error.message);
     await persist();
   }
-}
-function pruneHistory(items) {
-  if (!config.retentionDays) return items;
-  const cutoff = Date.now() - config.retentionDays * 86400000;
-  return items.filter(item => {
-    const timestamp = Date.parse(item?.at);
-    return Number.isFinite(timestamp) && timestamp >= cutoff;
-  });
 }
 export function readState(){return structuredClone(state);}
 export async function updateSource(name,value,{recordHistory=true}={}){
@@ -77,17 +65,13 @@ export async function updateSource(name,value,{recordHistory=true}={}){
   if(recordHistory && value?.ok&&value.data){
     const data=(name==="blackbit")?compactForHistory(value.data):value.data;
     state.history.push({source:name,at:state.updatedAt,data});
-    state.history=pruneHistory(state.history).slice(-MAX_HISTORY);
+    state.history=state.history.slice(-MAX_HISTORY);
   }
   await persist();
 }
 function persist(){
   // Serialize writes: refreshAll updates multiple sources concurrently.
-  // Recover the queue after a failed write so one transient filesystem error
-  // does not permanently disable all subsequent history persistence.
-  persistQueue = persistQueue.catch(error => {
-    console.error("Previous history write failed:", error?.message || error);
-  }).then(async()=>{
+  persistQueue = persistQueue.then(async()=>{
     await fs.mkdir(dir,{recursive:true});
     const temp=`${file}.${process.pid}.${++persistSequence}.tmp`;
     await fs.writeFile(temp,JSON.stringify(state),"utf8");
