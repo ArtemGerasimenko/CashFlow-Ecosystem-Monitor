@@ -99,7 +99,11 @@ export function startScheduler() {
   const timers = new Set();
   const schedule = (group, delay) => {
     if (stopped) return;
-    const timer = setTimeout(() => run(group), delay);
+    let timer;
+    timer = setTimeout(() => {
+      timers.delete(timer);
+      run(group);
+    }, delay);
     timers.add(timer);
     timer.unref?.();
   };
