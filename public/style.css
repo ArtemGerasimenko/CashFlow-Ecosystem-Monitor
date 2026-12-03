@@ -5543,36 +5543,27 @@ footer{
 .topbar>.topbar-actions>.install-btn[hidden]{display:none!important;}
 
 
-/* ECR comparison: keep ASK price and relative difference on one line on phones. */
-.ecr-ask-value-row {
-  display:flex;
-  align-items:baseline;
-  justify-content:space-between;
-  gap:8px;
-  min-width:0;
+/* v27 — keep the ECR comparison update indicator on one line on mobile */
+.ecr-compare-intro .live-pill{
+  display:flex!important;
+  align-items:center!important;
+  flex-wrap:nowrap!important;
+  white-space:nowrap!important;
+  text-wrap:nowrap!important;
+  width:fit-content!important;
+  max-width:100%!important;
+  box-sizing:border-box!important;
+  overflow:hidden!important;
+  font-size:clamp(8px, 2.45vw, 11px)!important;
+  line-height:1.2!important;
+  letter-spacing:0!important;
+  gap:5px!important;
+  padding:7px 10px!important;
 }
-.ecr-ask-value-row > strong {
-  min-width:0;
-}
-.ecr-ask-value-row .ecr-ask-difference {
-  flex:0 0 auto;
-}
-@media (max-width:650px) {
-  .ecr-ask-value-row {
-    gap:6px;
-    flex-wrap:nowrap;
-  }
-  .ecr-ask-value-row > strong {
-    margin:5px 0;
-    font-size:clamp(16px,4.7vw,20px);
-    line-height:1.2;
-    white-space:nowrap;
-    overflow-wrap:normal;
-  }
-  .ecr-ask-value-row .ecr-ask-difference {
-    margin:0;
-    font-size:clamp(10px,2.8vw,12px);
-    line-height:1.2;
-    white-space:nowrap;
+@media(max-width:380px){
+  .ecr-compare-intro .live-pill{
+    font-size:8px!important;
+    padding:6px 8px!important;
+    gap:4px!important;
   }
 }
