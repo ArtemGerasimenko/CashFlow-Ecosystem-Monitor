@@ -1,9 +1,9 @@
-const CACHE_NAME = 'cashflow-20261203-lbank-blackbit-mobile-row-v6';
+const CACHE_NAME = 'cashflow-20261203-winance-blackbit-style-v1';
 const APP_SHELL = [
   '/',
   '/index.html',
-  '/style.css?v=20261203-lbank-blackbit-mobile-row-v6',
-  '/app.js?v=20261203-lbank-blackbit-mobile-row-v6',
+  '/style.css?v=20261203-winance-blackbit-style-v1',
+  '/app.js?v=20261203-winance-blackbit-style-v1',
   '/app-install.js?v=20261202-v17',
   '/manifest.webmanifest',
   '/icons/icon-192.png',
