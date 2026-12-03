@@ -5157,3 +5157,76 @@ footer{
     font-size:11px!important;
   }
 }
+
+
+/* Final compact install button on phones; desktop label stays unchanged. */
+.install-label-mobile{display:none}
+@media(max-width:700px){
+  .install-label-desktop{display:none!important}
+  .install-label-mobile{
+    display:inline-flex!important;
+    align-items:center;
+    justify-content:center;
+    gap:5px;
+  }
+  .install-download-icon{
+    display:inline-block;
+    font-size:15px;
+    line-height:1;
+    font-weight:800;
+    transform:translateY(-1px);
+  }
+  .topbar>.topbar-actions{
+    grid-template-columns:minmax(0,1fr) 40px max-content!important;
+    grid-template-rows:auto!important;
+    align-items:center!important;
+    justify-content:start!important;
+    gap:7px!important;
+  }
+  .topbar>.topbar-actions>.status{
+    width:auto!important;
+    min-width:0!important;
+    justify-self:stretch!important;
+    padding:5px 8px!important;
+    font-size:10px!important;
+  }
+  .topbar>.topbar-actions>.icon-btn{
+    width:38px!important;
+    min-width:38px!important;
+    height:38px!important;
+    flex-basis:38px!important;
+  }
+  .topbar>.topbar-actions>.install-btn{
+    width:auto!important;
+    min-width:0!important;
+    height:38px!important;
+    min-height:38px!important;
+    max-width:100%!important;
+    justify-self:end!important;
+    padding:0 11px!important;
+    border-radius:12px!important;
+    font-size:11px!important;
+    line-height:1!important;
+    white-space:nowrap!important;
+  }
+}
+@media(max-width:360px){
+  .topbar>.topbar-actions{
+    grid-template-columns:minmax(0,1fr) 36px max-content!important;
+    gap:5px!important;
+  }
+  .topbar>.topbar-actions>.icon-btn{
+    width:36px!important;
+    min-width:36px!important;
+    height:36px!important;
+    flex-basis:36px!important;
+  }
+  .topbar>.topbar-actions>.install-btn{
+    height:36px!important;
+    min-height:36px!important;
+    padding:0 8px!important;
+    font-size:10px!important;
+  }
+  .install-label-mobile{gap:4px}
+  .install-download-icon{font-size:14px}
+}
