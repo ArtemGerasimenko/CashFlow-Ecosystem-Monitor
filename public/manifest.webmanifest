@@ -1,10 +1,10 @@
 {
-  "id": "/",
+  "id": "/?app=cashflow-monitor",
   "name": "CashFlow Ecosystem Monitor",
   "short_name": "CashFlow Monitor",
-  "description": "Мониторинг, аналитика и калькулятор CashFlow Ecosystem",
+  "description": "CashFlow Ecosystem Monitor — мониторинг, аналитика и калькулятор",
   "lang": "ru",
-  "start_url": "/?source=pwa",
+  "start_url": "/?source=pwa&app=cashflow-monitor",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",

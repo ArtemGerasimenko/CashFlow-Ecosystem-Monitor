@@ -49,6 +49,13 @@ installButton?.addEventListener('click', async () => {
   updateInstallButton();
 });
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).catch(error => console.warn('PWA offline support unavailable:', error)));
+  window.addEventListener('load', async () => {
+    try {
+      const registration = await navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' });
+      await registration.update();
+    } catch (error) {
+      console.warn('PWA offline support unavailable:', error);
+    }
+  });
 }
 updateInstallButton();
