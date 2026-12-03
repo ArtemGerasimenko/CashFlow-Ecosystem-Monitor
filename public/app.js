@@ -811,13 +811,18 @@ function renderWithdrawalCalculators(snapshot){
 
   const savedWithdrawMode=(()=>{
     try{
-      const saved=localStorage.getItem("cf-withdraw-calculator-mode");
+      const saved=window.localStorage.getItem("cf-withdraw-calculator-mode");
       return saved==="forward" || saved==="reverse" ? saved : "reverse";
     }catch(_error){
       return "reverse";
     }
   })();
   const state=window.__withdrawCalculatorState ||= {mode:savedWithdrawMode,asset:"ECR",venue:"blackbit",pair:"erubUsdt",amount:1000};
+  // On first render after a full page load, restore the persisted mode.
+  if(!window.__withdrawModeRestored){
+    state.mode=savedWithdrawMode;
+    window.__withdrawModeRestored=true;
+  }
   if(!["forward","reverse"].includes(state.mode)) state.mode=savedWithdrawMode;
   if(!state.pair || !["erubUsdt","erubRub"].includes(state.pair)) state.pair="erubUsdt";
   const blackbit=snapshot?.sources?.blackbit;
@@ -1043,7 +1048,7 @@ function renderWithdrawalCalculators(snapshot){
 
   root.querySelectorAll("[data-withdraw-mode]").forEach(button=>button.addEventListener("click",()=>{
     state.mode=button.dataset.withdrawMode;
-    try{localStorage.setItem("cf-withdraw-calculator-mode",state.mode);}catch(_error){}
+    try{window.localStorage.setItem("cf-withdraw-calculator-mode",state.mode);}catch(_error){}
     renderWithdrawalCalculators(window.__lastMonitorSnapshot||snapshot);
   }));
   root.querySelectorAll("[data-withdraw-asset]").forEach(button=>button.addEventListener("click",()=>{

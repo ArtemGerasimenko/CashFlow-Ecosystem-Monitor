@@ -1,9 +1,9 @@
-const CACHE_NAME = 'cashflow-sales-compare-cards-v1';
+const CACHE_NAME = 'cashflow-sales-mode-persist-v2';
 const APP_SHELL = [
   '/',
   '/index.html',
-  '/style.css?v=20261203-sales-compare-cards-v1',
-  '/app.js?v=20261203-sales-compare-cards-v1',
+  '/style.css?v=20261203-sales-mode-persist-v2',
+  '/app.js?v=20261203-sales-mode-persist-v2',
   '/app-install.js?v=20261202-v17',
   '/manifest.webmanifest',
   '/icons/icon-192.png',
