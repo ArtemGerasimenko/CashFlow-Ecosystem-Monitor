@@ -209,7 +209,7 @@ function renderRatesSources(snapshot){
     card("еРубль",erub,erubRows)
   ].join("");
 }
-function unifiedBook(bids,asks,unit,baseLabel,format=(v)=>num(v),orders=false,midText="—"){
+function unifiedBook(bids,asks,unit,baseLabel,format=(v)=>num(v),orders=false,midText="—",extraClass=""){
   // Keep the 10 best market levels, then apply the requested visual order.
   // SELL/ASK: choose the 10 lowest asks (closest to market), display descending.
   // BUY/BID: choose the 10 highest bids (closest to market), display descending.
@@ -232,7 +232,7 @@ function unifiedBook(bids,asks,unit,baseLabel,format=(v)=>num(v),orders=false,mi
     const orderCount=r.orders==null?"—":(Number.isFinite(Number(r.orders))?Math.trunc(Number(r.orders)).toLocaleString("ru-RU"):"—");
     return `<div class="ub-row ${side}" style="--depth:${depth}%"><strong class="ub-price" data-label="Цена">${fixed(r.price,6)} ${unit}</strong><span class="ub-quantity" data-label="Количество">${fixed(r.quantity,8)} ${baseLabel}</span><span class="ub-total" data-label="Всего">${fixed(r.total,6)} ${unit}</span>${orders?`<small class="ub-orders" data-label="Ордеры">${orderCount} орд.</small>`:""}</div>`;
   }).join("");
-  return `<section class="unified-book ${orders?"has-orders":"no-orders"}">
+  return `<section class="unified-book ${orders?"has-orders":"no-orders"} ${extraClass}">
     <div class="ub-toolbar"><strong>Стакан заявок</strong><span class="ub-count">10 лучших уровней · BUY / SELL</span></div>
     <div class="ub-head"><span>Цена (${unit})</span><span>Количество ${baseLabel}</span><span>Всего ${unit}</span>${orders?`<span>Ордеры</span>`:""}</div>
     <div class="ub-side ub-asks">${sell.length?rows(sell,"ask"):'<p class="muted">Нет заявок на продажу</p>'}</div>
@@ -369,7 +369,7 @@ function lbankView(source){
     <div><span>Максимум / минимум 24ч</span><strong>${num(d.high24h)} / ${num(d.low24h)} USDT</strong></div>
   </div>
   <p class="market-meta">Спотовая пара ECR/USDT · Стакан: до 100 уровней · Публичный API, без подключения торгового аккаунта.</p>
-  ${d.bids?.length&&d.asks?.length?unifiedBook(d.bids,d.asks,"USDT","ECR",num,false,num(d.lastRate)).replace('class="unified-book no-orders"','class="unified-book no-orders lbank-book-layout"'):'<section class="unified-book no-orders lbank-book-layout"><div class="ub-toolbar"><strong>Стакан заявок</strong><span class="ub-count">10 лучших уровней · BUY / SELL</span></div><p class="muted">Стакан LBank временно недоступен.</p></section>'}
+  ${d.bids?.length&&d.asks?.length?unifiedBook(d.bids,d.asks,"USDT","ECR",num,false,num(d.lastRate),"lbank-book-layout"):'<section class="unified-book no-orders lbank-book-layout"><div class="ub-toolbar"><strong>Стакан заявок</strong><span class="ub-count">10 лучших уровней · BUY / SELL</span></div><p class="muted">Стакан LBank временно недоступен.</p></section>'}
   ${candleTable}
   <p class="market-updated"><span class="updated-clock" aria-hidden="true">◷</span><span><b>Последнее обновление</b><strong>${esc(formatUpdatedAt(d.receivedAt||source.checkedAt))}</strong></span><a href="https://www.lbkpro.net/ru/trade/ecr_usdt" target="_blank" rel="noopener">Открыть торги ↗</a></p>`;
 }

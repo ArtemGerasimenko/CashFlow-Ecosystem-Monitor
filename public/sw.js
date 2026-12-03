@@ -1,9 +1,9 @@
-const CACHE_NAME = 'cashflow-20261203-lbank-orderbook-v3';
+const CACHE_NAME = 'cashflow-20261203-lbank-blackbit-layout-v4';
 const APP_SHELL = [
   '/',
   '/index.html',
-  '/style.css?v=20261203-lbank-orderbook-v3',
-  '/app.js?v=20261203-lbank-orderbook-v3',
+  '/style.css?v=20261203-lbank-blackbit-layout-v4',
+  '/app.js?v=20261203-lbank-blackbit-layout-v4',
   '/app-install.js?v=20261202-v17',
   '/manifest.webmanifest',
   '/icons/icon-192.png',
