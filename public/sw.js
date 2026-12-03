@@ -1,9 +1,9 @@
-const CACHE_NAME = 'cashflow-withdraw-section-20261203-v1';
+const CACHE_NAME = 'cashflow-withdraw-lbank-20261203-v2';
 const APP_SHELL = [
   '/',
   '/index.html',
-  '/style.css?v=20261203-withdraw-only-v1',
-  '/app.js?v=20261203-withdraw-only-v1',
+  '/style.css?v=20261203-withdraw-lbank-v2',
+  '/app.js?v=20261203-withdraw-lbank-v2',
   '/app-install.js?v=20261202-v17',
   '/manifest.webmanifest',
   '/icons/icon-192.png',
