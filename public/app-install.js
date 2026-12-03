@@ -3,8 +3,7 @@ const installButton = document.getElementById('installApp');
 const themeMeta = document.getElementById('themeColorMeta');
 const themeToggle = document.getElementById('themeToggle');
 const root = document.documentElement;
-
-const INSTALL_MARKER_KEY = 'cashflow-monitor-pwa-installed-v1';
+try { localStorage.removeItem('cashflow-monitor-pwa-installed-v1'); } catch (_) {}
 
 function isStandaloneMode() {
   return window.matchMedia('(display-mode: standalone)').matches ||
@@ -12,40 +11,11 @@ function isStandaloneMode() {
     window.navigator.standalone === true;
 }
 
-function hasSavedInstallationMarker() {
-  try { return localStorage.getItem(INSTALL_MARKER_KEY) === '1'; }
-  catch (_) { return false; }
-}
-
-function rememberInstalled() {
-  try { localStorage.setItem(INSTALL_MARKER_KEY, '1'); } catch (_) {}
-}
-
-async function detectInstalledApp() {
-  // An installed PWA can reliably identify itself when launched from its icon.
-  // Save that fact so a normal Chrome tab on the same origin can hide the button too.
-  if (isStandaloneMode()) {
-    rememberInstalled();
-    return true;
-  }
-  if (hasSavedInstallationMarker()) return true;
-
-  // Use the browser's related-apps API when it is available.
-  if (typeof navigator.getInstalledRelatedApps === 'function') {
-    try {
-      const apps = await navigator.getInstalledRelatedApps();
-      if (apps.some(app => app.platform === 'webapp')) {
-        rememberInstalled();
-        return true;
-      }
-    } catch (_) {}
-  }
-  return false;
-}
-
-async function updateInstallButton() {
+// Do not persist installation state: removing a PWA shortcut does not clear
+// origin storage, so a saved marker would incorrectly hide the reinstall button.
+function updateInstallButton() {
   if (!installButton) return;
-  installButton.hidden = await detectInstalledApp();
+  installButton.hidden = isStandaloneMode();
 }
 
 function applyTheme(theme, persist = false) {
@@ -76,7 +46,6 @@ window.addEventListener('beforeinstallprompt', event => {
 });
 window.addEventListener('appinstalled', () => {
   deferredInstallPrompt = null;
-  rememberInstalled();
   updateInstallButton();
 });
 installButton?.addEventListener('click', async () => {

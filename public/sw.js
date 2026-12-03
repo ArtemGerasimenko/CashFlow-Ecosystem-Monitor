@@ -1,10 +1,10 @@
-const CACHE_NAME = 'cashflow-20261203-cf-brand-v1';
+const CACHE_NAME = 'cashflow-20261203-reinstall-button-v3';
 const APP_SHELL = [
   '/',
   '/index.html',
-  '/style.css?v=20261203-hide-install-installed-v1',
+  '/style.css?v=20261203-reinstall-button-v3',
   '/app.js?v=20261203-market-typography-winance-rub-link-v2',
-  '/app-install.js?v=20261203-hide-install-installed-v2',
+  '/app-install.js?v=20261203-reinstall-button-v3',
   '/manifest.webmanifest?v=20261203-cf-brand-v1',
   '/icons/icon-192.png?v=20261203-cf-brand-v1',
   '/icons/icon-512.png?v=20261203-cf-brand-v1',
