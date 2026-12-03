@@ -997,7 +997,6 @@ function renderWithdrawalCalculators(snapshot){
         return `<tr class="${isSelected?"is-selected":""}">
           <td><strong>${item.label}</strong></td>
           <td>${fmt(solved.rate,6)} ${quoteUnit}</td>
-          <td>${feeLabel}</td>
           <td><strong>${solved.valid?fmt(solved.balance,2)+" "+quoteUnit:"—"}</strong></td>
         </tr>`;
       }
@@ -1005,14 +1004,13 @@ function renderWithdrawalCalculators(snapshot){
         <td><strong>${item.label}</strong></td>
         <td>${fmt(solved.rate,6)} ${quoteUnit}</td>
         <td>${solved.valid?fmt(solved.quantity,8)+" "+item.asset:"—"}</td>
-        <td>${feeLabel}</td>
         <td>${resultValue}</td>
       </tr>`;
     }).join("");
     const compareHead=$w("withdrawCompareHead");
     if(compareHead)compareHead.innerHTML=state.mode==="forward"
-      ?"<th>Биржа / пара</th><th>Курс</th><th>Комиссия</th><th>Получите после комиссии</th>"
-      :"<th>Биржа / пара</th><th>Курс</th><th>Нужно продать</th><th>Комиссия</th><th>Баланс после продажи</th>";
+      ?"<th>Биржа / пара</th><th>Курс</th><th>Получу</th>"
+      :"<th>Биржа / пара</th><th>Курс</th><th>Нужно продать</th><th>Баланс после продажи</th>";
     if($w("withdrawCompareBody"))$w("withdrawCompareBody").innerHTML=compareHtml;
     set("withdrawCompareSubtitle",state.mode==="reverse"
       ?`Сравнение количества актива для получения ${fmt(amount,2)} ${quote}.`
