@@ -1,13 +1,16 @@
-const CACHE_NAME = 'cashflow-20261203-hide-install-installed-v2';
+const CACHE_NAME = 'cashflow-20261203-cf-brand-v1';
 const APP_SHELL = [
   '/',
   '/index.html',
   '/style.css?v=20261203-hide-install-installed-v1',
   '/app.js?v=20261203-market-typography-winance-rub-link-v2',
   '/app-install.js?v=20261203-hide-install-installed-v2',
-  '/manifest.webmanifest?v=20261203-pwa-name-refresh-v3',
-  '/icons/icon-192.png',
-  '/icons/icon-512.png'
+  '/manifest.webmanifest?v=20261203-cf-brand-v1',
+  '/icons/icon-192.png?v=20261203-cf-brand-v1',
+  '/icons/icon-512.png?v=20261203-cf-brand-v1',
+  '/icons/icon-512-maskable.png?v=20261203-cf-brand-v1',
+  '/apple-touch-icon.png?v=20261203-cf-brand-v1',
+  '/favicon.ico?v=20261203-cf-brand-v1'
 ];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
