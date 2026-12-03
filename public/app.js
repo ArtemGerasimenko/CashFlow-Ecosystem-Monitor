@@ -931,7 +931,7 @@ function renderWithdrawalCalculators(snapshot){
         </div>
       </section>
 
-      <section class="withdraw-route withdraw-compare-card">
+      <section class="withdraw-route withdraw-compare-card" style="display:flex!important" aria-live="polite">
         <header class="withdraw-route-header"><div><h2>Сравнение вариантов продажи</h2><p id="withdrawCompareSubtitle">Сравнение по текущим курсам и спотовым комиссиям.</p></div></header>
         <div class="withdraw-compare-table-wrap">
           <table class="withdraw-compare-table">
@@ -1006,7 +1006,7 @@ function renderWithdrawalCalculators(snapshot){
       ?`Сравнение количества актива для получения ${fmt(amount,2)} ${quote}.`
       :`Сравнение всех вариантов продажи ${state.asset} для введённого количества. Показывается итоговый баланс после комиссии.`);
     const compareCard=root.querySelector(".withdraw-compare-card");
-    if(compareCard){compareCard.style.display="flex";compareCard.hidden=false;}
+    if(compareCard){compareCard.style.setProperty("display","flex","important");compareCard.hidden=false;compareCard.removeAttribute("aria-hidden");}
   };
 
   root.querySelectorAll("[data-withdraw-mode]").forEach(button=>button.addEventListener("click",()=>{
