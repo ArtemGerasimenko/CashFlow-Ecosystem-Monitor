@@ -5230,3 +5230,227 @@ footer{
   .install-label-mobile{gap:4px}
   .install-download-icon{font-size:14px}
 }
+
+
+/* CASHFLOW HEADER — unified, balanced desktop/mobile layout */
+.topbar{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:20px!important;
+  min-height:76px!important;
+  padding:12px clamp(16px,2.4vw,32px)!important;
+}
+.topbar>.brand{
+  display:flex!important;
+  flex:1 1 auto!important;
+  min-width:0!important;
+  width:auto!important;
+  max-width:none!important;
+  align-items:center!important;
+  gap:13px!important;
+  white-space:nowrap!important;
+}
+.topbar>.brand>.logo{
+  width:48px!important;
+  height:48px!important;
+  min-width:48px!important;
+  flex:0 0 48px!important;
+  border-radius:14px!important;
+  font-size:26px!important;
+}
+.topbar>.brand>span:last-child{
+  display:block!important;
+  flex:0 1 auto!important;
+  min-width:0!important;
+  width:auto!important;
+  overflow:visible!important;
+  text-overflow:clip!important;
+  white-space:nowrap!important;
+  word-break:normal!important;
+  overflow-wrap:normal!important;
+  font-size:18px!important;
+  line-height:1.2!important;
+}
+.topbar>.brand small{
+  display:block!important;
+  margin-top:4px!important;
+  font-size:10px!important;
+  line-height:1.3!important;
+  letter-spacing:.09em!important;
+  white-space:nowrap!important;
+}
+.topbar>.topbar-actions{
+  display:flex!important;
+  flex:0 0 auto!important;
+  width:auto!important;
+  max-width:none!important;
+  min-width:0!important;
+  align-items:center!important;
+  justify-content:flex-end!important;
+  gap:10px!important;
+}
+.topbar>.topbar-actions>.status{
+  display:inline-flex!important;
+  flex:0 0 auto!important;
+  width:auto!important;
+  min-width:0!important;
+  max-width:none!important;
+  min-height:38px!important;
+  align-items:center!important;
+  justify-content:center!important;
+  padding:7px 13px!important;
+  border-radius:999px!important;
+  font-size:12px!important;
+  line-height:1.2!important;
+  white-space:nowrap!important;
+  text-align:center!important;
+}
+.topbar>.topbar-actions>.icon-btn{
+  display:grid!important;
+  place-items:center!important;
+  width:42px!important;
+  height:42px!important;
+  min-width:42px!important;
+  flex:0 0 42px!important;
+  border-radius:13px!important;
+  font-size:18px!important;
+}
+.topbar>.topbar-actions>.install-btn{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:auto!important;
+  min-width:0!important;
+  max-width:none!important;
+  min-height:42px!important;
+  height:42px!important;
+  padding:0 18px!important;
+  border-radius:13px!important;
+  font-size:13px!important;
+  line-height:1!important;
+  font-weight:750!important;
+  white-space:nowrap!important;
+  box-shadow:0 5px 14px rgba(181,42,61,.16)!important;
+}
+.install-label-desktop{display:inline!important}
+.install-label-mobile{display:none!important}
+
+@media(max-width:700px){
+  .topbar{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:auto auto!important;
+    gap:10px!important;
+    min-height:0!important;
+    padding:11px 13px!important;
+  }
+  .topbar>.brand{
+    width:100%!important;
+    flex:none!important;
+    gap:10px!important;
+  }
+  .topbar>.brand>.logo{
+    width:43px!important;
+    height:43px!important;
+    min-width:43px!important;
+    flex-basis:43px!important;
+    border-radius:13px!important;
+    font-size:24px!important;
+  }
+  .topbar>.brand>span:last-child{
+    font-size:16px!important;
+    line-height:1.18!important;
+  }
+  .topbar>.brand small{
+    margin-top:3px!important;
+    font-size:9px!important;
+    letter-spacing:.065em!important;
+  }
+  .topbar>.topbar-actions{
+    display:flex!important;
+    flex:none!important;
+    width:100%!important;
+    max-width:100%!important;
+    justify-content:flex-end!important;
+    align-items:center!important;
+    gap:8px!important;
+  }
+  .topbar>.topbar-actions>.status{
+    margin-right:auto!important;
+    min-height:36px!important;
+    padding:6px 11px!important;
+    font-size:11px!important;
+  }
+  .topbar>.topbar-actions>.icon-btn{
+    width:38px!important;
+    height:38px!important;
+    min-width:38px!important;
+    flex:0 0 38px!important;
+    border-radius:12px!important;
+  }
+  .topbar>.topbar-actions>.install-btn{
+    width:auto!important;
+    min-width:0!important;
+    max-width:100%!important;
+    min-height:38px!important;
+    height:38px!important;
+    padding:0 13px!important;
+    border-radius:12px!important;
+    font-size:11px!important;
+  }
+  .install-label-desktop{display:none!important}
+  .install-label-mobile{
+    display:inline-flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    gap:5px!important;
+  }
+  .install-download-icon{
+    font-size:15px!important;
+    line-height:1!important;
+    font-weight:800!important;
+  }
+}
+@media(max-width:360px){
+  .topbar{padding:9px 10px!important;gap:8px!important}
+  .topbar>.brand{gap:8px!important}
+  .topbar>.brand>.logo{
+    width:39px!important;height:39px!important;min-width:39px!important;flex-basis:39px!important;
+  }
+  .topbar>.brand>span:last-child{font-size:14px!important}
+  .topbar>.brand small{font-size:8px!important;letter-spacing:.045em!important}
+  .topbar>.topbar-actions{gap:6px!important}
+  .topbar>.topbar-actions>.status{font-size:10px!important;padding:5px 8px!important}
+  .topbar>.topbar-actions>.icon-btn{width:36px!important;height:36px!important;min-width:36px!important;flex-basis:36px!important}
+  .topbar>.topbar-actions>.install-btn{height:36px!important;min-height:36px!important;padding:0 10px!important;font-size:10px!important}
+}
+
+
+/* Real download-to-tray icon for the install action */
+.topbar>.topbar-actions>.install-btn{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:9px!important;
+}
+.install-download-icon{
+  display:block!important;
+  width:18px!important;
+  height:18px!important;
+  flex:0 0 18px!important;
+  fill:none!important;
+  stroke:currentColor!important;
+  stroke-width:2.2!important;
+  stroke-linecap:round!important;
+  stroke-linejoin:round!important;
+}
+@media(max-width:700px){
+  .topbar>.topbar-actions>.install-btn{gap:6px!important}
+  .install-download-icon{
+    width:16px!important;
+    height:16px!important;
+    flex-basis:16px!important;
+    stroke-width:2.3!important;
+  }
+}

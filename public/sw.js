@@ -1,8 +1,8 @@
-const CACHE_NAME = 'cashflow-20261203-mobile-install-button-mini-v2';
+const CACHE_NAME = 'cashflow-20261203-install-download-icon-v2';
 const APP_SHELL = [
   '/',
   '/index.html',
-  '/style.css?v=20261203-mobile-install-button-mini-v2',
+  '/style.css?v=20261203-install-download-icon-v2',
   '/app.js?v=20261203-market-typography-winance-rub-link-v2',
   '/app-install.js?v=20261202-v17',
   '/manifest.webmanifest',
