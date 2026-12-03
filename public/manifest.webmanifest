@@ -23,5 +23,13 @@
       "type": "image/png",
       "purpose": "any"
     }
-  ]
+  ],
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://cashflow-ecosystem-monitor.onrender.com/manifest.webmanifest",
+      "id": "/?app=cashflow-monitor"
+    }
+  ],
+  "prefer_related_applications": false
 }

@@ -5536,3 +5536,8 @@ footer{
 @media(max-width:380px){
   .topbar{grid-template-columns:minmax(0,1fr) 36px 36px!important;}
 }
+.
+.topbar>.topbar-actions>.install-btn[hidden]{display:none!important;}
+
+/* Installed PWA: always respect the hidden state of the install control. */
+.topbar>.topbar-actions>.install-btn[hidden]{display:none!important;}

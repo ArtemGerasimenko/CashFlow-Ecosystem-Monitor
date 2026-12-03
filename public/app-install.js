@@ -5,15 +5,27 @@ const themeToggle = document.getElementById('themeToggle');
 const root = document.documentElement;
 
 function isInstalled() {
-  return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  return window.matchMedia('(display-mode: standalone)').matches ||
+    window.matchMedia('(display-mode: fullscreen)').matches ||
+    window.navigator.standalone === true;
 }
-function updateInstallButton() {
+async function detectInstalledApp() {
+  if (isInstalled()) return true;
+  // Chrome on Android can report an installed related web app when the
+  // manifest declares this PWA in related_applications.
+  if (typeof navigator.getInstalledRelatedApps === 'function') {
+    try {
+      const apps = await navigator.getInstalledRelatedApps();
+      if (apps.some(app => app.platform === 'webapp')) return true;
+    } catch (_) {}
+  }
+  return false;
+}
+async function updateInstallButton() {
   if (!installButton) return;
-  // Keep the install entry visible on mobile and desktop. If the browser
-  // has not exposed the native install prompt yet, the click handler explains
-  // how to install from the browser menu instead of hiding the control.
-  installButton.hidden = isInstalled();
+  installButton.hidden = await detectInstalledApp();
 }
+
 function applyTheme(theme, persist = false) {
   const selected = theme === 'light' ? 'light' : 'dark';
   root.dataset.theme = selected;
@@ -42,7 +54,7 @@ window.addEventListener('beforeinstallprompt', event => {
 });
 window.addEventListener('appinstalled', () => {
   deferredInstallPrompt = null;
-  updateInstallButton();
+  installButton?.setAttribute('hidden', '');
 });
 installButton?.addEventListener('click', async () => {
   if (!deferredInstallPrompt) {
