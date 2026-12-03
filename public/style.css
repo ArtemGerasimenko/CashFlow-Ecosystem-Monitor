@@ -4771,3 +4771,51 @@ footer{
     text-align: right;
   }
 }
+
+
+/* LBank desktop alignment: use the same four-column grid geometry as
+   BlackBit. LBank has no public order-count field, so its fourth column
+   remains intentionally empty and the USDT total aligns with BlackBit. */
+@media (min-width: 601px) {
+  .lbank-book-layout .ub-head,
+  .lbank-book-layout .ub-row {
+    grid-template-columns:
+      minmax(82px, .82fr)
+      minmax(0, 1.18fr)
+      minmax(0, 1fr)
+      minmax(48px, .52fr) !important;
+    column-gap: 8px !important;
+  }
+}
+
+
+/* LBank responsive alignment across phones, tablets and desktop:
+   keep quantity on the left and the USDT total anchored to the right,
+   matching the shared BlackBit column rhythm at every viewport. */
+@media (max-width: 600px) {
+  .lbank-book-layout .ub-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    justify-content: stretch !important;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .lbank-book-layout .ub-row > .ub-price {
+    grid-column: 1 / -1;
+  }
+  .lbank-book-layout .ub-row > .ub-quantity {
+    grid-column: 1;
+    justify-self: start;
+    align-items: flex-start !important;
+    text-align: left !important;
+  }
+  .lbank-book-layout .ub-row > .ub-total {
+    grid-column: 2;
+    justify-self: stretch;
+    align-items: flex-end !important;
+    text-align: right !important;
+  }
+  .lbank-book-layout .ub-row > .ub-total::before {
+    align-self: flex-end;
+    text-align: right;
+  }
+}
