@@ -5567,3 +5567,25 @@ footer{
     gap:4px!important;
   }
 }
+
+/* Winance purchase calculator inside ERUB comparison: no eRub Bounty. */
+.winance-purchase-calculator{margin-top:16px}
+.winance-rate-strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 14px}
+.winance-rate-strip>div{min-width:0;padding:12px;border:1px solid var(--border,#344252);border-radius:12px;background:var(--surface-2,#202c39)}
+.winance-rate-strip span,.winance-calc-result span{display:block;color:var(--muted,#aab4c0);font-size:12px}
+.winance-rate-strip strong{display:block;margin-top:5px;font-size:14px;overflow-wrap:anywhere}
+.winance-calc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.winance-calc-card{min-width:0;padding:14px;border:1px solid var(--border,#344252);border-radius:13px;background:var(--surface-2,#202c39)}
+.winance-calc-card h4{margin:0 0 12px;font-size:16px}
+.winance-calc-card label{display:block;color:var(--muted,#aab4c0);font-size:13px}
+.winance-calc-card input{display:block;box-sizing:border-box;width:100%;min-width:0;margin-top:7px;padding:12px;background:var(--input-bg,#111a25);color:var(--text,#edf2f7);border:1px solid var(--border,#344252);border-radius:10px;font:inherit}
+.winance-calc-result{display:grid;gap:9px;margin-top:12px;padding:12px;border:1px solid var(--border,#344252);border-radius:11px;background:var(--surface,#1b2632)}
+.winance-calc-result>div{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.winance-calc-result strong{font-size:13px;text-align:right;overflow-wrap:anywhere}
+.winance-calc-result .net strong{color:var(--accent,#62c8aa)}
+.winance-calc-note{margin:12px 0 0;color:var(--muted,#aab4c0);font-size:12px;line-height:1.45}
+@media(max-width:620px){
+  .winance-calc-grid{grid-template-columns:1fr}
+  .winance-rate-strip>div{padding:10px}
+  .winance-rate-strip strong{font-size:12px}
+}
