@@ -935,7 +935,7 @@ function renderWithdrawalCalculators(snapshot){
         <header class="withdraw-route-header"><div><h2>Сравнение вариантов продажи</h2><p id="withdrawCompareSubtitle">Сравнение по текущим курсам и спотовым комиссиям.</p></div></header>
         <div class="withdraw-compare-table-wrap">
           <table class="withdraw-compare-table">
-            <thead><tr><th>Биржа / пара</th><th>Курс</th><th>Нужно продать</th><th>Комиссия</th><th>Баланс</th></tr></thead>
+            <thead><tr><th>Биржа / пара</th><th>Курс</th><th>Количество продажи</th><th>Спотовая комиссия</th><th>Баланс после продажи</th></tr></thead>
             <tbody id="withdrawCompareBody"></tbody>
           </table>
         </div>
@@ -1004,9 +1004,9 @@ function renderWithdrawalCalculators(snapshot){
     if($w("withdrawCompareBody"))$w("withdrawCompareBody").innerHTML=compareHtml;
     set("withdrawCompareSubtitle",state.mode==="reverse"
       ?`Сравнение количества актива для получения ${fmt(amount,2)} ${quote}.`
-      :`Сравнение баланса после продажи ${fmt(amount,8)} ${state.asset}. Для ERUB показаны обе пары Winance — USDT и RUB.`);
+      :`Сравнение всех вариантов продажи ${state.asset} для введённого количества. Показывается итоговый баланс после комиссии.`);
     const compareCard=root.querySelector(".withdraw-compare-card");
-    if(compareCard)compareCard.style.display="flex";
+    if(compareCard){compareCard.style.display="flex";compareCard.hidden=false;}
   };
 
   root.querySelectorAll("[data-withdraw-mode]").forEach(button=>button.addEventListener("click",()=>{

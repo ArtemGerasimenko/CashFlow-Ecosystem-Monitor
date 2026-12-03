@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cashflow-sale-assets-compare-focus-20261203-v3';
+const CACHE_NAME = 'cashflow-sale-assets-forward-compare-20261203-v4';
 const APP_SHELL = [
   '/',
   '/index.html',
