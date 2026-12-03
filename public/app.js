@@ -986,7 +986,7 @@ function renderWithdrawalCalculators(snapshot){
       {label:"ECR · LBank",asset:"ECR",venue:"lbank",pair:"erubUsdt",quote:"USDT"},
       {label:"ERUB · USDT",asset:"ERUB",venue:"winance",pair:"erubUsdt",quote:"USDT"},
       {label:"ERUB · RUB",asset:"ERUB",venue:"winance",pair:"erubRub",quote:"RUB"}
-    ].filter(item=>item.quote===quote);
+    ].filter(item=>state.mode==="forward"?item.asset===state.asset:item.quote===quote);
     const compareHtml=compareRows.map(item=>{
       const solved=solve(item.asset,item.venue,item.pair,state.mode,amount);
       const isSelected=item.asset===state.asset&&(item.asset==="ERUB"?item.pair===state.pair:item.venue===state.venue);
@@ -1003,10 +1003,10 @@ function renderWithdrawalCalculators(snapshot){
     }).join("");
     if($w("withdrawCompareBody"))$w("withdrawCompareBody").innerHTML=compareHtml;
     set("withdrawCompareSubtitle",state.mode==="reverse"
-      ?`Расчёт количества актива для получения ${fmt(amount,2)} ${quote}.`
-      :"Сравнение баланса после продажи введённого количества монет.");
+      ?`Сравнение количества актива для получения ${fmt(amount,2)} ${quote}.`
+      :`Сравнение баланса после продажи ${fmt(amount,8)} ${state.asset}. Для ERUB показаны обе пары Winance — USDT и RUB.`);
     const compareCard=root.querySelector(".withdraw-compare-card");
-    if(compareCard)compareCard.style.display=state.mode==="reverse"?"flex":"none";
+    if(compareCard)compareCard.style.display="flex";
   };
 
   root.querySelectorAll("[data-withdraw-mode]").forEach(button=>button.addEventListener("click",()=>{

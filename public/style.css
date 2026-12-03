@@ -4204,3 +4204,17 @@ pre,code{max-width:100%;overflow-x:auto}
  #withdraw .withdraw-limit-grid>div{flex-direction:row;align-items:center;justify-content:space-between}
  #withdraw .withdraw-limit-grid strong{text-align:right}
 }
+
+
+/* Sale Assets: keep input focus neutral, without the red highlight ring. */
+#withdraw .withdraw-input-wrap:focus-within,
+#withdraw .withdraw-input-wrap:focus {
+  border-color: var(--line) !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+#withdraw .withdraw-input-wrap input:focus,
+#withdraw .withdraw-input-wrap input:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
