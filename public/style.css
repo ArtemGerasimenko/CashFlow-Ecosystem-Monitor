@@ -5811,3 +5811,117 @@ footer{
     grid-template-columns:minmax(0,1fr)!important;
   }
 }
+
+
+/* Restore ECR purchase converter result rows: labels left, values right. */
+#ecrCompareData .ecr-purchase-results{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  gap:0!important;
+  min-width:0!important;
+  padding:12px 14px!important;
+}
+#ecrCompareData .ecr-purchase-results>div{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:12px!important;
+  min-width:0!important;
+  width:100%!important;
+  padding:7px 0!important;
+}
+#ecrCompareData .ecr-purchase-results>div+div{
+  border-top:1px solid var(--line)!important;
+}
+#ecrCompareData .ecr-purchase-results span{
+  display:block!important;
+  flex:1 1 auto!important;
+  min-width:0!important;
+  color:var(--muted)!important;
+  font-size:14px!important;
+  line-height:1.35!important;
+  white-space:normal!important;
+  overflow-wrap:normal!important;
+  word-break:normal!important;
+}
+#ecrCompareData .ecr-purchase-results strong{
+  display:block!important;
+  flex:0 0 auto!important;
+  min-width:max-content!important;
+  max-width:65%!important;
+  margin-left:auto!important;
+  color:var(--text)!important;
+  text-align:right!important;
+  white-space:nowrap!important;
+  overflow-wrap:normal!important;
+  word-break:normal!important;
+  font-size:14px!important;
+  line-height:1.3!important;
+  font-variant-numeric:tabular-nums!important;
+}
+@media(max-width:420px){
+  #ecrCompareData .ecr-purchase-results{padding:10px 12px!important}
+  #ecrCompareData .ecr-purchase-results span{font-size:13px!important}
+  #ecrCompareData .ecr-purchase-results strong{font-size:13px!important;max-width:60%!important}
+}
+
+
+/* ERUB platform converter mirrors the compact ECR purchase-converter rows. */
+#erubData .erub-platform-converter .erub-calculator{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+  gap:12px!important;
+  align-items:stretch!important;
+}
+#erubData .erub-platform-converter .erub-platform-result{
+  display:flex!important;
+  flex-direction:column!important;
+  justify-content:center!important;
+  gap:0!important;
+  min-width:0!important;
+  padding:12px 14px!important;
+}
+#erubData .erub-platform-converter .erub-platform-line{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto!important;
+  align-items:center!important;
+  gap:10px!important;
+  min-width:0!important;
+  padding:8px 0!important;
+}
+#erubData .erub-platform-converter .erub-platform-line+ .erub-platform-line{
+  border-top:1px solid var(--line)!important;
+}
+#erubData .erub-platform-converter .erub-platform-line span{
+  min-width:0!important;
+  color:var(--muted)!important;
+  font-size:13px!important;
+  line-height:1.35!important;
+}
+#erubData .erub-platform-converter .erub-platform-line strong{
+  min-width:0!important;
+  max-width:100%!important;
+  text-align:right!important;
+  white-space:nowrap!important;
+  font-size:14px!important;
+  font-weight:750!important;
+  font-variant-numeric:tabular-nums!important;
+}
+@media(max-width:620px){
+  #erubData .erub-platform-converter .erub-calculator{
+    grid-template-columns:minmax(0,1fr)!important;
+  }
+}
+
+/* Profitability colors for the ERUB platform converter: green = better, red = worse. */
+#erubData .erub-platform-converter .erub-platform-line em{
+  grid-column:1 / -1;
+  font-size:11px!important;
+  font-style:normal!important;
+  font-weight:800!important;
+  letter-spacing:.04em!important;
+  text-align:right!important;
+  color:var(--muted)!important;
+}
+#erubData .erub-platform-converter .erub-platform-line .is-better{color:var(--green)!important;}
+#erubData .erub-platform-converter .erub-platform-line .is-worse{color:var(--red)!important;}
