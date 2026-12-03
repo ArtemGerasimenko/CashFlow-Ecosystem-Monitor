@@ -809,168 +809,211 @@ function renderWithdrawalCalculators(snapshot){
   const root=$("withdrawCalculators");
   if(!root || hasActiveFormControl(root)) return;
 
+  const state=window.__withdrawCalculatorState ||= {mode:"reverse",asset:"ECR",amount:1000};
   const blackbit=snapshot?.sources?.blackbit;
   const winance=snapshot?.sources?.winance;
-  const blackbitRate=Number(blackbit?.data?.bestBid||blackbit?.data?.lastRate||blackbit?.data?.pair?.rate);
-  const erubUsdtRate=Number(winance?.data?.pairs?.erubUsdt?.rate);
-  const erubRubRate=Number(winance?.data?.pairs?.erubRub?.rate);
+  const ecrRate=Number(blackbit?.data?.bestBid||blackbit?.data?.lastRate||blackbit?.data?.pair?.rate);
+  const erubRate=Number(winance?.data?.pairs?.erubUsdt?.rate);
 
-  const format=(value,digits=8)=>{
+  const fmt=(value,digits=8)=>{
     const n=Number(value);
     return Number.isFinite(n)
       ? n.toLocaleString("ru-RU",{minimumFractionDigits:2,maximumFractionDigits:digits})
       : "—";
   };
-  const input=(id,label,value,unit)=>`
-    <label class="withdraw-field" for="${id}">
-      <span class="withdraw-field-label">${label}</span>
-      <span class="withdraw-input-wrap">
-        <input id="${id}" type="number" min="0" step="any" inputmode="decimal" value="${value}">
-        <b>${unit}</b>
-      </span>
-    </label>`;
-  const metric=(label,id,unit,extra="")=>`
-    <div class="withdraw-metric ${extra}">
-      <span>${label}</span>
-      <strong id="${id}">—</strong>
-      <small>${unit}</small>
-    </div>`;
+  const rateFor=asset=>asset==="ECR"?ecrRate:erubRate;
+  const feeRate=asset=>asset==="ECR"?0.001:0.002;
+  const withdrawalFee=principal=>principal>0?3+principal*0.01:0;
 
-  root.innerHTML=`
-    <section class="withdraw-route withdraw-route-primary" aria-labelledby="withdraw-ecr-title">
-      <header class="withdraw-route-header">
-        <div><span class="withdraw-route-kicker">МАРШРУТ 01 · BLACKBIT</span><h2 id="withdraw-ecr-title">ECR → USDT</h2>
-          <p>Продажа ECR на BlackBit и перевод USDT на Winance с последующим выводом на кошелёк.</p>
-        </div>
-        <span class="withdraw-exchange-label">BlackBit</span>
-      </header>
+  // The withdrawal fee is charged on top of the transfer amount:
+  // recipient receives principal; the account is debited principal + 3 USDT + 1%.
+  const grossUpWithdrawal=net=>net>0?(net+3)/0.99:0;
+  const netAfterWithdrawal=principal=>principal>0?Math.max(0,principal-withdrawalFee(principal)):0;
 
-      ${input("calcEcrTarget","Сколько USDT нужно получить на кошелёк",500,"USDT")}
+  const solve=(asset,mode,amount)=>{
+    const rate=rateFor(asset);
+    if(!(rate>0) || !Number.isFinite(rate)) return {valid:false,reason:"Курс продажи пока недоступен",rate};
+    if(!(amount>0) || !Number.isFinite(amount)) return {valid:false,reason:"Введите сумму больше нуля",rate};
 
-      <section class="withdraw-exchange-panel">
-        <header class="withdraw-panel-heading"><div><h3>BlackBit</h3><p>Продажа ECR и отправка перевода на Winance</p></div><span class="withdraw-step-number">01</span></header>
-        <div class="withdraw-metrics-grid">
-          ${metric("Курс продажи ECR","calcEcrRate","USDT / ECR")}
-          ${metric("Количество ECR к продаже","calcEcrAmount","ECR")}
-          ${metric("Торговая комиссия · 0,1%","calcEcrFee","USDT")}
-          ${metric("Сумма перевода · дневной лимит 502","calcEcrBbPrincipal","USDT")}
-          ${metric("Комиссия вывода BlackBit","calcEcrBbWithdrawFee","USDT")}
-          ${metric("Остаток лимита BlackBit","calcEcrBbLimitLeft","USDT","withdraw-metric-limit")}
-        </div>
-      </section>
+    let quantity=0, grossSale=0, tradeFee=0, saleProceeds=0;
+    let blackbitPrincipal=0, blackbitFee=0, winancePrincipal=0, winanceFee=0, net=0;
 
-      <div class="withdraw-result is-pending" id="calcEcrResult">
-        <span class="withdraw-result-label">Результат маршрута</span>
-        <strong id="calcEcrNet">— USDT</strong>
-        <p id="calcEcrNote">Ожидание актуального курса BlackBit.</p>
-      </div>
-    </section>
+    if(mode==="reverse"){
+      net=amount;
+      if(asset==="ECR"){
+        winancePrincipal=grossUpWithdrawal(net);
+        winanceFee=withdrawalFee(winancePrincipal);
+        blackbitPrincipal=winancePrincipal;
+        blackbitFee=withdrawalFee(blackbitPrincipal);
+        saleProceeds=blackbitPrincipal+blackbitFee;
+      }else{
+        winancePrincipal=grossUpWithdrawal(net);
+        winanceFee=withdrawalFee(winancePrincipal);
+        saleProceeds=winancePrincipal;
+      }
+      grossSale=saleProceeds/(1-feeRate(asset));
+      tradeFee=grossSale*feeRate(asset);
+      quantity=grossSale/rate;
+    }else{
+      quantity=amount;
+      grossSale=quantity*rate;
+      tradeFee=grossSale*feeRate(asset);
+      saleProceeds=grossSale-tradeFee;
+      if(asset==="ECR"){
+        blackbitPrincipal=Math.max(0,(saleProceeds-3)/1.01);
+        blackbitFee=withdrawalFee(blackbitPrincipal);
+        winancePrincipal=blackbitPrincipal;
+        winanceFee=withdrawalFee(winancePrincipal);
+        net=netAfterWithdrawal(winancePrincipal);
+      }else{
+        winancePrincipal=saleProceeds;
+        winanceFee=withdrawalFee(winancePrincipal);
+        net=netAfterWithdrawal(winancePrincipal);
+      }
+    }
 
-    <div class="withdraw-secondary-grid">
-      <section class="withdraw-route" aria-labelledby="withdraw-erub-usdt-title">
-        <header class="withdraw-route-header">
-          <div><span class="withdraw-route-kicker">МАРШРУТ 02 · WINANCE</span><h2 id="withdraw-erub-usdt-title">ERUB → USDT</h2>
-            <p>Продажа ERUB на Winance и расчёт вывода USDT.</p>
-          </div>
-          <span class="withdraw-exchange-label">Winance</span>
-        </header>
-        ${input("calcErubUsdtTarget","Сколько USDT нужно получить",500,"USDT")}
-        <div class="withdraw-metrics-grid">
-          ${metric("Курс продажи ERUB","calcErubUsdtRate","USDT / ERUB")}
-          ${metric("Количество ERUB к продаже","calcErubUsdtAmount","ERUB")}
-          ${metric("Комиссия вывода","calcErubUsdtFee","USDT")}
-          ${metric("Сумма после комиссии","calcErubUsdtNet","USDT")}
-        </div>
-
-        <section class="withdraw-exchange-panel withdraw-winance-transfer">
-          <header class="withdraw-panel-heading"><div><h3>Winance · получение перевода из BlackBit</h3><p>Вторая площадка маршрута ECR → USDT: получение перевода и вывод на внешний кошелёк</p></div><span class="withdraw-step-number">02</span></header>
-          <div class="withdraw-metrics-grid">
-            ${metric("Сумма перевода · лимит 5 000","calcEcrWinPrincipal","USDT")}
-            ${metric("Комиссия вывода Winance","calcEcrWinWithdrawFee","USDT")}
-          </div>
-        </section>
-        <p class="withdraw-footnote">Для расчёта ERUB → USDT учитываются торговая комиссия Winance 0,2% и комиссия вывода 3 USDT + 1% согласно текущей логике калькулятора.</p>
-      </section>
-
-      <section class="withdraw-route" aria-labelledby="withdraw-erub-rub-title">
-        <header class="withdraw-route-header">
-          <div><span class="withdraw-route-kicker">МАРШРУТ 03 · WINANCE</span><h2 id="withdraw-erub-rub-title">ERUB → RUB</h2>
-            <p>Продажа ERUB и получение рублей на российскую карту.</p>
-          </div>
-          <span class="withdraw-exchange-label">Комиссия карты 5%</span>
-        </header>
-        ${input("calcErubRubGross","Сумма операции в RUB",10000,"RUB")}
-        <div class="withdraw-metrics-grid">
-          ${metric("Курс продажи ERUB","calcErubRubRate","RUB / ERUB")}
-          ${metric("Количество ERUB к продаже","calcErubRubAmount","ERUB")}
-          ${metric("Комиссия российской карты · 5%","calcErubRubFee","RUB")}
-          ${metric("Итого поступит на карту","calcErubRubNet","RUB")}
-        </div>
-        <p class="withdraw-footnote">Введённая сумма включает комиссию карты 5%. Торговая комиссия Winance 0,2% учитывается в количестве ERUB.</p>
-      </section>
-    </div>`;
-
-  const set=(id,value)=>{const el=$(id);if(el)el.textContent=value;};
-  const update=()=>{
-    const target=Math.max(0,Number($("calcEcrTarget")?.value)||0);
-    const tradeFeeRate=0.001;
-    const winanceSend=target;
-    const winanceWithdrawFee=target>0?3+target*0.01:0;
-    const blackbitSend=winanceSend+winanceWithdrawFee;
-    const blackbitWithdrawFee=blackbitSend>0?3+blackbitSend*0.01:0;
-    const balanceNeeded=blackbitSend+blackbitWithdrawFee;
-    const ecrGross=target>0?balanceNeeded/(1-tradeFeeRate):0;
-    const ecrTradeFee=ecrGross*tradeFeeRate;
-    const blackbitLimit=502;
-    const winanceLimit=5000;
-    const blackbitLimitLeft=blackbitLimit-blackbitSend;
-    const limitsOk=blackbitSend<=blackbitLimit+1e-9&&winanceSend<=winanceLimit+1e-9;
-    const maxWallet=(blackbitLimit-3)/1.01;
-    const ecrAmount=blackbitRate>0?ecrGross/blackbitRate:NaN;
-
-    set("calcEcrRate",`${format(blackbitRate,6)} USDT / ECR`);
-    set("calcEcrAmount",`${format(ecrAmount,8)} ECR`);
-    set("calcEcrFee",`${format(ecrTradeFee,8)} USDT`);
-    set("calcEcrBbPrincipal",`${format(blackbitSend,2)} / 502 USDT`);
-    set("calcEcrBbWithdrawFee",`${format(blackbitWithdrawFee,8)} USDT`);
-    set("calcEcrBbLimitLeft",`${format(blackbitLimitLeft,2)} USDT`);
-    set("calcEcrWinPrincipal",`${format(winanceSend,2)} / 5 000 USDT`);
-    set("calcEcrWinWithdrawFee",`${format(winanceWithdrawFee,8)} USDT`);
-
-    const result=$("calcEcrResult");
-    if(result) result.classList.toggle("is-invalid",!limitsOk);
-    if(result) result.classList.toggle("is-valid",limitsOk&&target>0);
-    set("calcEcrNet",limitsOk?`${format(target,2)} USDT`:`Недоступно · максимум ${format(maxWallet,2)} USDT`);
-    const note=blackbitRate>0
-      ? (limitsOk
-        ? `Лимиты соблюдены. BlackBit отправляет ${format(blackbitSend,2)} USDT и отдельно списывает комиссию ${format(blackbitWithdrawFee,8)} USDT. Winance отправляет ${format(winanceSend,2)} USDT и отдельно списывает комиссию ${format(winanceWithdrawFee,8)} USDT. Для маршрута требуется ${format(balanceNeeded,8)} USDT после торговой комиссии.`
-        : `Лимит BlackBit превышен: требуется отправить ${format(blackbitSend,2)} USDT при лимите 502 USDT. Комиссия ${format(blackbitWithdrawFee,8)} USDT списывается дополнительно. Максимум на кошелёк при указанном лимите BlackBit — ${format(maxWallet,2)} USDT.`)
-      : "Курс BlackBit недоступен. Расчёт ECR обновится после получения актуальных данных.";
-    set("calcEcrNote",note);
-    if(result) result.classList.toggle("is-pending",!(blackbitRate>0));
-
-    const usdtTarget=Math.max(0,Number($("calcErubUsdtTarget")?.value)||0);
-    const erubUsdtAmount=erubUsdtRate>0?usdtTarget/erubUsdtRate:NaN;
-    const erubUsdtNet=usdtTarget>0?Math.max(0,(usdtTarget-3)/1.01):0;
-    const erubUsdtFee=usdtTarget-erubUsdtNet;
-    set("calcErubUsdtRate",`${format(erubUsdtRate,6)} USDT / ERUB`);
-    set("calcErubUsdtAmount",`${format(erubUsdtAmount,8)} ERUB`);
-    set("calcErubUsdtFee",`${format(erubUsdtFee,8)} USDT`);
-    set("calcErubUsdtNet",`${format(erubUsdtNet,8)} USDT`);
-
-    const rubAmount=Math.max(0,Number($("calcErubRubGross")?.value)||0);
-    const rubFee=rubAmount*0.05;
-    const rubNet=rubAmount-rubFee;
-    const erubRubAmount=erubRubRate>0?rubAmount/erubRubRate/(1-0.002):NaN;
-    set("calcErubRubRate",`${format(erubRubRate,6)} RUB / ERUB`);
-    set("calcErubRubAmount",`${format(erubRubAmount,8)} ERUB`);
-    set("calcErubRubFee",`${format(rubFee,2)} RUB`);
-    set("calcErubRubNet",`${format(rubNet,2)} RUB`);
+    const minimumOk=saleProceeds>=10-1e-9; // checked after sale, before withdrawal fees
+    const limitsOk=asset!=="ECR" ||
+      (blackbitPrincipal<=502+1e-9 && winancePrincipal<=5000+1e-9);
+    const valid=minimumOk&&limitsOk&&Number.isFinite(quantity)&&quantity>0&&Number.isFinite(net);
+    const totalWithdrawalFees=blackbitFee+winanceFee;
+    return {
+      valid,reason:!minimumOk?"Минимум 10 USDT проверяется после продажи и до комиссий вывода.":
+        !limitsOk?"Превышен лимит перевода: BlackBit — 502 USDT или Winance — 5 000 USDT.":"",
+      rate,quantity,grossSale,tradeFee,saleProceeds,blackbitPrincipal,blackbitFee,
+      winancePrincipal,winanceFee,totalWithdrawalFees,net,minimumOk,limitsOk
+    };
   };
 
-  root.querySelectorAll("input").forEach(el=>el.addEventListener("input",update));
-  update();
+  root.innerHTML=`
+    <div class="withdraw-workspace">
+      <div class="withdraw-mode-switch" role="group" aria-label="Режим расчёта">
+        <button type="button" data-withdraw-mode="forward" class="${state.mode==="forward"?"is-active":""}" aria-pressed="${state.mode==="forward"}">
+          <strong>Сколько получу?</strong><small>Ввод количества ECR / ERUB</small>
+        </button>
+        <button type="button" data-withdraw-mode="reverse" class="${state.mode==="reverse"?"is-active":""}" aria-pressed="${state.mode==="reverse"}">
+          <strong>Сколько нужно продать?</strong><small>Ввод желаемой суммы USDT</small>
+        </button>
+      </div>
+
+      <section class="withdraw-route withdraw-route-primary withdraw-main-card">
+        <header class="withdraw-route-header">
+          <div><span class="withdraw-route-kicker">РАСЧЁТ ВЫВОДА</span><h2>Калькулятор получения USDT</h2>
+          <p>Расчёт количества ECR или ERUB с учётом торговых и выводных комиссий.</p></div>
+          <span class="withdraw-live-pill">● LIVE</span>
+        </header>
+
+        <div class="withdraw-input-grid">
+          <label class="withdraw-field" for="withdrawTarget">
+            <span class="withdraw-field-label" id="withdrawTargetLabel">${state.mode==="reverse"?"Сколько USDT нужно получить на кошелёк":"Количество для продажи"}</span>
+            <span class="withdraw-input-wrap"><input id="withdrawTarget" type="number" min="0" step="any" inputmode="decimal" value="${Number(state.amount)||1000}"><b id="withdrawInputUnit">${state.mode==="reverse"?"USDT":state.asset}</b></span>
+          </label>
+          <div class="withdraw-asset-picker">
+            <span class="withdraw-field-label">Актив для продажи</span>
+            <div class="withdraw-asset-options" role="group" aria-label="Выберите актив">
+              <button type="button" data-withdraw-asset="ECR" class="${state.asset==="ECR"?"is-active":""}" aria-pressed="${state.asset==="ECR"}">ECR</button>
+              <button type="button" data-withdraw-asset="ERUB" class="${state.asset==="ERUB"?"is-active":""}" aria-pressed="${state.asset==="ERUB"}">ERUB</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="withdraw-output-panel" id="withdrawOutputPanel">
+          <div class="withdraw-output-heading"><span id="withdrawOutputLabel">Необходимо продать</span><small id="withdrawRateLabel">Курс продажи</small></div>
+          <strong id="withdrawOutputValue">—</strong>
+          <span id="withdrawOutputRate">—</span>
+        </div>
+
+        <div class="withdraw-breakdown">
+          <h3>Детализация расчёта</h3>
+          <div class="withdraw-breakdown-row"><span>Сумма после продажи</span><strong id="withdrawSaleProceeds">—</strong></div>
+          <div class="withdraw-breakdown-row"><span>Торговая комиссия</span><strong id="withdrawTradeFee">—</strong></div>
+          <div class="withdraw-breakdown-row" id="withdrawBlackbitFeeRow"><span>Комиссия вывода BlackBit</span><strong id="withdrawBlackbitFee">—</strong></div>
+          <div class="withdraw-breakdown-row"><span>Комиссия вывода Winance</span><strong id="withdrawWinanceFee">—</strong></div>
+          <div class="withdraw-breakdown-row withdraw-breakdown-total"><span id="withdrawFinalLabel">Итог на выходе</span><strong id="withdrawFinalValue">—</strong></div>
+          <p class="withdraw-validation" id="withdrawValidation" aria-live="polite"></p>
+        </div>
+
+        <div class="withdraw-limit-grid">
+          <div><span>Минимум после продажи</span><strong>10 USDT</strong></div>
+          <div><span>Комиссия вывода</span><strong>3 USDT + 1%</strong></div>
+          <div><span>Маршрут</span><strong id="withdrawRouteName">—</strong></div>
+        </div>
+      </section>
+
+      <section class="withdraw-route withdraw-compare-card">
+        <header class="withdraw-route-header"><div><h2>Сравнение активов</h2><p id="withdrawCompareSubtitle">Что выгоднее продать для получения указанной суммы?</p></div></header>
+        <div class="withdraw-compare-table-wrap">
+          <table class="withdraw-compare-table">
+            <thead><tr><th>Актив</th><th>Курс продажи</th><th>Нужно продать</th><th>Комиссии вывода</th><th>На выходе</th></tr></thead>
+            <tbody id="withdrawCompareBody"></tbody>
+          </table>
+        </div>
+        <p class="withdraw-footnote">Сравнение рассчитывается по текущим курсам: ECR — BlackBit с последующим выводом через Winance; ERUB — Winance. Торговая комиссия ECR — 0,1%, ERUB — 0,2%.</p>
+      </section>
+    </div>`;
+
+  const $w=id=>root.querySelector(`#${id}`);
+  const set=(id,value)=>{const el=$w(id);if(el)el.textContent=value;};
+  const renderResults=()=>{
+    const amount=Math.max(0,Number($w("withdrawTarget")?.value)||0);
+    state.amount=amount;
+    const result=solve(state.asset,state.mode,amount);
+    const otherAsset=state.asset==="ECR"?"ERUB":"ECR";
+    const other=solve(otherAsset,state.mode,amount);
+
+    set("withdrawTargetLabel",state.mode==="reverse"?"Сколько USDT нужно получить на кошелёк":"Количество для продажи");
+    set("withdrawInputUnit",state.mode==="reverse"?"USDT":state.asset);
+    set("withdrawOutputLabel",state.mode==="reverse"?"Необходимо продать":"Ожидаемая сумма на кошельке");
+    set("withdrawRateLabel",`Курс продажи · ${state.asset==="ECR"?"BlackBit":"Winance"}`);
+    set("withdrawOutputValue",result.valid
+      ? (state.mode==="reverse"?`${fmt(result.quantity,8)} ${state.asset}`:`${fmt(result.net,2)} USDT`)
+      : "Расчёт недоступен");
+    set("withdrawOutputRate",`${fmt(result.rate,6)} USDT / ${state.asset}`);
+    set("withdrawSaleProceeds",`${fmt(result.saleProceeds,8)} USDT`);
+    set("withdrawTradeFee",`${fmt(result.tradeFee,8)} USDT`);
+    set("withdrawBlackbitFee",state.asset==="ECR"?`${fmt(result.blackbitFee,8)} USDT`:"Не применяется");
+    const bbRow=$w("withdrawBlackbitFeeRow");
+    if(bbRow)bbRow.style.display=state.asset==="ECR"?"flex":"none";
+    set("withdrawWinanceFee",`${fmt(result.winanceFee,8)} USDT`);
+    set("withdrawFinalLabel",state.mode==="reverse"?"Желаемая сумма на кошельке":"Итог на кошельке");
+    set("withdrawFinalValue",`${fmt(state.mode==="reverse"?amount:result.net,2)} USDT`);
+    set("withdrawRouteName",state.asset==="ECR"?"ECR → BlackBit → Winance → кошелёк":"ERUB → Winance → кошелёк");
+    const output=$w("withdrawOutputPanel");
+    if(output){output.classList.toggle("is-invalid",!result.valid);output.classList.toggle("is-valid",result.valid);}
+    set("withdrawValidation",result.valid
+      ?"Минимальная сумма и лимиты соблюдены."
+      :(result.reason||"Нет данных для расчёта. Проверьте сумму и актуальность курса."));
+
+    const row=(asset,item)=>{
+      const selected=asset===state.asset;
+      const available=item.valid;
+      return `<tr class="${selected?"is-selected":""}">
+        <td><strong>${asset}</strong></td>
+        <td>${fmt(item.rate,6)}</td>
+        <td>${Number.isFinite(item.quantity)?fmt(item.quantity,8)+" "+asset:"—"}</td>
+        <td>${Number.isFinite(item.totalWithdrawalFees)?fmt(item.totalWithdrawalFees,2)+" USDT":"—"}</td>
+        <td>${available?fmt(state.mode==="reverse"?amount:item.net,2)+" USDT":`<span class="withdraw-invalid-text">${item.reason||"Недоступно"}</span>`}</td>
+      </tr>`;
+    };
+    const body=$w("withdrawCompareBody");
+    if(body)body.innerHTML=row("ECR",state.asset==="ECR"?result:other)+row("ERUB",state.asset==="ERUB"?result:other);
+    const compareCard=root.querySelector(".withdraw-compare-card");
+    if(compareCard)compareCard.style.display=state.mode==="reverse"?"flex":"none";
+    set("withdrawCompareSubtitle",`Что выгоднее продать для получения ${fmt(amount,2)} USDT?`);
+  };
+
+  root.querySelectorAll("[data-withdraw-mode]").forEach(button=>button.addEventListener("click",()=>{
+    state.mode=button.dataset.withdrawMode;
+    renderWithdrawalCalculators(window.__lastMonitorSnapshot||snapshot);
+  }));
+  root.querySelectorAll("[data-withdraw-asset]").forEach(button=>button.addEventListener("click",()=>{
+    state.asset=button.dataset.withdrawAsset;
+    renderWithdrawalCalculators(window.__lastMonitorSnapshot||snapshot);
+  }));
+  $w("withdrawTarget")?.addEventListener("input",renderResults);
+  renderResults();
 }
+
 async function load() {
   if (loadInProgress || document.hidden) return;
   loadInProgress = true;
