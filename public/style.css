@@ -5121,3 +5121,39 @@ footer{
   .topbar>.topbar-actions>.icon-btn{width:36px!important;min-width:36px!important;flex-basis:36px!important}
   .topbar>.topbar-actions>.install-btn{font-size:11px!important;padding:9px 6px!important}
 }
+
+
+/* Compact install action: keep it content-sized instead of stretching
+   across the entire mobile header row. */
+@media(max-width:700px){
+  .topbar>.topbar-actions{
+    grid-template-columns:minmax(0,1fr) 40px max-content!important;
+    justify-content:start!important;
+    column-gap:8px!important;
+  }
+  .topbar>.topbar-actions>.install-btn{
+    display:block!important;
+    width:auto!important;
+    min-width:0!important;
+    max-width:100%!important;
+    justify-self:start!important;
+    padding:10px 15px!important;
+    font-size:12px!important;
+    white-space:nowrap!important;
+  }
+}
+@media(max-width:380px){
+  .topbar>.topbar-actions{
+    grid-template-columns:minmax(0,1fr) 36px!important;
+    grid-template-rows:auto auto!important;
+    row-gap:7px!important;
+  }
+  .topbar>.topbar-actions>.install-btn{
+    grid-column:1 / -1!important;
+    justify-self:start!important;
+    width:auto!important;
+    max-width:100%!important;
+    padding:9px 13px!important;
+    font-size:11px!important;
+  }
+}
