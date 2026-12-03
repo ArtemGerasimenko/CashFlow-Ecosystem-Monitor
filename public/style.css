@@ -4622,3 +4622,23 @@ footer{
   .layout>main{padding:clamp(20px,2vw,32px)}
   #sources.grid,#ratesSources.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+
+/* Fix calculator input suffixes: currency and asset codes must stay on one line. */
+#withdraw .withdraw-input-wrap{
+  display:flex!important;align-items:center!important;flex-wrap:nowrap!important;
+  gap:10px!important;min-width:0;width:100%;max-width:100%;
+  overflow:hidden;
+}
+#withdraw .withdraw-input-wrap input{
+  display:block;flex:1 1 0%!important;width:0!important;
+  min-width:0!important;max-width:100%;
+}
+#withdraw .withdraw-input-wrap b,
+#withdraw #withdrawInputUnit{
+  display:inline-flex!important;align-items:center;justify-content:flex-end;
+  flex:0 0 auto!important;width:auto!important;min-width:max-content!important;
+  max-width:none!important;white-space:nowrap!important;
+  word-break:keep-all!important;overflow-wrap:normal!important;
+  writing-mode:horizontal-tb!important;text-align:right;line-height:1.2;
+}
