@@ -506,26 +506,26 @@ function renderEcrComparison(snapshot){
       ${priceCard("LBank",lb,lbAsk,lbBid,bbAsk,"lbank")}
     </div>
     <section class="card ecr-amount-card">
-      <div class="ecr-converter-heading"><span>01</span><div><h3>Сравнение стоимости покупки</h3><p>Введи количество ECR, которое планируешь купить, чтобы сравнить затраты на BlackBit и LBank.</p></div></div>
+      <div class="erub-section-heading"><span>01</span><div><h3>Сравнение стоимости покупки</h3><p>Введи количество ECR, которое планируешь купить, чтобы сравнить затраты на BlackBit и LBank.</p></div></div>
       <label for="ecrCompareAmount">Количество ECR для покупки
         <input id="ecrCompareAmount" type="number" min="0" step="any" inputmode="decimal" value="${Number.isFinite(amount)?amount:1000}" placeholder="Например, 1000">
       </label>
       <p class="muted">Расчёт экономии основан на текущем лучшем ASK и не включает торговые комиссии, проскальзывание и возможное изменение стакана при крупном ордере.</p>
     </section>
     <section class="card ecr-converter-card">
-      <div class="ecr-converter-heading"><span>02</span><div><h3>Конвертер покупки ECR</h3><p>Введи сумму в USDT, чтобы узнать количество ECR, или количество ECR, чтобы рассчитать стоимость в USDT. Используются текущие цены ASK.</p></div></div>
-      <div class="ecr-converter-grid">
+      <div class="erub-section-heading"><span>02</span><div><h3>Конвертер покупки ECR</h3><p>Введи сумму в USDT, чтобы узнать количество ECR, или количество ECR, чтобы рассчитать стоимость в USDT. Используются текущие цены ASK.</p></div></div>
+      <div class="erub-calculator">
         <label>Сумма в USDT
           <input id="ecrBuyWithUsdt" type="number" min="0" step="any" inputmode="decimal" placeholder="Например, 100">
         </label>
-        <div class="ecr-converter-results">
+        <div class="erub-calc-result winance-calc-result">
           <div><span>BlackBit · без комиссии</span><strong id="ecrUsdtToBb">— ECR</strong></div>
           <div><span>LBank · без комиссии</span><strong id="ecrUsdtToLb">— ECR</strong></div>
         </div>
         <label>Количество ECR
           <input id="ecrBuyAmount" type="number" min="0" step="any" inputmode="decimal" placeholder="Например, 1000">
         </label>
-        <div class="ecr-converter-results">
+        <div class="erub-calc-result winance-calc-result">
           <div><span>BlackBit · стоимость</span><strong id="ecrAmountToBb">— USDT</strong></div>
           <div><span>LBank · стоимость</span><strong id="ecrAmountToLb">— USDT</strong></div>
         </div>
@@ -703,13 +703,13 @@ function erubView(source, winanceSource){
       <label>Покупка за RUB<input id="erubBuyRub" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(erubInputs.buyRub)}" placeholder="Например, 10000"></label>
       <div class="erub-calc-result"><span>Базовое начисление</span><strong id="erubBaseRub">— ERUB</strong><span>Бонус +10%</span><strong id="erubBonusRub" class="bonus-value">— ERUB</strong><span>Всего на баланс</span><strong id="erubTotalRub">— ERUB</strong></div>
     </div></section>
-    <section class="card ecr-converter-card winance-purchase-calculator">
-      <div class="ecr-converter-heading"><span>06</span><div><h3>Покупка ERUB на Winance</h3><p>Введи количество ERUB, чтобы рассчитать стоимость покупки в USDT и RUB с учётом комиссии 0,2%.</p></div></div>
-      <div class="ecr-converter-grid">
+    <section class="erub-purchase-section erub-calculator-panel winance-purchase-calculator">
+      <div class="erub-section-heading"><span>06</span><div><h3>Покупка ERUB на Winance</h3><p>Введи количество ERUB, чтобы рассчитать стоимость покупки в USDT и RUB с учётом комиссии 0,2%.</p></div></div>
+      <div class="erub-calculator">
         <label>Количество ERUB
           <input id="winanceBuyErub" type="number" min="0" step="any" inputmode="decimal" value="${esc(erubInputs.winanceErub||"")}" placeholder="Например, 1000">
         </label>
-        <div class="ecr-converter-results">
+        <div class="erub-calc-result winance-calc-result">
           <div><span>Стоимость по ASK · USDT</span><strong id="winanceErubBaseUsdt">— USDT</strong></div>
           <div><span>Комиссия 0,2% · USDT</span><strong id="winanceErubFeeUsdt">— USDT</strong></div>
           <div><span>Итого к оплате</span><strong id="winanceErubTotalUsdt">— USDT</strong></div>
@@ -718,13 +718,13 @@ function erubView(source, winanceSource){
       </div>
       <p class="muted">Актуальные ASK: ERUB/USDT — ${winUsdtAsk>0?fmtRate(winUsdtAsk)+" USDT":"нет данных"} · ERUB/RUB — ${winRubAsk>0?fmt(winRubAsk,2)+" RUB":"нет данных"}. Комиссия оплачивается дополнительно в валюте пары.</p>
     </section>
-    <section class="card ecr-converter-card winance-purchase-calculator">
-      <div class="ecr-converter-heading"><span>07</span><div><h3>Покупка ERUB за USDT</h3><p>Введи бюджет в USDT, чтобы узнать, сколько ERUB поступит на баланс после комиссии.</p></div></div>
-      <div class="ecr-converter-grid">
+    <section class="erub-purchase-section erub-calculator-panel winance-purchase-calculator">
+      <div class="erub-section-heading"><span>07</span><div><h3>Покупка ERUB за USDT</h3><p>Введи бюджет в USDT, чтобы узнать, сколько ERUB поступит на баланс после комиссии.</p></div></div>
+      <div class="erub-calculator">
         <label>Сумма в USDT
           <input id="winanceBudgetUsdt" type="number" min="0" step="any" inputmode="decimal" value="${esc(erubInputs.winanceUsdt||"")}" placeholder="Например, 100">
         </label>
-        <div class="ecr-converter-results">
+        <div class="erub-calc-result winance-calc-result">
           <div><span>Количество ERUB по ASK</span><strong id="winanceUsdtNetErub">— ERUB</strong></div>
           <div><span>Комиссия 0,2%</span><strong id="winanceUsdtFee">— USDT</strong></div>
           <div><span>Всего потрачено</span><strong id="winanceUsdtTotal">— USDT</strong></div>
@@ -732,13 +732,13 @@ function erubView(source, winanceSource){
       </div>
       <p class="muted">Используется лучшая цена ASK пары ERUB/USDT. Комиссия 0,2% включена в указанный бюджет.</p>
     </section>
-    <section class="card ecr-converter-card winance-purchase-calculator">
-      <div class="ecr-converter-heading"><span>08</span><div><h3>Покупка ERUB за RUB</h3><p>Введи бюджет в RUB, чтобы узнать, сколько ERUB поступит на баланс после комиссии.</p></div></div>
-      <div class="ecr-converter-grid">
+    <section class="erub-purchase-section erub-calculator-panel winance-purchase-calculator">
+      <div class="erub-section-heading"><span>08</span><div><h3>Покупка ERUB за RUB</h3><p>Введи бюджет в RUB, чтобы узнать, сколько ERUB поступит на баланс после комиссии.</p></div></div>
+      <div class="erub-calculator">
         <label>Сумма в RUB
           <input id="winanceBudgetRub" type="number" min="0" step="any" inputmode="decimal" value="${esc(erubInputs.winanceRub||"")}" placeholder="Например, 10000">
         </label>
-        <div class="ecr-converter-results">
+        <div class="erub-calc-result winance-calc-result">
           <div><span>Количество ERUB по ASK</span><strong id="winanceRubNetErub">— ERUB</strong></div>
           <div><span>Комиссия 0,2%</span><strong id="winanceRubFee">— RUB</strong></div>
           <div><span>Всего потрачено</span><strong id="winanceRubTotal">— RUB</strong></div>
