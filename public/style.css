@@ -6007,3 +6007,11 @@ footer{
 #ecrCompareData .ecr-converter-results strong.is-worse.is-worse{
   color:#f07883!important;
 }
+
+/* ECR converter: color only the numeric values, matching the ERUB comparison convention. */
+#ecrCompareData .ecr-purchase-results strong.is-better{
+  color:#65d6a5!important;
+}
+#ecrCompareData .ecr-purchase-results strong.is-worse{
+  color:#f07883!important;
+}
