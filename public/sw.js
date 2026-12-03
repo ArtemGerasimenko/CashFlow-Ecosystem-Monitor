@@ -1,9 +1,9 @@
-const CACHE_NAME = 'cashflow-sale-compare-visible-v5';
+const CACHE_NAME = 'cashflow-sale-compare-net-proceeds-20261203-v6';
 const APP_SHELL = [
   '/',
   '/index.html',
   '/style.css?v=20261203-sale-compare-visible-v5',
-  '/app.js?v=20261203-sale-compare-visible-v5',
+  '/app.js?v=20261203-sale-net-proceeds-v6',
   '/app-install.js?v=20261202-v17',
   '/manifest.webmanifest',
   '/icons/icon-192.png',
