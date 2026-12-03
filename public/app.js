@@ -1003,7 +1003,7 @@ function renderWithdrawalCalculators(snapshot){
       return `<tr class="${isSelected?"is-selected":""}">
         <td><strong>${item.label}</strong></td>
         <td>${fmt(solved.rate,6)} ${quoteUnit}</td>
-        <td><strong>${solved.valid?fmt(solved.quantity,8)+" "+item.asset:"—"}</strong></td>
+        <td><strong>${solved.valid?fmt(solved.quantity,4)+" "+item.asset:"—"}</strong></td>
       </tr>`;
     }).join("");
     const compareHead=$w("withdrawCompareHead");

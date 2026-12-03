@@ -1,9 +1,9 @@
-const CACHE_NAME = 'cashflow-full-site-adaptation-v1';
+const CACHE_NAME = 'cashflow-responsive-refinement-v2';
 const APP_SHELL = [
   '/',
   '/index.html',
-  '/style.css?v=20261203-full-site-adaptation-v1',
-  '/app.js?v=20261203-full-site-adaptation-v1',
+  '/style.css?v=20261203-responsive-refinement-v2',
+  '/app.js?v=20261203-responsive-refinement-v2',
   '/app-install.js?v=20261202-v17',
   '/manifest.webmanifest',
   '/icons/icon-192.png',
