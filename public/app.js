@@ -553,10 +553,10 @@ function updateEcrPurchaseConverter(){
     : "— "+unit;
   const bbUsdt=$("ecrUsdtToBb"), lbUsdt=$("ecrUsdtToLb");
   const bbCost=$("ecrAmountToBb"), lbCost=$("ecrAmountToLb");
-  bbUsdt.textContent=bb>0?fmt(usdt/bb,"ECR"):"— ECR";
-  lbUsdt.textContent=lb>0?fmt(usdt/lb,"ECR"):"— ECR";
-  bbCost.textContent=bb>0?fmt(ecr*bb,"USDT"):"— USDT";
-  lbCost.textContent=lb>0?fmt(ecr*lb,"USDT"):"— USDT";
+  bbUsdt.textContent=usdt<=0?fmt(0,"ECR"):bb>0?fmt(usdt/bb,"ECR"):"— ECR";
+  lbUsdt.textContent=usdt<=0?fmt(0,"ECR"):lb>0?fmt(usdt/lb,"ECR"):"— ECR";
+  bbCost.textContent=ecr<=0?fmt(0,"USDT"):bb>0?fmt(ecr*bb,"USDT"):"— USDT";
+  lbCost.textContent=ecr<=0?fmt(0,"USDT"):lb>0?fmt(ecr*lb,"USDT"):"— USDT";
   [bbUsdt,lbUsdt,bbCost,lbCost].forEach(el=>el.classList.remove("is-better","is-worse"));
   if(bb>0&&lb>0&&bb!==lb){
     const bbBetter=bb<lb;
@@ -732,9 +732,9 @@ function erubView(source, winanceSource){
           <input id="winanceBudgetUsdt" type="number" min="0" step="any" inputmode="decimal" value="${esc(erubInputs.winanceUsdt||"")}" placeholder="Например, 100">
         </label>
         <div class="erub-calc-result winance-calc-result">
-          <span>Количество ERUB после покупки</span><strong id="winanceUsdtNetErub">— ERUB</strong>
-          <span>Комиссия 0,2%</span><strong id="winanceUsdtFee">— USDT</strong>
-          <span>Всего потрачено</span><strong id="winanceUsdtTotal">— USDT</strong>
+          <div><span>Количество ERUB после покупки</span><strong id="winanceUsdtNetErub">0 ERUB</strong></div>
+          <div><span>Комиссия 0,2%</span><strong id="winanceUsdtFee">0 USDT</strong></div>
+          <div><span>Всего потрачено</span><strong id="winanceUsdtTotal">0 USDT</strong></div>
         </div>
       </div>
       <p class="muted">Используется текущая цена ASK пары ERUB/USDT. Комиссия 0,2% включена в указанный бюджет. Bounty не применяется.</p>
@@ -746,9 +746,9 @@ function erubView(source, winanceSource){
           <input id="winanceBudgetRub" type="number" min="0" step="any" inputmode="decimal" value="${esc(erubInputs.winanceRub||"")}" placeholder="Например, 10000">
         </label>
         <div class="erub-calc-result winance-calc-result">
-          <span>Количество ERUB после покупки</span><strong id="winanceRubNetErub">— ERUB</strong>
-          <span>Комиссия 0,2%</span><strong id="winanceRubFee">— RUB</strong>
-          <span>Всего потрачено</span><strong id="winanceRubTotal">— RUB</strong>
+          <div><span>Количество ERUB после покупки</span><strong id="winanceRubNetErub">0 ERUB</strong></div>
+          <div><span>Комиссия 0,2%</span><strong id="winanceRubFee">0 RUB</strong></div>
+          <div><span>Всего потрачено</span><strong id="winanceRubTotal">0 RUB</strong></div>
         </div>
       </div>
       <p class="muted">Используется текущая цена ASK пары ERUB/RUB. Комиссия 0,2% включена в указанный бюджет. Bounty не применяется.</p>
@@ -1259,47 +1259,32 @@ function updateErubPurchaseCostComparison(){
 function updateErubPlatformConverter(){
   const box=$("erubData")?.querySelector(".erub-platform-converter");
   if(!box) return;
-  const ask=Number(box.dataset.winUsdtAsk);
-  const siteRate=Number(box.dataset.erubUsdtRate);
+  const ask=Number(box.dataset.winUsdtAsk), siteRate=Number(box.dataset.erubUsdtRate);
   const usdt=Math.max(0,Number($("erubPlatformBuyUsdt")?.value)||0);
   const amount=Math.max(0,Number($("erubPlatformBuyAmount")?.value)||0);
-  const feeRate=0.002;
-  const set=(id,value)=>{const el=$(id);if(el)el.textContent=value;};
-  const fmtPlatform=(value,decimals,unit)=>Number.isFinite(value)
-    ? value.toLocaleString("ru-RU",{minimumFractionDigits:decimals,maximumFractionDigits:decimals})+" "+unit
-    : "— "+unit;
-  const mark=(ids,winIsBetter,valid)=>{
-    const winValue=$(ids.win),siteValue=$(ids.site);
-    const winVerdict=$(ids.winVerdict),siteVerdict=$(ids.siteVerdict);
-    [winValue,siteValue,winVerdict,siteVerdict].forEach(el=>{
-      if(!el)return;
-      el.classList.remove("is-better","is-worse");
-    });
-    if(!valid){
-      if(winVerdict)winVerdict.textContent="Нет данных";
-      if(siteVerdict)siteVerdict.textContent="Нет данных";
-      return;
-    }
-    const winner=winIsBetter?"win":"site";
-    const winnerValue=winner==="win"?winValue:siteValue;
-    const loserValue=winner==="win"?siteValue:winValue;
-    const winnerVerdict=winner==="win"?winVerdict:siteVerdict;
-    const loserVerdict=winner==="win"?siteVerdict:winVerdict;
-    [winnerValue,winnerVerdict].forEach(el=>el?.classList.add("is-better"));
-    [loserValue,loserVerdict].forEach(el=>el?.classList.add("is-worse"));
-    if(winnerVerdict)winnerVerdict.textContent="ВЫГОДНЕЕ";
-    if(loserVerdict)loserVerdict.textContent="МЕНЕЕ ВЫГОДНО";
+  const feeRate=0.002, set=(id,value)=>{const el=$(id);if(el)el.textContent=value;};
+  const fmt=(value,unit)=>Number.isFinite(value)?value.toLocaleString("ru-RU",{minimumFractionDigits:8,maximumFractionDigits:8})+" "+unit:"— "+unit;
+  const mark=(ids,winBetter,valid,hasInput)=>{
+    const w=$(ids.win),s=$(ids.site),wv=$(ids.winVerdict),sv=$(ids.siteVerdict);
+    [w,s,wv,sv].forEach(el=>el?.classList.remove("is-better","is-worse"));
+    if(!hasInput){if(wv)wv.textContent="";if(sv)sv.textContent="";return;}
+    if(!valid){if(wv)wv.textContent="Нет данных";if(sv)sv.textContent="Нет данных";return;}
+    const win=winBetter,good=win?w:s,bad=win?s:w,goodV=win?wv:sv,badV=win?sv:wv;
+    [good,goodV].forEach(el=>el?.classList.add("is-better"));
+    [bad,badV].forEach(el=>el?.classList.add("is-worse"));
+    if(goodV)goodV.textContent="ВЫГОДНЕЕ";
+    if(badV)badV.textContent="МЕНЕЕ ВЫГОДНО";
   };
   const winQty=usdt>0&&ask>0?usdt/(1+feeRate)/ask:null;
   const siteQty=usdt>0&&siteRate>0?usdt*siteRate*1.10:null;
-  set("erubPlatformWinUsdt",winQty===null?"— ERUB":fmtPlatform(winQty,8,"ERUB"));
-  set("erubPlatformSiteUsdt",siteQty===null?"— ERUB":fmtPlatform(siteQty,8,"ERUB"));
-  mark({win:"erubPlatformWinUsdt",site:"erubPlatformSiteUsdt",winVerdict:"erubPlatformWinUsdtVerdict",siteVerdict:"erubPlatformSiteUsdtVerdict"},winQty!==null&&siteQty!==null?winQty>siteQty:false,winQty!==null&&siteQty!==null);
+  set("erubPlatformWinUsdt",usdt<=0?fmt(0,"ERUB"):winQty===null?"— ERUB":fmt(winQty,"ERUB"));
+  set("erubPlatformSiteUsdt",usdt<=0?fmt(0,"ERUB"):siteQty===null?"— ERUB":fmt(siteQty,"ERUB"));
+  mark({win:"erubPlatformWinUsdt",site:"erubPlatformSiteUsdt",winVerdict:"erubPlatformWinUsdtVerdict",siteVerdict:"erubPlatformSiteUsdtVerdict"},winQty!==null&&siteQty!==null?winQty>siteQty:false,winQty!==null&&siteQty!==null,usdt>0);
   const winCost=amount>0&&ask>0?amount*ask*(1+feeRate):null;
   const siteCost=amount>0&&siteRate>0?amount/(siteRate*1.10):null;
-  set("erubPlatformWinCost",winCost===null?"— USDT":fmtPlatform(winCost,8,"USDT"));
-  set("erubPlatformSiteCost",siteCost===null?"— USDT":fmtPlatform(siteCost,8,"USDT"));
-  mark({win:"erubPlatformWinCost",site:"erubPlatformSiteCost",winVerdict:"erubPlatformWinCostVerdict",siteVerdict:"erubPlatformSiteCostVerdict"},winCost!==null&&siteCost!==null?winCost<siteCost:false,winCost!==null&&siteCost!==null);
+  set("erubPlatformWinCost",amount<=0?fmt(0,"USDT"):winCost===null?"— USDT":fmt(winCost,"USDT"));
+  set("erubPlatformSiteCost",amount<=0?fmt(0,"USDT"):siteCost===null?"— USDT":fmt(siteCost,"USDT"));
+  mark({win:"erubPlatformWinCost",site:"erubPlatformSiteCost",winVerdict:"erubPlatformWinCostVerdict",siteVerdict:"erubPlatformSiteCostVerdict"},winCost!==null&&siteCost!==null?winCost<siteCost:false,winCost!==null&&siteCost!==null,amount>0);
 }
 function bindErubCalculator(){
   const erubSource=window.__erubLatest;
@@ -1324,13 +1309,17 @@ function updateWinancePurchaseCalculator(){
   const fmtWin=(value,decimals,unit)=>Number.isFinite(value)
     ? value.toLocaleString("ru-RU",{minimumFractionDigits:decimals,maximumFractionDigits:decimals})+" "+unit
     : "— "+unit;
-  if(askUsdt>0&&budgetUsdt>0){
+  if(budgetUsdt<=0){
+    set("winanceUsdtNetErub","0 ERUB");set("winanceUsdtFee","0 USDT");set("winanceUsdtTotal","0 USDT");
+  }else if(askUsdt>0){
     const base=budgetUsdt/(1+feeRate),fee=budgetUsdt-base,qty=base/askUsdt;
     set("winanceUsdtNetErub",fmtWin(qty,8,"ERUB"));set("winanceUsdtFee",fmtWin(fee,8,"USDT"));set("winanceUsdtTotal",fmtWin(budgetUsdt,8,"USDT"));
   }else{
     set("winanceUsdtNetErub","— ERUB");set("winanceUsdtFee","— USDT");set("winanceUsdtTotal","— USDT");
   }
-  if(askRub>0&&budgetRub>0){
+  if(budgetRub<=0){
+    set("winanceRubNetErub","0 ERUB");set("winanceRubFee","0 RUB");set("winanceRubTotal","0 RUB");
+  }else if(askRub>0){
     const base=budgetRub/(1+feeRate),fee=budgetRub-base,qty=base/askRub;
     set("winanceRubNetErub",fmtWin(qty,8,"ERUB"));set("winanceRubFee",fmtWin(fee,2,"RUB"));set("winanceRubTotal",fmtWin(budgetRub,2,"RUB"));
   }else{

@@ -5925,3 +5925,34 @@ footer{
 }
 #erubData .erub-platform-converter .erub-platform-line .is-better{color:var(--green)!important;}
 #erubData .erub-platform-converter .erub-platform-line .is-worse{color:var(--red)!important;}
+
+/* Winance ERUB calculators: match the aligned result rows used in Bounty block 05. */
+#erubData .winance-purchase-calculator .winance-calc-result{
+  display:grid!important;
+  gap:10px!important;
+  padding:16px!important;
+}
+#erubData .winance-purchase-calculator .winance-calc-result>div{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:12px!important;
+  min-width:0!important;
+}
+#erubData .winance-purchase-calculator .winance-calc-result span{
+  min-width:0!important;
+  font-size:14px!important;
+  line-height:1.4!important;
+}
+#erubData .winance-purchase-calculator .winance-calc-result strong{
+  flex:0 0 auto!important;
+  font-size:15px!important;
+  text-align:right!important;
+  white-space:nowrap!important;
+  font-variant-numeric:tabular-nums!important;
+}
+
+/* Unified empty-state precision and aligned values for ECR/ERUB purchase converters. */
+#erubData .erub-platform-converter .erub-platform-line{grid-template-columns:minmax(0,1fr) minmax(0,auto)!important;align-items:center!important;}
+#erubData .erub-platform-converter .erub-platform-line strong{white-space:nowrap!important;font-variant-numeric:tabular-nums!important;}
+#erubData .erub-platform-converter .erub-platform-line em:empty{display:none!important;}
