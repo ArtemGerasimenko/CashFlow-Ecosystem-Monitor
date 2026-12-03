@@ -331,7 +331,7 @@ document.addEventListener("click",async event=>{
 });
 
 function blackbitView(source){
-  if(!source?.ok) return `<div class="source-detail"><div class="source-state error">${esc(source?.status||"нет данных")}</div><p>${esc(source?.message||"BlackBit пока не вернул данные")}</p><small class="market-updated">${updatedAtMarkup(source?.checkedAt,"Последняя проверка")}</small></div>`;
+  if(!source?.ok) return `<div class="source-detail"><div class="source-state error">${esc(source?.status||"нет данных")}</div><p>${esc(source?.message||"BlackBit пока не вернул данные")}</p><small class="market-updated">${updatedAtMarkup(source?.checkedAt,"Последняя проверка")}</small><p class="market-updated"><a href="https://blackbit.exchange/" target="_blank" rel="noopener noreferrer">Открыть торги ↗</a></p></div>`;
   const d=source.data||{};
   const bids=Array.isArray(d.bids)?d.bids:[], asks=Array.isArray(d.asks)?d.asks:[];
   const spread=Number(d.bestAsk)-Number(d.bestBid);
@@ -345,7 +345,7 @@ function blackbitView(source){
   <p class="market-meta">Глубина стакана: до 100 уровней · 24ч статистика рассчитана по 15-минутным свечам${d.volumeQuote24h!==null&&d.volumeQuote24h!==undefined?"; объём в USDT оценочный":""} · Цена: ${esc(d.priceSource||"API")} · ${d.priceInsideSpread===false?"Цена вне текущего спреда — требуется проверка":"Цена согласуется со спредом"}</p>
   ${unifiedBook(bids,asks,"USDT","ECR",num,true,num(d.lastRate))}
   ${candleTable}
-  <p class="market-updated"><span class="updated-clock" aria-hidden="true">◷</span><span><b>Последнее обновление</b><strong>${esc(formatUpdatedAt(d.receivedAt||source.checkedAt))}</strong></span></p>`;
+  <p class="market-updated"><span class="updated-clock" aria-hidden="true">◷</span><span><b>Последнее обновление</b><strong>${esc(formatUpdatedAt(d.receivedAt||source.checkedAt))}</strong></span><a href="https://blackbit.exchange/" target="_blank" rel="noopener noreferrer">Открыть торги ↗</a></p>`;
 }
 
 function lbankView(source){
@@ -375,7 +375,7 @@ function lbankView(source){
 }
 
 function winanceView(source){
-  if(!source?.ok) return `<div class="source-detail"><div class="source-state error">${esc(source?.status||"нет данных")}</div><p>${esc(source?.message||"Winance пока не вернул данные")}</p><small class="market-updated">${updatedAtMarkup(source?.checkedAt,"Последняя проверка")}</small></div>`;
+  if(!source?.ok) return `<div class="source-detail"><div class="source-state error">${esc(source?.status||"нет данных")}</div><p>${esc(source?.message||"Winance пока не вернул данные")}</p><small class="market-updated">${updatedAtMarkup(source?.checkedAt,"Последняя проверка")}</small><p class="market-updated"><a href="https://winance.exchange/" target="_blank" rel="noopener noreferrer">Открыть торги ↗</a></p></div>`;
   const d=source.data||{}, pairs=d.pairs||{}, books=d.orderBooks||{};
   const fmt=v=>v===null||v===undefined||v===""||!Number.isFinite(Number(v))?"—":Number(v).toLocaleString("ru-RU",{maximumFractionDigits:8});
   const candles=(rows,unit,pairKey,pairName)=> {
@@ -405,7 +405,7 @@ function winanceView(source){
       <p class="market-meta">${bookMeta}</p>
       ${book?.ok?unifiedBook(book.bids,book.asks,unit,"ERUB",fmt,true,pair?.rate):`<section class="unified-book"><div class="ub-toolbar"><strong>Стакан заявок</strong><span class="ub-count">Нет данных</span></div><p class="muted">Стакан недоступен: ${esc(book?.message||"Публичный стакан пока не получен")}</p></section>`}
       ${candles(d.dailyHistory?.[key],unit,key,pairName)}
-      <p class="market-updated"><span class="updated-clock" aria-hidden="true">◷</span><span><b>Последнее обновление</b><strong>${esc(formatUpdatedAt(d.receivedAt||source.checkedAt))}</strong></span></p>
+      <p class="market-updated"><span class="updated-clock" aria-hidden="true">◷</span><span><b>Последнее обновление</b><strong>${esc(formatUpdatedAt(d.receivedAt||source.checkedAt))}</strong></span><a href="https://winance.exchange/" target="_blank" rel="noopener noreferrer">Открыть торги ↗</a></p>
     </section>`;
   };
   return `${market("erubUsdt","ERUB / USDT","USDT")}${market("erubRub","ERUB / RUB","RUB")}

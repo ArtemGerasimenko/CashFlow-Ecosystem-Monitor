@@ -1,9 +1,9 @@
-const CACHE_NAME = 'cashflow-20261203-winance-blackbit-spacing-v3';
+const CACHE_NAME = 'cashflow-20261203-main-archive-trading-links-v1';
 const APP_SHELL = [
   '/',
   '/index.html',
-  '/style.css?v=20261203-winance-blackbit-spacing-v3',
-  '/app.js?v=20261203-winance-blackbit-spacing-v3',
+  '/style.css?v=20261203-main-archive-trading-links-v1',
+  '/app.js?v=20261203-main-archive-trading-links-v1',
   '/app-install.js?v=20261202-v17',
   '/manifest.webmanifest',
   '/icons/icon-192.png',
