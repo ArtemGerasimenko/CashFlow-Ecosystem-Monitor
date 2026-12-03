@@ -5589,3 +5589,92 @@ footer{
   .winance-rate-strip>div{padding:10px}
   .winance-rate-strip strong{font-size:12px}
 }
+
+
+/* ERUB purchase cost comparison: Winance vs eRub.site */
+.erub-cost-comparison > label{
+  display:block;
+  margin:16px 0;
+  color:var(--muted);
+  font-weight:600;
+}
+.erub-cost-comparison > label input{
+  display:block;
+  width:100%;
+  margin-top:8px;
+}
+.erub-cost-compare-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:14px;
+  margin-top:14px;
+}
+.erub-cost-currency{
+  min-width:0;
+  padding:14px;
+  border:1px solid var(--line);
+  border-radius:14px;
+  background:var(--soft);
+}
+.erub-cost-currency h4{
+  margin:0 0 12px;
+  font-size:16px;
+  color:var(--text);
+}
+.erub-cost-options{
+  display:grid;
+  gap:10px;
+}
+.erub-cost-option{
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  padding:13px;
+  border:1px solid var(--line);
+  border-radius:11px;
+  background:var(--card);
+}
+.erub-cost-option>span{
+  color:var(--muted);
+  font-size:13px;
+  font-weight:600;
+}
+.erub-cost-option>strong{
+  color:var(--text);
+  font-size:16px;
+  overflow-wrap:anywhere;
+}
+.erub-cost-option>small{
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.4;
+}
+.erub-cost-option>em{
+  min-height:17px;
+  color:var(--muted);
+  font-size:11px;
+  font-style:normal;
+  font-weight:800;
+  letter-spacing:.04em;
+}
+.erub-cost-option.is-best-cost{
+  border-color:var(--green);
+  background:color-mix(in srgb,var(--green) 10%,var(--card));
+}
+.erub-cost-option.is-best-cost>strong,
+.erub-cost-option.is-best-cost>em{
+  color:var(--green);
+}
+.erub-cost-option.is-worse-cost{
+  border-color:var(--red);
+}
+.erub-cost-option.is-worse-cost>em{
+  color:var(--red);
+}
+@media(max-width:680px){
+  .erub-cost-compare-grid{grid-template-columns:1fr;gap:11px}
+  .erub-cost-currency{padding:12px}
+  .erub-cost-option{padding:11px}
+  .erub-cost-option>strong{font-size:15px}
+}
