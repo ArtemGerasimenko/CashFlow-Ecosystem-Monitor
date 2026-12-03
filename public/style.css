@@ -5024,3 +5024,100 @@ footer{
     font-size:10px!important;
   }
 }
+
+
+/* FIX: mobile header must keep the brand horizontal.
+   On narrow screens the actions move to a second row. */
+@media(max-width:700px){
+  .topbar{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:auto auto!important;
+    align-items:center!important;
+    justify-content:stretch!important;
+    gap:10px!important;
+    min-height:0!important;
+    padding:10px 12px!important;
+  }
+  .topbar>.brand{
+    display:flex!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    flex:initial!important;
+    align-items:center!important;
+    gap:9px!important;
+    white-space:nowrap!important;
+  }
+  .topbar>.brand>.logo{
+    flex:0 0 40px!important;
+  }
+  .topbar>.brand>span:last-child{
+    display:block!important;
+    flex:1 1 auto!important;
+    min-width:0!important;
+    width:auto!important;
+    white-space:nowrap!important;
+    overflow:hidden!important;
+    text-overflow:ellipsis!important;
+    word-break:normal!important;
+    overflow-wrap:normal!important;
+  }
+  .topbar>.brand small{
+    display:block!important;
+    max-width:100%!important;
+    white-space:nowrap!important;
+    overflow:hidden!important;
+    text-overflow:ellipsis!important;
+    word-break:normal!important;
+    overflow-wrap:normal!important;
+  }
+  .topbar>.topbar-actions{
+    display:grid!important;
+    grid-template-columns:minmax(0,auto) 40px minmax(0,1fr)!important;
+    align-items:center!important;
+    justify-content:stretch!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    gap:8px!important;
+    flex:initial!important;
+  }
+  .topbar>.topbar-actions>.status{
+    min-width:0!important;
+    max-width:none!important;
+    width:auto!important;
+    white-space:nowrap!important;
+    overflow:hidden!important;
+    text-overflow:ellipsis!important;
+    text-align:center!important;
+  }
+  .topbar>.topbar-actions>.icon-btn{
+    width:40px!important;
+    min-width:40px!important;
+    flex:0 0 40px!important;
+  }
+  .topbar>.topbar-actions>.install-btn{
+    display:block!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    padding:10px 8px!important;
+    font-size:12px!important;
+    line-height:1.2!important;
+    white-space:nowrap!important;
+    overflow:hidden!important;
+    text-overflow:ellipsis!important;
+  }
+  .topbar>.topbar-actions>.install-btn[hidden]{
+    display:none!important;
+  }
+}
+@media(max-width:360px){
+  .topbar{padding:9px 9px!important;gap:8px!important}
+  .topbar>.brand{gap:7px!important;font-size:13px!important}
+  .topbar>.brand>.logo{flex-basis:36px!important;width:36px!important;height:36px!important}
+  .topbar>.topbar-actions{grid-template-columns:minmax(0,auto) 36px minmax(0,1fr)!important;gap:6px!important}
+  .topbar>.topbar-actions>.icon-btn{width:36px!important;min-width:36px!important;flex-basis:36px!important}
+  .topbar>.topbar-actions>.install-btn{font-size:11px!important;padding:9px 6px!important}
+}
