@@ -1,9 +1,9 @@
-const CACHE_NAME = 'cashflow-sale-only-20261203-v1';
+const CACHE_NAME = 'cashflow-sale-rub-20261203-v2';
 const APP_SHELL = [
   '/',
   '/index.html',
-  '/style.css?v=20261203-sale-only-v1',
-  '/app.js?v=20261203-sale-only-v1',
+  '/style.css?v=20261203-sale-rub-v2',
+  '/app.js?v=20261203-sale-rub-v2',
   '/app-install.js?v=20261202-v17',
   '/manifest.webmanifest',
   '/icons/icon-192.png',

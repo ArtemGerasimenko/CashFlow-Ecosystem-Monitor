@@ -809,27 +809,41 @@ function renderWithdrawalCalculators(snapshot){
   const root=$("withdrawCalculators");
   if(!root || hasActiveFormControl(root)) return;
 
-  const state=window.__withdrawCalculatorState ||= {mode:"reverse",asset:"ECR",venue:"blackbit",amount:1000};
+  const state=window.__withdrawCalculatorState ||= {mode:"reverse",asset:"ECR",venue:"blackbit",pair:"erubUsdt",amount:1000};
+  if(!state.pair || !["erubUsdt","erubRub"].includes(state.pair)) state.pair="erubUsdt";
   const blackbit=snapshot?.sources?.blackbit;
   const lbank=snapshot?.sources?.lbank;
   const winance=snapshot?.sources?.winance;
+  const winPairs=winance?.data?.pairs||{};
+  const winBooks=winance?.data?.orderBooks||{};
+  const pickRate=(book,pair)=>{
+    const bid=Number(book?.bestBid);
+    const last=Number(pair?.rate);
+    return Number.isFinite(bid)&&bid>0?bid:(Number.isFinite(last)&&last>0?last:NaN);
+  };
   const rates={
-    blackbit:Number(blackbit?.data?.bestBid||blackbit?.data?.lastRate||blackbit?.data?.pair?.rate),
-    lbank:Number(lbank?.data?.bestBid||lbank?.data?.lastRate),
-    erub:Number(winance?.data?.orderBooks?.erubUsdt?.bestBid||winance?.data?.pairs?.erubUsdt?.rate)
+    blackbit:pickRate(blackbit?.data,blackbit?.data?.pair),
+    lbank:pickRate(lbank?.data,lbank?.data?.pair),
+    erubUsdt:pickRate(winBooks.erubUsdt,winPairs.erubUsdt),
+    erubRub:pickRate(winBooks.erubRub,winPairs.erubRub)
   };
   const fmt=(value,digits=8)=>{
     const n=Number(value);
     return Number.isFinite(n)?n.toLocaleString("ru-RU",{minimumFractionDigits:2,maximumFractionDigits:digits}):"—";
   };
   const spotFee={blackbit:0.001,lbank:0.001,winance:0.002};
+  const pairMeta={
+    erubUsdt:{label:"ERUB/USDT",currency:"USDT",unit:"USDT"},
+    erubRub:{label:"ERUB/RUB",currency:"RUB",unit:"RUB"}
+  };
 
-  // This calculator covers spot sales only. No withdrawal or network fees are included.
-  const solve=(asset,venue,mode,amount)=>{
+  // Spot sale only. No withdrawal, transfer or network fees are included.
+  const solve=(asset,venue,pair,mode,amount)=>{
     const source=asset==="ERUB"?"winance":venue;
-    const rate=rates[source];
-    if(!(rate>0)||!Number.isFinite(rate)) return {valid:false,rate,reason:`Курс ${source==="blackbit"?"BlackBit":source==="lbank"?"LBank":"Winance"} пока недоступен`};
-    if(!(amount>0)||!Number.isFinite(amount)) return {valid:false,rate,reason:"Введите сумму больше нуля"};
+    const rate=asset==="ERUB"?rates[pair]:rates[source];
+    const quote=asset==="ERUB"?pairMeta[pair].currency:"USDT";
+    if(!(rate>0)||!Number.isFinite(rate)) return {valid:false,rate,reason:`Курс ${asset==="ERUB"?pairMeta[pair].label:source==="blackbit"?"BlackBit":"LBank"} пока недоступен`,quote,pair,source};
+    if(!(amount>0)||!Number.isFinite(amount)) return {valid:false,rate,reason:"Введите сумму больше нуля",quote,pair,source};
     const feeRate=spotFee[source];
     let quantity=0,grossSale=0,tradeFee=0,balance=0;
     if(mode==="reverse"){
@@ -844,7 +858,7 @@ function renderWithdrawalCalculators(snapshot){
       balance=grossSale-tradeFee;
     }
     const valid=Number.isFinite(quantity)&&quantity>0&&Number.isFinite(balance)&&balance>=0;
-    return {valid,rate,quantity,grossSale,tradeFee,balance,source,feeRate};
+    return {valid,rate,quantity,grossSale,tradeFee,balance,source,feeRate,quote,pair};
   };
 
   root.innerHTML=`
@@ -854,21 +868,21 @@ function renderWithdrawalCalculators(snapshot){
           <strong>Сколько получу?</strong><small>Ввод количества ECR / ERUB</small>
         </button>
         <button type="button" data-withdraw-mode="reverse" class="${state.mode==="reverse"?"is-active":""}" aria-pressed="${state.mode==="reverse"}">
-          <strong>Сколько нужно продать?</strong><small>Ввод желаемого баланса USDT</small>
+          <strong>Сколько нужно продать?</strong><small>Ввод желаемого баланса</small>
         </button>
       </div>
 
       <section class="withdraw-route withdraw-route-primary withdraw-main-card">
         <header class="withdraw-route-header">
-          <div><span class="withdraw-route-kicker">РАСЧЁТ ПРОДАЖИ</span><h2>Калькулятор баланса USDT</h2>
+          <div><span class="withdraw-route-kicker">РАСЧЁТ ПРОДАЖИ</span><h2>Калькулятор баланса</h2>
           <p>Расчёт продажи ECR или ERUB с учётом только комиссии спотовой торговли.</p></div>
           <span class="withdraw-live-pill">● LIVE</span>
         </header>
 
         <div class="withdraw-input-grid">
           <label class="withdraw-field" for="withdrawTarget">
-            <span class="withdraw-field-label" id="withdrawTargetLabel">${state.mode==="reverse"?"Желаемый баланс кошелька":"Количество для продажи"}</span>
-            <span class="withdraw-input-wrap"><input id="withdrawTarget" type="number" min="0" step="any" inputmode="decimal" value="${Number(state.amount)||1000}"><b id="withdrawInputUnit">${state.mode==="reverse"?"USDT":state.asset}</b></span>
+            <span class="withdraw-field-label" id="withdrawTargetLabel">${state.mode==="reverse"?"Желаемый баланс":"Количество для продажи"}</span>
+            <span class="withdraw-input-wrap"><input id="withdrawTarget" type="number" min="0" step="any" inputmode="decimal" value="${Number(state.amount)||1000}"><b id="withdrawInputUnit">${state.mode==="reverse"?(state.asset==="ERUB"?pairMeta[state.pair].currency:"USDT"):state.asset}</b></span>
           </label>
           <div class="withdraw-asset-picker">
             <span class="withdraw-field-label">Актив для продажи</span>
@@ -885,7 +899,16 @@ function renderWithdrawalCalculators(snapshot){
             <button type="button" data-withdraw-venue="blackbit" class="${state.venue==="blackbit"?"is-active":""}" aria-pressed="${state.venue==="blackbit"}">BlackBit</button>
             <button type="button" data-withdraw-venue="lbank" class="${state.venue==="lbank"?"is-active":""}" aria-pressed="${state.venue==="lbank"}">LBank</button>
           </div>
-          <small class="withdraw-venue-note" id="withdrawVenueNote">Продажа ECR на BlackBit. Комиссия спотовой торговли — 0,1%.</small>
+          <small class="withdraw-venue-note" id="withdrawVenueNote">Продажа ECR на BlackBit. Комиссия — 0,1%.</small>
+        </div>
+
+        <div class="withdraw-venue-picker" id="withdrawPairPicker">
+          <span class="withdraw-field-label">Торговая пара ERUB</span>
+          <div class="withdraw-asset-options" role="group" aria-label="Выберите торговую пару ERUB">
+            <button type="button" data-withdraw-pair="erubUsdt" class="${state.pair==="erubUsdt"?"is-active":""}" aria-pressed="${state.pair==="erubUsdt"}">ERUB / USDT</button>
+            <button type="button" data-withdraw-pair="erubRub" class="${state.pair==="erubRub"?"is-active":""}" aria-pressed="${state.pair==="erubRub"}">ERUB / RUB</button>
+          </div>
+          <small class="withdraw-venue-note" id="withdrawPairNote">Продажа ERUB за USDT на Winance.</small>
         </div>
 
         <div class="withdraw-output-panel" id="withdrawOutputPanel">
@@ -898,7 +921,7 @@ function renderWithdrawalCalculators(snapshot){
           <h3>Детализация продажи</h3>
           <div class="withdraw-breakdown-row"><span>Сумма продажи до комиссии</span><strong id="withdrawSaleProceeds">—</strong></div>
           <div class="withdraw-breakdown-row"><span>Комиссия спотовой торговли</span><strong id="withdrawTradeFee">—</strong></div>
-          <div class="withdraw-breakdown-row withdraw-breakdown-total"><span id="withdrawFinalLabel">Баланс кошелька</span><strong id="withdrawFinalValue">—</strong></div>
+          <div class="withdraw-breakdown-row withdraw-breakdown-total"><span id="withdrawFinalLabel">Баланс после продажи</span><strong id="withdrawFinalValue">—</strong></div>
           <p class="withdraw-validation" id="withdrawValidation" aria-live="polite"></p>
         </div>
         <div class="withdraw-limit-grid">
@@ -912,11 +935,11 @@ function renderWithdrawalCalculators(snapshot){
         <header class="withdraw-route-header"><div><h2>Сравнение вариантов продажи</h2><p id="withdrawCompareSubtitle">Сравнение по текущим курсам и спотовым комиссиям.</p></div></header>
         <div class="withdraw-compare-table-wrap">
           <table class="withdraw-compare-table">
-            <thead><tr><th>Биржа / актив</th><th>Курс продажи</th><th>Нужно продать</th><th>Спотовая комиссия</th><th>Баланс USDT</th></tr></thead>
+            <thead><tr><th>Биржа / пара</th><th>Курс</th><th>Нужно продать</th><th>Комиссия</th><th>Баланс</th></tr></thead>
             <tbody id="withdrawCompareBody"></tbody>
           </table>
         </div>
-        <p class="withdraw-footnote">Здесь рассчитывается только продажа актива и баланс USDT после спотовой комиссии. Комиссии вывода, перевода и сети не учитываются.</p>
+        <p class="withdraw-footnote">Учитывается только спотовая продажа и комиссия биржи. Комиссии вывода, перевода и сети не учитываются.</p>
       </section>
     </div>`;
 
@@ -925,47 +948,54 @@ function renderWithdrawalCalculators(snapshot){
   const renderResults=()=>{
     const amount=Math.max(0,Number($w("withdrawTarget")?.value)||0);
     state.amount=amount;
-    const source=state.asset==="ERUB"?"winance":state.venue;
-    const result=solve(state.asset,state.venue,state.mode,amount);
+    const result=solve(state.asset,state.venue,state.pair,state.mode,amount);
+    const source=result.source|| (state.asset==="ERUB"?"winance":state.venue);
     const venueName=source==="blackbit"?"BlackBit":source==="lbank"?"LBank":"Winance";
-    set("withdrawTargetLabel",state.mode==="reverse"?"Желаемый баланс USDT":"Количество для продажи");
-    set("withdrawInputUnit",state.mode==="reverse"?"USDT":state.asset);
-    set("withdrawOutputLabel",state.mode==="reverse"?"Необходимо продать":"Баланс USDT после продажи");
-    set("withdrawRateLabel",`Курс продажи · ${venueName}`);
+    const quote=result.quote||(state.asset==="ERUB"?pairMeta[state.pair].currency:"USDT");
+    const quoteDigits=quote==="RUB"?2:2;
+    set("withdrawTargetLabel",state.mode==="reverse"?`Желаемый баланс ${quote}`:"Количество для продажи");
+    set("withdrawInputUnit",state.mode==="reverse"?quote:state.asset);
+    set("withdrawOutputLabel",state.mode==="reverse"?"Необходимо продать":`Баланс ${quote} после продажи`);
+    set("withdrawRateLabel",`Курс продажи · ${state.asset==="ERUB"?pairMeta[state.pair].label:venueName}`);
     set("withdrawOutputValue",result.valid
-      ?(state.mode==="reverse"?`${fmt(result.quantity,8)} ${state.asset}`:`${fmt(result.balance,2)} USDT`)
+      ?(state.mode==="reverse"?`${fmt(result.quantity,8)} ${state.asset}`:`${fmt(result.balance,quoteDigits)} ${quote}`)
       :"Расчёт недоступен");
-    set("withdrawOutputRate",`${fmt(result.rate,6)} USDT / ${state.asset}`);
-    set("withdrawSaleProceeds",`${fmt(result.grossSale,8)} USDT`);
-    set("withdrawTradeFee",`${fmt(result.tradeFee,8)} USDT (${(result.feeRate*100).toLocaleString("ru-RU")}%)`);
-    set("withdrawFinalLabel","Баланс USDT после продажи");
-    set("withdrawFinalValue",`${fmt(state.mode==="reverse"?amount:result.balance,2)} USDT`);
+    set("withdrawOutputRate",`${fmt(result.rate,6)} ${quote} / ${state.asset}`);
+    set("withdrawSaleProceeds",`${fmt(result.grossSale,8)} ${quote}`);
+    set("withdrawTradeFee",`${fmt(result.tradeFee,8)} ${quote} (${(result.feeRate*100).toLocaleString("ru-RU")}%)`);
+    set("withdrawFinalLabel",`Баланс ${quote} после продажи`);
+    set("withdrawFinalValue",`${fmt(state.mode==="reverse"?amount:result.balance,quoteDigits)} ${quote}`);
     set("withdrawValidation",result.valid
       ?"Учтена только комиссия спотовой торговли. Комиссии вывода и перевода не вычитаются."
       :(result.reason||"Нет данных для расчёта. Проверьте сумму и актуальность курса."));
     const output=$w("withdrawOutputPanel");
     if(output){output.classList.toggle("is-invalid",!result.valid);output.classList.toggle("is-valid",result.valid);}
-    set("withdrawVenueNote",state.asset==="ERUB"
-      ?"ERUB продаётся на Winance. Спотовая комиссия — 0,2%. Комиссии вывода не учитываются."
-      :state.venue==="lbank"
-        ?"LBank используется только для спотовой продажи ECR. Комиссия — 0,1%. Комиссии вывода не учитываются."
-        :"BlackBit используется только для спотовой продажи ECR. Комиссия — 0,1%. Комиссии вывода не учитываются.");
+    set("withdrawVenueNote",state.venue==="lbank"
+      ?"LBank используется только для спотовой продажи ECR. Комиссия — 0,1%."
+      :"BlackBit используется только для спотовой продажи ECR. Комиссия — 0,1%.");
+    set("withdrawPairNote",state.pair==="erubRub"
+      ?"Продажа ERUB за RUB на Winance. Баланс рассчитывается в рублях."
+      :"Продажа ERUB за USDT на Winance. Баланс рассчитывается в USDT.");
     const venuePicker=$w("withdrawVenuePicker");
     if(venuePicker)venuePicker.style.display=state.asset==="ECR"?"flex":"none";
+    const pairPicker=$w("withdrawPairPicker");
+    if(pairPicker)pairPicker.style.display=state.asset==="ERUB"?"flex":"none";
 
     const compareRows=[
-      {label:"ECR · BlackBit",asset:"ECR",venue:"blackbit"},
-      {label:"ECR · LBank",asset:"ECR",venue:"lbank"},
-      {label:"ERUB · Winance",asset:"ERUB",venue:"winance"}
-    ];
+      {label:"ECR · BlackBit",asset:"ECR",venue:"blackbit",pair:"erubUsdt",quote:"USDT"},
+      {label:"ECR · LBank",asset:"ECR",venue:"lbank",pair:"erubUsdt",quote:"USDT"},
+      {label:"ERUB · USDT",asset:"ERUB",venue:"winance",pair:"erubUsdt",quote:"USDT"},
+      {label:"ERUB · RUB",asset:"ERUB",venue:"winance",pair:"erubRub",quote:"RUB"}
+    ].filter(item=>item.quote===quote);
     const compareHtml=compareRows.map(item=>{
-      const solved=solve(item.asset,item.venue,state.mode,amount);
-      const isSelected=item.asset===state.asset&&(item.asset==="ERUB"||item.venue===state.venue);
-      const feeLabel=solved.valid?`${fmt(solved.tradeFee,4)} USDT (${(solved.feeRate*100).toLocaleString("ru-RU")}%)`:"—";
-      const resultValue=solved.valid?`${fmt(state.mode==="reverse"?amount:solved.balance,2)} USDT`:"—";
+      const solved=solve(item.asset,item.venue,item.pair,state.mode,amount);
+      const isSelected=item.asset===state.asset&&(item.asset==="ERUB"?item.pair===state.pair:item.venue===state.venue);
+      const quoteUnit=solved.quote|| (item.asset==="ERUB"?pairMeta[item.pair].currency:"USDT");
+      const feeLabel=solved.valid?`${fmt(solved.tradeFee,4)} ${quoteUnit} (${(solved.feeRate*100).toLocaleString("ru-RU")}%)`:"—";
+      const resultValue=solved.valid?`${fmt(state.mode==="reverse"?amount:solved.balance,2)} ${quoteUnit}`:"—";
       return `<tr class="${isSelected?"is-selected":""}">
         <td><strong>${item.label}</strong></td>
-        <td>${fmt(solved.rate,6)}</td>
+        <td>${fmt(solved.rate,6)} ${quoteUnit}</td>
         <td>${solved.valid?fmt(solved.quantity,8)+" "+item.asset:"—"}</td>
         <td>${feeLabel}</td>
         <td>${resultValue}</td>
@@ -973,8 +1003,8 @@ function renderWithdrawalCalculators(snapshot){
     }).join("");
     if($w("withdrawCompareBody"))$w("withdrawCompareBody").innerHTML=compareHtml;
     set("withdrawCompareSubtitle",state.mode==="reverse"
-      ?`Сколько ECR или ERUB нужно продать, чтобы получить ${fmt(amount,2)} USDT после спотовой комиссии?`
-      :"Сравнение баланса USDT после продажи введённого количества монет.");
+      ?`Расчёт количества актива для получения ${fmt(amount,2)} ${quote}.`
+      :"Сравнение баланса после продажи введённого количества монет.");
     const compareCard=root.querySelector(".withdraw-compare-card");
     if(compareCard)compareCard.style.display=state.mode==="reverse"?"flex":"none";
   };
@@ -989,6 +1019,10 @@ function renderWithdrawalCalculators(snapshot){
   }));
   root.querySelectorAll("[data-withdraw-venue]").forEach(button=>button.addEventListener("click",()=>{
     state.venue=button.dataset.withdrawVenue;
+    renderWithdrawalCalculators(window.__lastMonitorSnapshot||snapshot);
+  }));
+  root.querySelectorAll("[data-withdraw-pair]").forEach(button=>button.addEventListener("click",()=>{
+    state.pair=button.dataset.withdrawPair;
     renderWithdrawalCalculators(window.__lastMonitorSnapshot||snapshot);
   }));
   $w("withdrawTarget")?.addEventListener("input",renderResults);
