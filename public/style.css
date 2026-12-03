@@ -4717,45 +4717,25 @@ footer{
 }
 
 
-/* LBank order book — deliberately shares BlackBit's column positions.
-   Desktop/tablet: price | ECR quantity | USDT total | order count.
-   Mobile: price + orders on row one, ECR + USDT on row two. */
+/* LBank order book: same row composition as BlackBit, without order-count field.
+   Desktop uses the three real data columns; mobile keeps price above the two values. */
 .lbank-book-layout .ub-head,
 .lbank-book-layout .ub-row {
-  grid-template-columns:
-    minmax(82px, .82fr)
-    minmax(0, 1.18fr)
-    minmax(0, 1fr)
-    minmax(48px, .52fr);
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.15fr) minmax(0, 1fr);
   column-gap: 8px;
 }
-.lbank-book-layout .ub-head > :nth-child(2),
-.lbank-book-layout .ub-head > :nth-child(3),
+.lbank-book-layout .ub-row > .ub-price { min-width: 0; }
 .lbank-book-layout .ub-row > .ub-quantity,
-.lbank-book-layout .ub-row > .ub-total,
-.lbank-book-layout .ub-row > .ub-orders {
-  min-width: 0;
-}
+.lbank-book-layout .ub-row > .ub-total { min-width: 0; }
 @media (max-width: 600px) {
   .lbank-book-layout .ub-row {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
     column-gap: 12px !important;
     row-gap: 7px !important;
-    justify-content: stretch;
   }
   .lbank-book-layout .ub-row > .ub-price {
-    grid-column: 1 !important;
+    grid-column: 1 / -1 !important;
     grid-row: 1 !important;
-    min-width: 0;
-  }
-  .lbank-book-layout .ub-row > .ub-orders {
-    display: flex !important;
-    grid-column: 2 !important;
-    grid-row: 1 !important;
-    justify-self: end;
-    align-items: flex-end !important;
-    text-align: right !important;
-    white-space: nowrap;
   }
   .lbank-book-layout .ub-row > .ub-quantity {
     grid-column: 1 !important;
@@ -4766,7 +4746,6 @@ footer{
   .lbank-book-layout .ub-row > .ub-total {
     grid-column: 2 !important;
     grid-row: 2 !important;
-    justify-self: stretch;
     align-items: flex-end !important;
     text-align: right !important;
   }

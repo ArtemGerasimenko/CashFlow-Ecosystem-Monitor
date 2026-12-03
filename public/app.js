@@ -369,7 +369,7 @@ function lbankView(source){
     <div><span>Максимум / минимум 24ч</span><strong>${num(d.high24h)} / ${num(d.low24h)} USDT</strong></div>
   </div>
   <p class="market-meta">Спотовая пара ECR/USDT · Стакан: до 100 уровней · Публичный API, без подключения торгового аккаунта.</p>
-  ${d.bids?.length&&d.asks?.length?unifiedBook(d.bids,d.asks,"USDT","ECR",num,true,num(d.lastRate)).replace('class="unified-book has-orders"','class="unified-book has-orders lbank-book-layout"'):'<section class="unified-book has-orders lbank-book-layout"><div class="ub-toolbar"><strong>Стакан заявок</strong><span class="ub-count">10 лучших уровней · BUY / SELL</span></div><p class="muted">Стакан LBank временно недоступен.</p></section>'}
+  ${d.bids?.length&&d.asks?.length?unifiedBook(d.bids,d.asks,"USDT","ECR",num,false,num(d.lastRate)).replace('class="unified-book no-orders"','class="unified-book no-orders lbank-book-layout"'):'<section class="unified-book no-orders lbank-book-layout"><div class="ub-toolbar"><strong>Стакан заявок</strong><span class="ub-count">10 лучших уровней · BUY / SELL</span></div><p class="muted">Стакан LBank временно недоступен.</p></section>'}
   ${candleTable}
   <p class="market-updated"><span class="updated-clock" aria-hidden="true">◷</span><span><b>Последнее обновление</b><strong>${esc(formatUpdatedAt(d.receivedAt||source.checkedAt))}</strong></span><a href="https://www.lbkpro.net/ru/trade/ecr_usdt" target="_blank" rel="noopener">Открыть торги ↗</a></p>`;
 }
