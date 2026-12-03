@@ -4829,114 +4829,78 @@ footer{
 }
 
 
-/* Winance: make each ERUB market panel visually match the BlackBit market card.
-   Flatten the extra parent card, then style each pair as a standalone market card.
-   Both pairs and all live data remain intact. */
-#winanceData {
-  box-sizing: border-box !important;
-  padding: 0 !important;
-  margin: 0 !important;
-  border: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-}
-#winanceData > .winance-market-card {
+/* Winance shared layout: order-book rows use the same common styles as BlackBit.
+   The Winance-specific grid is intentionally not overridden. */
+
+/* WINANCE FINAL PARITY: same outer width, card padding, section spacing and
+   order-book spacing as BlackBit. Keep two market panels, no extra nested inset. */
+#winanceData.card {
   display: block !important;
   box-sizing: border-box !important;
   width: 100% !important;
-  margin: 0 0 18px !important;
-  padding: 20px !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 0 var(--cf-gap) !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+#winanceData.card > .winance-market-card {
+  display: block !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 0 var(--cf-gap) !important;
+  padding: var(--cf-card-padding) !important;
   border: 1px solid var(--line) !important;
-  border-radius: 16px !important;
+  border-radius: var(--cf-card-radius) !important;
   background: var(--surface) !important;
   box-shadow: var(--shadow) !important;
 }
-#winanceData > .winance-market-card + .winance-market-card {
-  margin-top: 18px !important;
-  padding-top: 20px !important;
-  border-top: 1px solid var(--line) !important;
+#winanceData.card > .winance-market-card:last-of-type {
+  margin-bottom: 0 !important;
 }
-#winanceData > .winance-market-card > .market-head {
-  display: grid !important;
-  grid-template-columns: minmax(0,1fr) auto !important;
-  align-items: center !important;
-  column-gap: 16px !important;
-  min-height: 68px !important;
-  margin: 0 0 16px !important;
-  padding: 0 0 14px !important;
-  border-bottom: 1px solid var(--line) !important;
-}
-#winanceData > .winance-market-card > .market-head > div {
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: flex-start !important;
-  justify-content: center !important;
-  gap: 5px !important;
-  min-width: 0 !important;
-  margin: 0 !important;
+#winanceData.card > .winance-market-card > .market-head {
+  margin: 0 0 12px !important;
   padding: 0 !important;
+  border: 0 !important;
+  min-height: 0 !important;
 }
-#winanceData > .winance-market-card > .market-head .eyebrow,
-#winanceData > .winance-market-card > .market-head h2 {
-  display: block !important;
-  margin: 0 !important;
-  padding: 0 !important;
-}
-#winanceData > .winance-market-card > .market-head .live-pill {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  align-self: center !important;
-  margin: 0 !important;
-  min-height: 30px !important;
-  white-space: nowrap !important;
-}
-#winanceData > .winance-market-card > .bb-summary {
-  margin: 14px 0 !important;
-}
-#winanceData > .winance-market-card > .unified-book,
-#winanceData > .winance-market-card > .candle-panel {
+#winanceData.card > .winance-market-card > .bb-summary {
   width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,170px),1fr)) !important;
+  gap: var(--cf-gap) !important;
+  margin: 12px 0 !important;
+}
+#winanceData.card > .winance-market-card > .market-meta {
+  margin: 9px 0 12px !important;
+}
+#winanceData.card > .winance-market-card > .unified-book,
+#winanceData.card > .winance-market-card > .candle-panel {
+  width: 100% !important;
+  max-width: 100% !important;
   box-sizing: border-box !important;
 }
-#winanceData .winance-book-layout .ub-head,
-#winanceData .winance-book-layout .ub-row {
-  grid-template-columns: minmax(88px,1fr) minmax(0,1.35fr) minmax(0,1.12fr) minmax(58px,.58fr) !important;
-  gap: 7px !important;
-}
-#winanceData .winance-book-layout .ub-head span,
-#winanceData .winance-book-layout .ub-row > * {
-  min-width: 0 !important;
+#winanceData.card > .winance-market-card > .market-updated {
+  margin: 9px 0 0 !important;
 }
 @media (max-width: 650px) {
-  #winanceData > .winance-market-card {
-    margin: 0 0 16px !important;
-    padding: 15px !important;
-    border-radius: 15px !important;
+  #winanceData.card {
+    margin: 0 0 var(--cf-gap) !important;
   }
-  #winanceData > .winance-market-card + .winance-market-card {
-    margin-top: 16px !important;
-    padding-top: 15px !important;
+  #winanceData.card > .winance-market-card {
+    padding: var(--cf-card-padding) !important;
+    margin: 0 0 var(--cf-gap) !important;
+    border-radius: var(--cf-card-radius) !important;
   }
-  #winanceData > .winance-market-card > .market-head {
-    min-height: 60px !important;
-    margin-bottom: 13px !important;
-    padding-bottom: 11px !important;
-    column-gap: 10px !important;
-  }
-  #winanceData > .winance-market-card > .market-head .live-pill {
-    min-height: 27px !important;
-  }
-  #winanceData .winance-book-layout .ub-head,
-  #winanceData .winance-book-layout .ub-row {
-    grid-template-columns: minmax(82px,.95fr) minmax(0,1.3fr) minmax(0,1.08fr) minmax(52px,.58fr) !important;
-    gap: 5px !important;
-  }
-}
-@media (max-width: 380px) {
-  #winanceData .winance-book-layout .ub-head,
-  #winanceData .winance-book-layout .ub-row {
-    grid-template-columns: minmax(66px,.8fr) minmax(0,1.1fr) minmax(0,.9fr) minmax(38px,.45fr) !important;
-    gap: 4px !important;
+  #winanceData.card > .winance-market-card > .bb-summary {
+    grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+    gap: var(--cf-gap) !important;
   }
 }
