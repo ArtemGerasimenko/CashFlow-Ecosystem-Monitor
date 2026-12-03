@@ -1,9 +1,9 @@
-const CACHE_NAME = 'cashflow-sale-compare-get-column-v8';
+const CACHE_NAME = 'cashflow-sale-compare-three-columns-v9';
 const APP_SHELL = [
   '/',
   '/index.html',
-  '/style.css?v=20261203-sale-compare-visible-v5',
-  '/app.js?v=20261203-sale-compare-get-column-v8',
+  '/style.css?v=20261203-sale-compare-three-columns-v9',
+  '/app.js?v=20261203-sale-compare-three-columns-v9',
   '/app-install.js?v=20261202-v17',
   '/manifest.webmanifest',
   '/icons/icon-192.png',
