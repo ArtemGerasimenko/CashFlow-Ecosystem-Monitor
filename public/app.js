@@ -582,12 +582,11 @@ function updateEcrComparisonAmount(input){
 }
 
 function captureErubInputsFromDom(){
-  const values=window.__erubInputValues||(window.__erubInputValues={convert:"",buyUsdt:"",buyRub:"",winanceErub:"",winanceUsdt:"",winanceRub:"",comparePurchase:"1000"});
+  const values=window.__erubInputValues||(window.__erubInputValues={convert:"",buyUsdt:"",buyRub:"",winanceUsdt:"",winanceRub:"",comparePurchase:"1000"});
   const fields=[
     ["erubConvertAmount","convert"],
     ["erubBuyUsdt","buyUsdt"],
     ["erubBuyRub","buyRub"],
-    ["winanceBuyErub","winanceErub"],
     ["winanceBudgetUsdt","winanceUsdt"],
     ["winanceBudgetRub","winanceRub"],
     ["erubComparePurchaseAmount","comparePurchase"]
@@ -608,7 +607,7 @@ function erubView(source, winanceSource){
   }
   const d=source.data||{};
   window.__erubLatest=source;
-  const erubInputs=window.__erubInputValues||(window.__erubInputValues={convert:"",buyUsdt:"",buyRub:"",winanceErub:"",winanceUsdt:"",winanceRub:"",comparePurchase:"1000"});
+  const erubInputs=window.__erubInputValues||(window.__erubInputValues={convert:"",buyUsdt:"",buyRub:"",winanceUsdt:"",winanceRub:"",comparePurchase:"1000"});
   const fmt=(v,n=8)=>v===null||v===undefined||v===""||!Number.isFinite(Number(v))?"—":Number(v).toLocaleString("ru-RU",{maximumFractionDigits:n});
   const fmtRate=v=>v===null||v===undefined||v===""||!Number.isFinite(Number(v))?"—":Number(v).toLocaleString("ru-RU",{minimumFractionDigits:8,maximumFractionDigits:8});
   const rate=(from,to)=> (d.rates||[]).find(x=>x.from===from&&x.to===to&&Number(x.rate)>0);
@@ -704,47 +703,32 @@ function erubView(source, winanceSource){
       <div class="erub-calc-result"><span>Базовое начисление</span><strong id="erubBaseRub">— ERUB</strong><span>Бонус +10%</span><strong id="erubBonusRub" class="bonus-value">— ERUB</strong><span>Всего на баланс</span><strong id="erubTotalRub">— ERUB</strong></div>
     </div></section>
     <section class="erub-purchase-section erub-calculator-panel winance-purchase-calculator">
-      <div class="erub-section-heading"><span>06</span><div><h3>Покупка ERUB на Winance</h3><p>Введи количество ERUB, чтобы рассчитать стоимость покупки в USDT и RUB с учётом комиссии 0,2%.</p></div></div>
+      <div class="erub-section-heading"><span>06</span><div><h3>Покупка ERUB за USDT · Winance</h3><p>Введи бюджет в USDT, чтобы рассчитать количество ERUB по текущему ASK с учётом комиссии 0,2%.</p></div></div>
       <div class="erub-calculator">
-        <label>Количество ERUB
-          <input id="winanceBuyErub" type="number" min="0" step="any" inputmode="decimal" value="${esc(erubInputs.winanceErub||"")}" placeholder="Например, 1000">
-        </label>
-        <div class="erub-calc-result winance-calc-result">
-          <div><span>Стоимость по ASK · USDT</span><strong id="winanceErubBaseUsdt">— USDT</strong></div>
-          <div><span>Комиссия 0,2% · USDT</span><strong id="winanceErubFeeUsdt">— USDT</strong></div>
-          <div><span>Итого к оплате</span><strong id="winanceErubTotalUsdt">— USDT</strong></div>
-          <div><span>Итого к оплате · RUB</span><strong id="winanceErubTotalRub">— RUB</strong></div>
-        </div>
-      </div>
-      <p class="muted">Актуальные ASK: ERUB/USDT — ${winUsdtAsk>0?fmtRate(winUsdtAsk)+" USDT":"нет данных"} · ERUB/RUB — ${winRubAsk>0?fmt(winRubAsk,2)+" RUB":"нет данных"}. Комиссия оплачивается дополнительно в валюте пары.</p>
-    </section>
-    <section class="erub-purchase-section erub-calculator-panel winance-purchase-calculator">
-      <div class="erub-section-heading"><span>07</span><div><h3>Покупка ERUB за USDT</h3><p>Введи бюджет в USDT, чтобы узнать, сколько ERUB поступит на баланс после комиссии.</p></div></div>
-      <div class="erub-calculator">
-        <label>Сумма в USDT
+        <label>Сумма покупки в USDT
           <input id="winanceBudgetUsdt" type="number" min="0" step="any" inputmode="decimal" value="${esc(erubInputs.winanceUsdt||"")}" placeholder="Например, 100">
         </label>
         <div class="erub-calc-result winance-calc-result">
-          <div><span>Количество ERUB по ASK</span><strong id="winanceUsdtNetErub">— ERUB</strong></div>
-          <div><span>Комиссия 0,2%</span><strong id="winanceUsdtFee">— USDT</strong></div>
-          <div><span>Всего потрачено</span><strong id="winanceUsdtTotal">— USDT</strong></div>
+          <span>Количество ERUB после покупки</span><strong id="winanceUsdtNetErub">— ERUB</strong>
+          <span>Комиссия 0,2%</span><strong id="winanceUsdtFee">— USDT</strong>
+          <span>Всего потрачено</span><strong id="winanceUsdtTotal">— USDT</strong>
         </div>
       </div>
-      <p class="muted">Используется лучшая цена ASK пары ERUB/USDT. Комиссия 0,2% включена в указанный бюджет.</p>
+      <p class="muted">Используется текущая цена ASK пары ERUB/USDT. Комиссия 0,2% включена в указанный бюджет. Bounty не применяется.</p>
     </section>
     <section class="erub-purchase-section erub-calculator-panel winance-purchase-calculator">
-      <div class="erub-section-heading"><span>08</span><div><h3>Покупка ERUB за RUB</h3><p>Введи бюджет в RUB, чтобы узнать, сколько ERUB поступит на баланс после комиссии.</p></div></div>
+      <div class="erub-section-heading"><span>07</span><div><h3>Покупка ERUB за RUB · Winance</h3><p>Введи бюджет в RUB, чтобы рассчитать количество ERUB по текущему ASK с учётом комиссии 0,2%.</p></div></div>
       <div class="erub-calculator">
-        <label>Сумма в RUB
+        <label>Сумма покупки в RUB
           <input id="winanceBudgetRub" type="number" min="0" step="any" inputmode="decimal" value="${esc(erubInputs.winanceRub||"")}" placeholder="Например, 10000">
         </label>
         <div class="erub-calc-result winance-calc-result">
-          <div><span>Количество ERUB по ASK</span><strong id="winanceRubNetErub">— ERUB</strong></div>
-          <div><span>Комиссия 0,2%</span><strong id="winanceRubFee">— RUB</strong></div>
-          <div><span>Всего потрачено</span><strong id="winanceRubTotal">— RUB</strong></div>
+          <span>Количество ERUB после покупки</span><strong id="winanceRubNetErub">— ERUB</strong>
+          <span>Комиссия 0,2%</span><strong id="winanceRubFee">— RUB</strong>
+          <span>Всего потрачено</span><strong id="winanceRubTotal">— RUB</strong>
         </div>
       </div>
-      <p class="muted">Используется лучшая цена ASK пары ERUB/RUB. Комиссия 0,2% включена в указанный бюджет. Bounty +10% не применяется к Winance.</p>
+      <p class="muted">Используется текущая цена ASK пары ERUB/RUB. Комиссия 0,2% включена в указанный бюджет. Bounty не применяется.</p>
     </section>
     <p class="market-updated">${updatedAtMarkup(d.receivedAt||source.checkedAt)} <span class="updated-version">Версия курса: ${esc((d.rates||[]).map(x=>x.version).filter(Boolean).sort().at(-1)??"—")}</span></p>
     <p class="muted">Bounty рассчитывается как 10% от суммы ERUB, полученной по базовому курсу: итоговое зачисление = базовое начисление × 1,10. Фактические правила начисления и ограничения программы должны соответствовать условиям сайта.</p>`;
@@ -1265,26 +1249,12 @@ function updateWinancePurchaseCalculator(){
   const askUsdt=Number(books.erubUsdt?.bestAsk);
   const askRub=Number(books.erubRub?.bestAsk);
   const feeRate=0.002;
-  const desired=Math.max(0,Number($("winanceBuyErub")?.value)||0);
   const budgetUsdt=Math.max(0,Number($("winanceBudgetUsdt")?.value)||0);
   const budgetRub=Math.max(0,Number($("winanceBudgetRub")?.value)||0);
   const set=(id,value)=>{const el=$(id);if(el)el.textContent=value;};
   const fmtWin=(value,decimals,unit)=>Number.isFinite(value)
     ? value.toLocaleString("ru-RU",{minimumFractionDigits:decimals,maximumFractionDigits:decimals})+" "+unit
     : "— "+unit;
-  // Fee is paid additionally in the quote currency (USDT or RUB), not deducted from ERUB.
-  if(askUsdt>0&&desired>0){
-    const base=desired*askUsdt,fee=base*feeRate;
-    set("winanceErubBaseUsdt",fmtWin(base,8,"USDT"));
-    set("winanceErubFeeUsdt",fmtWin(fee,8,"USDT"));
-    set("winanceErubTotalUsdt",fmtWin(base+fee,8,"USDT"));
-  }else{
-    set("winanceErubBaseUsdt","— USDT");set("winanceErubFeeUsdt","— USDT");set("winanceErubTotalUsdt","— USDT");
-  }
-  if(askRub>0&&desired>0){
-    const base=desired*askRub,fee=base*feeRate;
-    set("winanceErubTotalRub",fmtWin(base+fee,2,"RUB"));
-  }else set("winanceErubTotalRub","— RUB");
   if(askUsdt>0&&budgetUsdt>0){
     const base=budgetUsdt/(1+feeRate),fee=budgetUsdt-base,qty=base/askUsdt;
     set("winanceUsdtNetErub",fmtWin(qty,8,"ERUB"));set("winanceUsdtFee",fmtWin(fee,8,"USDT"));set("winanceUsdtTotal",fmtWin(budgetUsdt,8,"USDT"));
@@ -1322,11 +1292,10 @@ function updateErubConverter(usdtRate,rubRate){
 }
 function saveErubInputValue(target){
   if(!target?.id) return;
-  const values=window.__erubInputValues||(window.__erubInputValues={convert:"",buyUsdt:"",buyRub:"",winanceErub:"",winanceUsdt:"",winanceRub:"",comparePurchase:"1000"});
+  const values=window.__erubInputValues||(window.__erubInputValues={convert:"",buyUsdt:"",buyRub:"",winanceUsdt:"",winanceRub:"",comparePurchase:"1000"});
   if(target.id==="erubConvertAmount") values.convert=target.value;
   if(target.id==="erubBuyUsdt") values.buyUsdt=target.value;
   if(target.id==="erubBuyRub") values.buyRub=target.value;
-  if(target.id==="winanceBuyErub") values.winanceErub=target.value;
   if(target.id==="winanceBudgetUsdt") values.winanceUsdt=target.value;
   if(target.id==="winanceBudgetRub") values.winanceRub=target.value;
   if(target.id==="erubComparePurchaseAmount") values.comparePurchase=target.value;
@@ -1339,7 +1308,7 @@ document.addEventListener("input",event=>{
   if(event.target?.id==="erubBuyRub") bindErubCalculator();
   if(event.target?.id==="erubConvertAmount") bindErubCalculator();
   if(event.target?.id==="erubComparePurchaseAmount") updateErubPurchaseCostComparison();
-  if(["winanceBuyErub","winanceBudgetUsdt","winanceBudgetRub"].includes(event.target?.id)) updateWinancePurchaseCalculator();
+  if(["winanceBudgetUsdt","winanceBudgetRub"].includes(event.target?.id)) updateWinancePurchaseCalculator();
 });
 document.addEventListener("change",event=>saveErubInputValue(event.target));
 document.addEventListener("focusout",event=>saveErubInputValue(event.target),true);

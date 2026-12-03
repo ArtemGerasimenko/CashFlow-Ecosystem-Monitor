@@ -5783,3 +5783,31 @@ footer{
     grid-template-columns:minmax(0,1fr)!important;
   }
 }
+
+
+/* Winance budget calculators mirror the two-column input/result layout of section 05. */
+#erubData .winance-purchase-calculator .erub-calculator{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+  gap:12px!important;
+}
+#erubData .winance-purchase-calculator .winance-calc-result{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto!important;
+  align-content:center!important;
+  gap:9px 12px!important;
+}
+#erubData .winance-purchase-calculator .winance-calc-result>span{
+  display:block!important;
+  min-width:0!important;
+}
+#erubData .winance-purchase-calculator .winance-calc-result>strong{
+  display:block!important;
+  min-width:0!important;
+  text-align:right!important;
+}
+@media(max-width:620px){
+  #erubData .winance-purchase-calculator .erub-calculator{
+    grid-template-columns:minmax(0,1fr)!important;
+  }
+}
