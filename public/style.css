@@ -4904,3 +4904,123 @@ footer{
     gap: var(--cf-gap) !important;
   }
 }
+
+
+/* FINAL MARKET TYPOGRAPHY BASELINE
+   Keep every exchange pair on the same LBank-approved type scale. */
+:is(#blackbitData,#lbankData,#winanceData) .market-head .eyebrow{
+  font-size:11px!important;
+  line-height:1.35!important;
+  letter-spacing:.075em!important;
+}
+:is(#blackbitData,#lbankData,#winanceData) .market-head h2{
+  font-size:clamp(19px,1.7vw,22px)!important;
+  line-height:1.22!important;
+  font-weight:780!important;
+}
+:is(#blackbitData,#lbankData,#winanceData) .live-pill{
+  font-size:11px!important;
+  line-height:1.2!important;
+}
+:is(#blackbitData,#lbankData,#winanceData) .bb-summary{
+  gap:9px!important;
+}
+:is(#blackbitData,#lbankData,#winanceData) .bb-summary>div{
+  padding:11px 12px!important;
+}
+:is(#blackbitData,#lbankData,#winanceData) .bb-summary span,
+:is(#blackbitData,#lbankData,#winanceData) .bb-summary small{
+  font-size:11px!important;
+  line-height:1.4!important;
+}
+:is(#blackbitData,#lbankData,#winanceData) .bb-summary strong{
+  font-size:clamp(15px,1.5vw,19px)!important;
+  line-height:1.3!important;
+  font-weight:780!important;
+}
+:is(#blackbitData,#lbankData,#winanceData) .market-meta{
+  font-size:12px!important;
+  line-height:1.45!important;
+}
+:is(#blackbitData,#lbankData,#winanceData) .ub-toolbar strong{
+  font-size:16px!important;
+  line-height:1.3!important;
+}
+:is(#blackbitData,#lbankData,#winanceData) .ub-count,
+:is(#blackbitData,#lbankData,#winanceData) .ub-head{
+  font-size:11px!important;
+  line-height:1.35!important;
+}
+:is(#blackbitData,#lbankData,#winanceData) .ub-row{
+  font-size:12px!important;
+  line-height:1.35!important;
+}
+:is(#blackbitData,#lbankData,#winanceData) .ub-row strong{
+  font-size:12px!important;
+  line-height:1.3!important;
+}
+:is(#blackbitData,#lbankData,#winanceData) .ub-row span{
+  font-size:11px!important;
+  line-height:1.35!important;
+}
+:is(#blackbitData,#lbankData,#winanceData) .ub-row small{
+  font-size:10px!important;
+  line-height:1.3!important;
+}
+:is(#blackbitData,#lbankData,#winanceData) .market-updated{
+  font-size:11px!important;
+  line-height:1.4!important;
+}
+:is(#blackbitData,#lbankData,#winanceData) .market-updated b{
+  font-size:11px!important;
+}
+:is(#blackbitData,#lbankData,#winanceData) .market-updated strong{
+  font-size:12px!important;
+  line-height:1.35!important;
+}
+@media(max-width:650px){
+  :is(#blackbitData,#lbankData,#winanceData) .bb-summary{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:8px!important;
+  }
+  :is(#blackbitData,#lbankData,#winanceData) .bb-summary>div{
+    padding:10px!important;
+  }
+  :is(#blackbitData,#lbankData,#winanceData) .bb-summary span,
+  :is(#blackbitData,#lbankData,#winanceData) .bb-summary small{
+    font-size:10px!important;
+  }
+  :is(#blackbitData,#lbankData,#winanceData) .bb-summary strong{
+    font-size:15px!important;
+    line-height:1.3!important;
+  }
+  :is(#blackbitData,#lbankData,#winanceData) .market-head h2{
+    font-size:22px!important;
+  }
+  :is(#blackbitData,#lbankData,#winanceData) .ub-toolbar strong{
+    font-size:16px!important;
+  }
+  :is(#blackbitData,#lbankData,#winanceData) .ub-row{
+    font-size:12px!important;
+  }
+  :is(#blackbitData,#lbankData,#winanceData) .ub-row strong{
+    font-size:14px!important;
+  }
+  :is(#blackbitData,#lbankData,#winanceData) .ub-row span{
+    font-size:11px!important;
+  }
+  :is(#blackbitData,#lbankData,#winanceData) .ub-row small{
+    font-size:10px!important;
+  }
+}
+@media(max-width:380px){
+  :is(#blackbitData,#lbankData,#winanceData) .bb-summary strong{
+    font-size:14px!important;
+  }
+  :is(#blackbitData,#lbankData,#winanceData) .ub-row strong{
+    font-size:13px!important;
+  }
+  :is(#blackbitData,#lbankData,#winanceData) .ub-row span{
+    font-size:10px!important;
+  }
+}

@@ -386,6 +386,8 @@ function winanceView(source){
   };
   const market=(key,pairName,unit)=>{
     const pair=key==="erubUsdt"?pairs.erubUsdt:pairs.erubRub;
+    // Winance's public currency-pairs endpoint provides the pair ID used by its market UI.
+    const tradeUrl=pair?.id?`https://winance.exchange/?currency_pair=${encodeURIComponent(pair.id)}`:"https://winance.exchange/";
     const book=books[key]||{};
     const spread=book.ok?Number(book.bestAsk)-Number(book.bestBid):null;
     const spreadPct=spread!==null&&Number(book.bestBid)>0?spread/Number(book.bestBid)*100:null;
@@ -405,7 +407,7 @@ function winanceView(source){
       <p class="market-meta">${bookMeta}</p>
       ${book?.ok?unifiedBook(book.bids,book.asks,unit,"ERUB",fmt,true,pair?.rate):`<section class="unified-book"><div class="ub-toolbar"><strong>Стакан заявок</strong><span class="ub-count">Нет данных</span></div><p class="muted">Стакан недоступен: ${esc(book?.message||"Публичный стакан пока не получен")}</p></section>`}
       ${candles(d.dailyHistory?.[key],unit,key,pairName)}
-      <p class="market-updated"><span class="updated-clock" aria-hidden="true">◷</span><span><b>Последнее обновление</b><strong>${esc(formatUpdatedAt(d.receivedAt||source.checkedAt))}</strong></span><a href="https://winance.exchange/" target="_blank" rel="noopener noreferrer">Открыть торги ↗</a></p>
+      <p class="market-updated"><span class="updated-clock" aria-hidden="true">◷</span><span><b>Последнее обновление</b><strong>${esc(formatUpdatedAt(d.receivedAt||source.checkedAt))}</strong></span><a href="${tradeUrl}" target="_blank" rel="noopener noreferrer" aria-label="Открыть торги ${esc(pairName)}">Открыть торги ↗</a></p>
     </section>`;
   };
   return `${market("erubUsdt","ERUB / USDT","USDT")}${market("erubRub","ERUB / RUB","RUB")}
