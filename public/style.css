@@ -4717,99 +4717,55 @@ footer{
 }
 
 
-/* LBank mobile: compact order rows and remove unused horizontal space.
-   Keep the two data columns grouped on the left instead of stretching them
-   across the full card width. */
-@media (max-width: 600px) {
-  .lbank-book-layout .ub-row {
-    grid-template-columns: minmax(0, 145px) minmax(0, 145px) !important;
-    justify-content: start !important;
-    column-gap: 12px !important;
-    row-gap: 6px !important;
-    min-height: 0 !important;
-    padding: 9px 8px !important;
-  }
-  .lbank-book-layout .ub-row > .ub-price {
-    grid-column: 1 / -1;
-    margin-bottom: 1px;
-  }
-  .lbank-book-layout .ub-row > .ub-quantity,
-  .lbank-book-layout .ub-row > .ub-total {
-    min-width: 0;
-    overflow-wrap: anywhere;
-  }
+/* LBank order book — deliberately shares BlackBit's column positions.
+   Desktop/tablet: price | ECR quantity | USDT total | order count.
+   Mobile: price + orders on row one, ECR + USDT on row two. */
+.lbank-book-layout .ub-head,
+.lbank-book-layout .ub-row {
+  grid-template-columns:
+    minmax(82px, .82fr)
+    minmax(0, 1.18fr)
+    minmax(0, 1fr)
+    minmax(48px, .52fr);
+  column-gap: 8px;
 }
-@media (max-width: 360px) {
-  .lbank-book-layout .ub-row {
-    grid-template-columns: minmax(0, 128px) minmax(0, 128px) !important;
-    column-gap: 8px !important;
-  }
+.lbank-book-layout .ub-head > :nth-child(2),
+.lbank-book-layout .ub-head > :nth-child(3),
+.lbank-book-layout .ub-row > .ub-quantity,
+.lbank-book-layout .ub-row > .ub-total,
+.lbank-book-layout .ub-row > .ub-orders {
+  min-width: 0;
 }
-
-
-/* LBank mobile correction: keep compact rows, align the USDT total to the
-   right edge of the order-book card. */
 @media (max-width: 600px) {
   .lbank-book-layout .ub-row {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
-    justify-content: stretch !important;
     column-gap: 12px !important;
+    row-gap: 7px !important;
+    justify-content: stretch;
   }
-  .lbank-book-layout .ub-row > .ub-quantity {
-    grid-column: 1;
-    align-items: flex-start !important;
-    text-align: left !important;
+  .lbank-book-layout .ub-row > .ub-price {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    min-width: 0;
   }
-  .lbank-book-layout .ub-row > .ub-total {
-    grid-column: 2;
+  .lbank-book-layout .ub-row > .ub-orders {
+    display: flex !important;
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    justify-self: end;
     align-items: flex-end !important;
     text-align: right !important;
-    justify-self: stretch;
-  }
-  .lbank-book-layout .ub-row > .ub-total::before {
-    align-self: flex-end;
-    text-align: right;
-  }
-}
-
-
-/* LBank desktop alignment: use the same four-column grid geometry as
-   BlackBit. LBank has no public order-count field, so its fourth column
-   remains intentionally empty and the USDT total aligns with BlackBit. */
-@media (min-width: 601px) {
-  .lbank-book-layout .ub-head,
-  .lbank-book-layout .ub-row {
-    grid-template-columns:
-      minmax(82px, .82fr)
-      minmax(0, 1.18fr)
-      minmax(0, 1fr)
-      minmax(48px, .52fr) !important;
-    column-gap: 8px !important;
-  }
-}
-
-
-/* LBank responsive alignment across phones, tablets and desktop:
-   keep quantity on the left and the USDT total anchored to the right,
-   matching the shared BlackBit column rhythm at every viewport. */
-@media (max-width: 600px) {
-  .lbank-book-layout .ub-row {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
-    justify-content: stretch !important;
-    width: 100%;
-    box-sizing: border-box;
-  }
-  .lbank-book-layout .ub-row > .ub-price {
-    grid-column: 1 / -1;
+    white-space: nowrap;
   }
   .lbank-book-layout .ub-row > .ub-quantity {
-    grid-column: 1;
-    justify-self: start;
+    grid-column: 1 !important;
+    grid-row: 2 !important;
     align-items: flex-start !important;
     text-align: left !important;
   }
   .lbank-book-layout .ub-row > .ub-total {
-    grid-column: 2;
+    grid-column: 2 !important;
+    grid-row: 2 !important;
     justify-self: stretch;
     align-items: flex-end !important;
     text-align: right !important;
