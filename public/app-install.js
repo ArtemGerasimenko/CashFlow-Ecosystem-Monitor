@@ -9,7 +9,10 @@ function isInstalled() {
 }
 function updateInstallButton() {
   if (!installButton) return;
-  installButton.hidden = isInstalled() || !deferredInstallPrompt;
+  // Keep the install entry visible on mobile and desktop. If the browser
+  // has not exposed the native install prompt yet, the click handler explains
+  // how to install from the browser menu instead of hiding the control.
+  installButton.hidden = isInstalled();
 }
 function applyTheme(theme, persist = false) {
   const selected = theme === 'light' ? 'light' : 'dark';
@@ -42,7 +45,11 @@ window.addEventListener('appinstalled', () => {
   updateInstallButton();
 });
 installButton?.addEventListener('click', async () => {
-  if (!deferredInstallPrompt) return;
+  if (!deferredInstallPrompt) {
+    const message = 'Чтобы установить CashFlow Monitor, откройте меню браузера (⋮) и выберите «Установить приложение» или «Добавить на главный экран». Если такого пункта нет, откройте сайт через Chrome и повторите попытку.';
+    window.alert(message);
+    return;
+  }
   deferredInstallPrompt.prompt();
   await deferredInstallPrompt.userChoice;
   deferredInstallPrompt = null;
