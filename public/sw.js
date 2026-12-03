@@ -1,9 +1,9 @@
-const CACHE_NAME = 'cashflow-sale-compare-three-columns-v9';
+const CACHE_NAME = 'cashflow-full-site-adaptation-v1';
 const APP_SHELL = [
   '/',
   '/index.html',
-  '/style.css?v=20261203-sale-compare-three-columns-v9',
-  '/app.js?v=20261203-sale-compare-three-columns-v9',
+  '/style.css?v=20261203-full-site-adaptation-v1',
+  '/app.js?v=20261203-full-site-adaptation-v1',
   '/app-install.js?v=20261202-v17',
   '/manifest.webmanifest',
   '/icons/icon-192.png',
