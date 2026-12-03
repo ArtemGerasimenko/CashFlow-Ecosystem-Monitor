@@ -5956,3 +5956,54 @@ footer{
 #erubData .erub-platform-converter .erub-platform-line{grid-template-columns:minmax(0,1fr) minmax(0,auto)!important;align-items:center!important;}
 #erubData .erub-platform-converter .erub-platform-line strong{white-space:nowrap!important;font-variant-numeric:tabular-nums!important;}
 #erubData .erub-platform-converter .erub-platform-line em:empty{display:none!important;}
+
+/* Winance purchase blocks 07/08: exactly two aligned result rows; commission stays internal. */
+#erubData .winance-purchase-calculator .winance-calc-result{
+  display:flex!important;
+  flex-direction:column!important;
+  gap:0!important;
+  min-width:0!important;
+  padding:14px 16px!important;
+}
+#erubData .winance-purchase-calculator .winance-calc-result>div{
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  width:100%!important;
+  min-width:0!important;
+  gap:12px!important;
+  padding:8px 0!important;
+}
+#erubData .winance-purchase-calculator .winance-calc-result span{
+  flex:1 1 auto!important;
+  min-width:0!important;
+  width:auto!important;
+  overflow-wrap:normal!important;
+  word-break:normal!important;
+  white-space:normal!important;
+}
+#erubData .winance-purchase-calculator .winance-calc-result strong{
+  flex:0 0 auto!important;
+  width:auto!important;
+  max-width:58%!important;
+  white-space:nowrap!important;
+  overflow-wrap:normal!important;
+  word-break:normal!important;
+  text-align:right!important;
+  font-variant-numeric:tabular-nums!important;
+}
+
+/* ERUB comparison: highlight only the result values, without verdict captions below. */
+#erubData .erub-platform-converter .erub-platform-line strong.is-better{color:var(--green)!important;}
+#erubData .erub-platform-converter .erub-platform-line strong.is-worse{color:var(--red)!important;}
+
+/* ECR purchase converter: visibly mark the better result green and the worse red. */
+#ecrCompareData .ecr-converter-results strong.is-better,
+#ecrCompareData .ecr-converter-results strong.is-better.is-better{
+  color:#65d6a5!important;
+}
+#ecrCompareData .ecr-converter-results strong.is-worse,
+#ecrCompareData .ecr-converter-results strong.is-worse.is-worse{
+  color:#f07883!important;
+}
