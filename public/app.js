@@ -358,7 +358,7 @@ function lbankView(source){
   const cached=candleDataCache.get(`${candleKey("lbank","ecrUsdt")}:${selected}`);
   const candles=Array.isArray(cached)?cached:[];
   const candleTable=candlePanel("lbank","ecrUsdt","ECR/USDT",900,candles,"История загрузится после открытия раздела");
-  return `<div class="market-head"><div><div class="eyebrow">ПУБЛИЧНЫЕ ДАННЫЕ LBANK · SPOT</div><h2>ECR / USDT</h2></div><span class="live-pill">● LIVE</span></div>
+  return `<div class="lbank-market-card"><div class="market-head"><div><div class="eyebrow">ПУБЛИЧНЫЕ ДАННЫЕ LBANK · SPOT</div><h2>ECR / USDT</h2></div><span class="live-pill">● LIVE</span></div>
   <div class="bb-summary">
     <div><span>Последняя цена</span><strong>${num(d.lastRate)} USDT</strong></div>
     <div><span>Лучшая покупка</span><strong class="bid-label">${num(d.bestBid)} USDT</strong></div>
@@ -371,7 +371,7 @@ function lbankView(source){
   <p class="market-meta">Спотовая пара ECR/USDT · Стакан: до 100 уровней · Публичный API, без подключения торгового аккаунта.</p>
   ${d.bids?.length&&d.asks?.length?unifiedBook(d.bids,d.asks,"USDT","ECR",num,true,num(d.lastRate)):'<section class="unified-book"><div class="ub-toolbar"><strong>Стакан заявок</strong><span class="ub-count">Нет данных</span></div><p class="muted">Стакан LBank временно недоступен.</p></section>'}
   ${candleTable}
-  <p class="market-updated"><span class="updated-clock" aria-hidden="true">◷</span><span><b>Последнее обновление</b><strong>${esc(formatUpdatedAt(d.receivedAt||source.checkedAt))}</strong></span><a href="https://www.lbkpro.net/ru/trade/ecr_usdt" target="_blank" rel="noopener">Открыть торги ↗</a></p>`;
+  <p class="market-updated"><span class="updated-clock" aria-hidden="true">◷</span><span><b>Последнее обновление</b><strong>${esc(formatUpdatedAt(d.receivedAt||source.checkedAt))}</strong></span><a href="https://www.lbkpro.net/ru/trade/ecr_usdt" target="_blank" rel="noopener">Открыть торги ↗</a></p></div>`;
 }
 
 function winanceView(source){

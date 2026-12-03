@@ -4715,3 +4715,36 @@ footer{
   #withdraw .withdraw-compare-options{grid-template-columns:minmax(0,1fr)}
   #withdraw .withdraw-compare-option{padding:12px}
 }
+
+
+/* LBank: match the BlackBit order-card composition on mobile.
+   LBank public depth exposes price and quantity only, not order counts;
+   keep the order-count slot for structural parity and show an unavailable value. */
+@media (max-width: 600px) {
+  .lbank-market-card .unified-book.has-orders .ub-row {
+    grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+    align-items: start;
+  }
+  .lbank-market-card .unified-book.has-orders .ub-row > .ub-price {
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
+  }
+  .lbank-market-card .unified-book.has-orders .ub-row > .ub-orders {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+    align-items: flex-end;
+    text-align: right;
+    white-space: nowrap;
+    min-width: 0;
+  }
+  .lbank-market-card .unified-book.has-orders .ub-row > .ub-quantity {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .lbank-market-card .unified-book.has-orders .ub-row > .ub-total {
+    grid-column: 2;
+    grid-row: 2;
+  }
+}
