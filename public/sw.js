@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cashflow-20261203-market-typography-winance-rub-link-v2';
+const CACHE_NAME = 'cashflow-20261203-pwa-short-name-cashflow-monitor-v1';
 const APP_SHELL = [
   '/',
   '/index.html',
