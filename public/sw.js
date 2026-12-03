@@ -1,10 +1,10 @@
-const CACHE_NAME = 'cashflow-20261203-hide-install-installed-v1';
+const CACHE_NAME = 'cashflow-20261203-hide-install-installed-v2';
 const APP_SHELL = [
   '/',
   '/index.html',
   '/style.css?v=20261203-hide-install-installed-v1',
   '/app.js?v=20261203-market-typography-winance-rub-link-v2',
-  '/app-install.js?v=20261203-hide-install-installed-v1',
+  '/app-install.js?v=20261203-hide-install-installed-v2',
   '/manifest.webmanifest?v=20261203-pwa-name-refresh-v3',
   '/icons/icon-192.png',
   '/icons/icon-512.png'

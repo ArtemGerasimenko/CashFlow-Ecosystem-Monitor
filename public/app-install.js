@@ -4,23 +4,45 @@ const themeMeta = document.getElementById('themeColorMeta');
 const themeToggle = document.getElementById('themeToggle');
 const root = document.documentElement;
 
-function isInstalled() {
+const INSTALL_MARKER_KEY = 'cashflow-monitor-pwa-installed-v1';
+
+function isStandaloneMode() {
   return window.matchMedia('(display-mode: standalone)').matches ||
     window.matchMedia('(display-mode: fullscreen)').matches ||
     window.navigator.standalone === true;
 }
+
+function hasSavedInstallationMarker() {
+  try { return localStorage.getItem(INSTALL_MARKER_KEY) === '1'; }
+  catch (_) { return false; }
+}
+
+function rememberInstalled() {
+  try { localStorage.setItem(INSTALL_MARKER_KEY, '1'); } catch (_) {}
+}
+
 async function detectInstalledApp() {
-  if (isInstalled()) return true;
-  // Chrome on Android can report an installed related web app when the
-  // manifest declares this PWA in related_applications.
+  // An installed PWA can reliably identify itself when launched from its icon.
+  // Save that fact so a normal Chrome tab on the same origin can hide the button too.
+  if (isStandaloneMode()) {
+    rememberInstalled();
+    return true;
+  }
+  if (hasSavedInstallationMarker()) return true;
+
+  // Use the browser's related-apps API when it is available.
   if (typeof navigator.getInstalledRelatedApps === 'function') {
     try {
       const apps = await navigator.getInstalledRelatedApps();
-      if (apps.some(app => app.platform === 'webapp')) return true;
+      if (apps.some(app => app.platform === 'webapp')) {
+        rememberInstalled();
+        return true;
+      }
     } catch (_) {}
   }
   return false;
 }
+
 async function updateInstallButton() {
   if (!installButton) return;
   installButton.hidden = await detectInstalledApp();
@@ -54,7 +76,8 @@ window.addEventListener('beforeinstallprompt', event => {
 });
 window.addEventListener('appinstalled', () => {
   deferredInstallPrompt = null;
-  installButton?.setAttribute('hidden', '');
+  rememberInstalled();
+  updateInstallButton();
 });
 installButton?.addEventListener('click', async () => {
   if (!deferredInstallPrompt) {
@@ -78,3 +101,6 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   });
 }
 updateInstallButton();
+
+window.addEventListener('pageshow', updateInstallButton);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) updateInstallButton(); });
