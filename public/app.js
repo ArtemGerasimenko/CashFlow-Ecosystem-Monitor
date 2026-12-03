@@ -932,14 +932,9 @@ function renderWithdrawalCalculators(snapshot){
       </section>
 
       <section class="withdraw-route withdraw-compare-card" style="display:flex!important" aria-live="polite">
-        <header class="withdraw-route-header"><div><h2>Сравнение вариантов продажи</h2><p id="withdrawCompareSubtitle">Сравнение по текущим курсам и спотовым комиссиям.</p></div></header>
-        <div class="withdraw-compare-table-wrap">
-          <table class="withdraw-compare-table">
-            <thead><tr id="withdrawCompareHead"><th>Биржа / пара</th><th>Курс</th><th>Спотовая комиссия</th><th>Получите после комиссии</th></tr></thead>
-            <tbody id="withdrawCompareBody"></tbody>
-          </table>
-        </div>
-        <p class="withdraw-footnote">Учитывается только спотовая продажа и комиссия биржи. Комиссии вывода, перевода и сети не учитываются.</p>
+        <div class="ecr-converter-heading withdraw-compare-heading"><span>01</span><div><h3>Сравнение вариантов продажи</h3><p id="withdrawCompareSubtitle">Сравнение итогового баланса по актуальным курсам.</p></div></div>
+        <div class="withdraw-compare-groups" id="withdrawCompareGroups"></div>
+        <p class="withdraw-footnote">Показан итог после спотовой комиссии. Комиссии вывода, перевода и сети не учитываются.</p>
       </section>
     </div>`;
 
@@ -982,38 +977,57 @@ function renderWithdrawalCalculators(snapshot){
     if(pairPicker)pairPicker.style.display=state.asset==="ERUB"?"flex":"none";
 
     const compareRows=[
-      {label:"ECR · BlackBit",asset:"ECR",venue:"blackbit",pair:"erubUsdt",quote:"USDT"},
-      {label:"ECR · LBank",asset:"ECR",venue:"lbank",pair:"erubUsdt",quote:"USDT"},
-      {label:"ERUB · USDT",asset:"ERUB",venue:"winance",pair:"erubUsdt",quote:"USDT"},
-      {label:"ERUB · RUB",asset:"ERUB",venue:"winance",pair:"erubRub",quote:"RUB"}
-    ].filter(item=>state.mode==="forward"?item.asset===state.asset:item.quote===quote);
-    const compareHtml=compareRows.map(item=>{
+      {label:"BlackBit",pairLabel:"ECR / USDT",asset:"ECR",venue:"blackbit",pair:"erubUsdt",quote:"USDT"},
+      {label:"LBank",pairLabel:"ECR / USDT",asset:"ECR",venue:"lbank",pair:"erubUsdt",quote:"USDT"},
+      {label:"Winance",pairLabel:"ERUB / USDT",asset:"ERUB",venue:"winance",pair:"erubUsdt",quote:"USDT"},
+      {label:"Winance",pairLabel:"ERUB / RUB",asset:"ERUB",venue:"winance",pair:"erubRub",quote:"RUB"}
+    ].filter(item=>item.asset===state.asset && (state.mode==="forward" || item.quote===quote));
+    const compared=compareRows.map(item=>{
       const solved=solve(item.asset,item.venue,item.pair,state.mode,amount);
-      const isSelected=item.asset===state.asset&&(item.asset==="ERUB"?item.pair===state.pair:item.venue===state.venue);
-      const quoteUnit=solved.quote|| (item.asset==="ERUB"?pairMeta[item.pair].currency:"USDT");
-      const feeLabel=solved.valid?`${fmt(solved.tradeFee,4)} ${quoteUnit} (${(solved.feeRate*100).toLocaleString("ru-RU")}%)`:"—";
-      const resultValue=solved.valid?`${fmt(state.mode==="reverse"?amount:solved.balance,2)} ${quoteUnit}`:"—";
-      if(state.mode==="forward"){
-        return `<tr class="${isSelected?"is-selected":""}">
-          <td><strong>${item.label}</strong></td>
-          <td>${fmt(solved.rate,6)} ${quoteUnit}</td>
-          <td><strong>${solved.valid?fmt(solved.balance,2)+" "+quoteUnit:"—"}</strong></td>
-        </tr>`;
-      }
-      return `<tr class="${isSelected?"is-selected":""}">
-        <td><strong>${item.label}</strong></td>
-        <td>${fmt(solved.rate,6)} ${quoteUnit}</td>
-        <td><strong>${solved.valid?fmt(solved.quantity,4)+" "+item.asset:"—"}</strong></td>
-      </tr>`;
+      return {...item,solved,
+        selected:item.asset===state.asset && (item.asset==="ERUB"?item.pair===state.pair:item.venue===state.venue)
+      };
+    });
+    const groups=[...new Set(compared.map(item=>item.quote))];
+    const groupHtml=groups.map(groupQuote=>{
+      const items=compared.filter(item=>item.quote===groupQuote);
+      const validItems=items.filter(item=>item.solved.valid);
+      const best=validItems.length>1
+        ? validItems.reduce((winner,item)=>{
+            if(!winner) return item;
+            return state.mode==="forward"
+              ? (item.solved.balance>winner.solved.balance?item:winner)
+              : (item.solved.quantity<winner.solved.quantity?item:winner);
+          },null)
+        : null;
+      const cards=items.map(item=>{
+        const solved=item.solved;
+        const isBest=!!best && item===best;
+        const rateValue=solved.valid?`${fmt(solved.rate,6)} ${groupQuote} / ${item.asset}`:"—";
+        const outcome=solved.valid
+          ?(state.mode==="forward"
+            ?`${fmt(solved.balance,groupQuote==="RUB"?2:2)} ${groupQuote}`
+            :`${fmt(solved.quantity,8)} ${item.asset}`)
+          :"Расчёт недоступен";
+        const outcomeLabel=state.mode==="forward"?"Получу после комиссии":"Нужно продать";
+        return `<article class="withdraw-compare-option ${isBest?"is-best":""} ${item.selected?"is-current":""}">
+          <div class="withdraw-compare-option-head">
+            <div><strong>${item.label}</strong><small>${item.pairLabel}</small></div>
+            ${isBest?'<span class="withdraw-compare-best">Выгоднее</span>':""}
+          </div>
+          <div class="withdraw-compare-option-metrics">
+            <div><span>Курс</span><strong>${rateValue}</strong></div>
+            <div><span>${outcomeLabel}</span><strong class="withdraw-compare-result">${outcome}</strong></div>
+          </div>
+          ${!solved.valid?`<p class="withdraw-compare-unavailable">${esc(solved.reason||"Нет актуального курса")}</p>`:""}
+        </article>`;
+      }).join("");
+      return `<section class="withdraw-compare-group"><h4>Результат в ${groupQuote}</h4><div class="withdraw-compare-options">${cards}</div></section>`;
     }).join("");
-    const compareHead=$w("withdrawCompareHead");
-    if(compareHead)compareHead.innerHTML=state.mode==="forward"
-      ?"<th>Биржа / пара</th><th>Курс</th><th>Получу</th>"
-      :"<th>Биржа / пара</th><th>Курс</th><th>Нужно продать</th>";
-    if($w("withdrawCompareBody"))$w("withdrawCompareBody").innerHTML=compareHtml;
+    if($w("withdrawCompareGroups"))$w("withdrawCompareGroups").innerHTML=groupHtml||'<p class="muted">Нет вариантов для сравнения.</p>';
     set("withdrawCompareSubtitle",state.mode==="reverse"
-      ?`Сравнение количества актива для получения ${fmt(amount,2)} ${quote}.`
-      :`Сравнение всех вариантов продажи ${state.asset} для введённого количества. Показывается итоговый баланс после комиссии.`);
+      ?`Сравнение вариантов для получения ${fmt(amount,2)} ${quote}.`
+      :`Сравнение итогового баланса при продаже ${state.asset} в доступных торговых парах.`);
     const compareCard=root.querySelector(".withdraw-compare-card");
     if(compareCard){compareCard.style.setProperty("display","flex","important");compareCard.hidden=false;compareCard.removeAttribute("aria-hidden");}
   };

@@ -4642,3 +4642,76 @@ footer{
   word-break:keep-all!important;overflow-wrap:normal!important;
   writing-mode:horizontal-tb!important;text-align:right;line-height:1.2;
 }
+
+
+/* Sales comparison: compact responsive cards, scoped only to the asset-sale section. */
+#withdraw .withdraw-compare-card{
+  display:flex!important;
+  flex-direction:column;
+  gap:14px;
+}
+#withdraw .withdraw-compare-heading{margin:0 0 2px}
+#withdraw .withdraw-compare-groups{display:grid;gap:16px;min-width:0}
+#withdraw .withdraw-compare-group{display:grid;gap:9px;min-width:0}
+#withdraw .withdraw-compare-group h4{
+  margin:0;
+  color:var(--text);
+  font-size:14px;
+  line-height:1.35;
+  font-weight:800;
+}
+#withdraw .withdraw-compare-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;min-width:0}
+#withdraw .withdraw-compare-option{
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  min-width:0;
+  padding:13px;
+  border:1px solid var(--line);
+  border-radius:13px;
+  background:var(--surface);
+}
+#withdraw .withdraw-compare-option.is-best{
+  border-color:color-mix(in srgb,var(--green) 55%,var(--line));
+  background:color-mix(in srgb,var(--green) 9%,var(--surface));
+}
+#withdraw .withdraw-compare-option.is-current:not(.is-best){
+  border-color:color-mix(in srgb,var(--green) 35%,var(--line));
+}
+#withdraw .withdraw-compare-option-head{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:8px;
+  min-width:0;
+}
+#withdraw .withdraw-compare-option-head>div{display:grid;gap:3px;min-width:0}
+#withdraw .withdraw-compare-option-head strong{font-size:15px;line-height:1.3;overflow-wrap:anywhere}
+#withdraw .withdraw-compare-option-head small{color:var(--muted);font-size:11px}
+#withdraw .withdraw-compare-best{
+  flex:0 0 auto;
+  padding:4px 7px;
+  border-radius:7px;
+  color:var(--green);
+  background:color-mix(in srgb,var(--green) 13%,var(--surface));
+  font-size:10px;
+  line-height:1.25;
+  font-weight:800;
+}
+#withdraw .withdraw-compare-option-metrics{display:grid;gap:9px;min-width:0}
+#withdraw .withdraw-compare-option-metrics>div{display:grid;gap:3px;min-width:0}
+#withdraw .withdraw-compare-option-metrics span{color:var(--muted);font-size:11px}
+#withdraw .withdraw-compare-option-metrics strong{
+  color:var(--text);
+  font-size:14px;
+  line-height:1.35;
+  font-variant-numeric:tabular-nums;
+  overflow-wrap:anywhere;
+}
+#withdraw .withdraw-compare-option-metrics .withdraw-compare-result{font-size:clamp(17px,2.4vw,21px);font-weight:850}
+#withdraw .withdraw-compare-option.is-best .withdraw-compare-result{color:var(--green)}
+#withdraw .withdraw-compare-unavailable{margin:0;color:var(--muted);font-size:11px}
+@media(max-width:620px){
+  #withdraw .withdraw-compare-options{grid-template-columns:minmax(0,1fr)}
+  #withdraw .withdraw-compare-option{padding:12px}
+}
