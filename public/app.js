@@ -478,9 +478,11 @@ function renderEcrComparison(snapshot){
       <div class="ecr-exchange-head"><div><div class="source-name">${name}</div><span class="source-state ${live?"live":"error"}">${live?"● LIVE":"Нет актуальных данных"}</span></div><span class="ecr-exchange-tag">ECR / USDT</span></div>
       <div class="ecr-main-price ${priceClass}">
         <div class="ecr-ask-heading"><span>Цена покупки · ASK</span>${comparable?`<b class="ecr-ask-status ${priceClass}">${status}</b>`:""}</div>
-        <strong class="${priceClass}">${ask?fmt(ask)+" USDT":"—"}</strong>
+        <div class="ecr-ask-value-row">
+          <strong class="${priceClass}">${ask?fmt(ask)+" USDT":"—"}</strong>
+          ${diff}
+        </div>
         <small>${ask?"Цена за 1 ECR при покупке":"Стакан продажи недоступен"}</small>
-        ${diff}
       </div>
       <div class="ecr-price-details">
         <div><span>Лучшая покупка · BID</span><strong>${bid?fmt(bid)+" USDT":"—"}</strong></div>

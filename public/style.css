@@ -5541,3 +5541,38 @@ footer{
 
 /* Installed PWA: always respect the hidden state of the install control. */
 .topbar>.topbar-actions>.install-btn[hidden]{display:none!important;}
+
+
+/* ECR comparison: keep ASK price and relative difference on one line on phones. */
+.ecr-ask-value-row {
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:8px;
+  min-width:0;
+}
+.ecr-ask-value-row > strong {
+  min-width:0;
+}
+.ecr-ask-value-row .ecr-ask-difference {
+  flex:0 0 auto;
+}
+@media (max-width:650px) {
+  .ecr-ask-value-row {
+    gap:6px;
+    flex-wrap:nowrap;
+  }
+  .ecr-ask-value-row > strong {
+    margin:5px 0;
+    font-size:clamp(16px,4.7vw,20px);
+    line-height:1.2;
+    white-space:nowrap;
+    overflow-wrap:normal;
+  }
+  .ecr-ask-value-row .ecr-ask-difference {
+    margin:0;
+    font-size:clamp(10px,2.8vw,12px);
+    line-height:1.2;
+    white-space:nowrap;
+  }
+}

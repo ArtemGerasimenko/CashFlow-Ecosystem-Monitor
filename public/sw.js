@@ -1,8 +1,8 @@
-const CACHE_NAME = 'cashflow-20261203-reinstall-button-v3';
+const CACHE_NAME = 'cashflow-20261203-ecr-ask-inline-v1';
 const APP_SHELL = [
   '/',
   '/index.html',
-  '/style.css?v=20261203-reinstall-button-v3',
+  '/style.css?v=20261203-ecr-ask-inline-v1',
   '/app.js?v=20261203-market-typography-winance-rub-link-v2',
   '/app-install.js?v=20261203-reinstall-button-v3',
   '/manifest.webmanifest?v=20261203-cf-brand-v1',
