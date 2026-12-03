@@ -4754,3 +4754,28 @@ footer{
     text-align: right;
   }
 }
+
+
+/* LBank: reserve the same fourth grid track used by BlackBit/Winance.
+   The order-count value is omitted, but the first three columns keep
+   identical start positions and widths across every screen size. */
+.lbank-book-layout .ub-head,
+.lbank-book-layout .ub-row {
+  grid-template-columns: minmax(112px,1fr) minmax(160px,1.35fr) minmax(150px,1.25fr) minmax(66px,.55fr) !important;
+  gap: 8px !important;
+}
+@media (max-width: 720px) {
+  .lbank-book-layout .ub-head,
+  .lbank-book-layout .ub-row {
+    grid-template-columns: repeat(4,minmax(0,1fr)) !important;
+    gap: 6px !important;
+  }
+}
+@media (max-width: 380px) {
+  .lbank-book-layout .ub-head,
+  .lbank-book-layout .ub-row {
+    grid-template-columns: repeat(4,minmax(0,1fr)) !important;
+    gap: 2px !important;
+  }
+}
+/* Keep the unused fourth slot empty; do not render a fake order-count label. */
