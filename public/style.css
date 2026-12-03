@@ -4779,3 +4779,51 @@ footer{
   }
 }
 /* Keep the unused fourth slot empty; do not render a fake order-count label. */
+
+
+/* LBank mobile: match BlackBit's two-row card exactly, omitting only Orders.
+   Row 1: price in the left column. Row 2: quantity left, total right.
+   Both values stay on one line and their labels align to the same left edge. */
+@media (max-width: 600px) {
+  .lbank-book-layout .ub-row {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    grid-auto-flow: row !important;
+    column-gap: 14px !important;
+    row-gap: 7px !important;
+    align-items: start !important;
+  }
+  .lbank-book-layout .ub-row > .ub-price {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    white-space: nowrap !important;
+  }
+  .lbank-book-layout .ub-row > .ub-quantity {
+    grid-column: 1 !important;
+    grid-row: 2 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    text-align: left !important;
+    white-space: nowrap !important;
+    overflow-wrap: normal !important;
+    word-break: keep-all !important;
+  }
+  .lbank-book-layout .ub-row > .ub-total {
+    grid-column: 2 !important;
+    grid-row: 2 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    justify-self: start !important;
+    text-align: left !important;
+    white-space: nowrap !important;
+    overflow-wrap: normal !important;
+    word-break: keep-all !important;
+  }
+  .lbank-book-layout .ub-row > .ub-quantity::before,
+  .lbank-book-layout .ub-row > .ub-total::before {
+    align-self: flex-start !important;
+    text-align: left !important;
+  }
+}
