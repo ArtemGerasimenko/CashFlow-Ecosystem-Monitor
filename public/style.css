@@ -6176,3 +6176,14 @@ footer{
 .erub-rate-difference.is-worse strong{color:var(--red,#d84b58)!important}
 .erub-rate-difference.is-equal strong{color:var(--muted)}
 @media(max-width:420px){.erub-rate-difference{align-items:flex-start;flex-direction:column;gap:4px}.erub-rate-difference strong{text-align:left}}
+
+
+/* ERUB section header — visual-only refinement */
+#erub .erub-page-header{margin:0 0 18px;padding:0 0 15px;border-bottom:1px solid var(--line);}
+#erub .erub-page-kicker{margin:0 0 6px;color:var(--green);font-size:10px;font-weight:850;letter-spacing:.16em;line-height:1.35;}
+#erub .erub-page-header h1{margin:0 0 7px;font-size:clamp(24px,2.4vw,32px);line-height:1.16;letter-spacing:-.025em;}
+#erub .erub-page-subtitle{margin:0 0 11px;color:var(--muted);font-size:13px;line-height:1.45;}
+#erub .erub-page-bounty{display:flex;align-items:center;gap:8px;margin:0;color:var(--muted);font-size:12px;line-height:1.45;}
+#erub .erub-page-bounty strong{color:var(--green);font-weight:800;}
+#erub .erub-bounty-icon{display:inline-grid;place-items:center;flex:none;width:22px;height:22px;border:1px solid color-mix(in srgb,var(--green) 38%,transparent);border-radius:7px;color:var(--green);font-size:13px;}
+@media(max-width:750px){#erub .erub-page-header{margin-bottom:14px;padding-bottom:12px;}#erub .erub-page-header h1{font-size:24px;}#erub .erub-page-subtitle{font-size:12px;margin-bottom:9px;}#erub .erub-page-bounty{font-size:11px;}}
