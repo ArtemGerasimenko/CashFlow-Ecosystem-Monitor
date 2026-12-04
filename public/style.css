@@ -6692,3 +6692,22 @@ footer{
 :root[data-theme="dark"] #erubData .erub-compare-columns > .erub-rate-item.is-loser > span:before {
   color:#ffd0d6!important;
 }
+
+
+/* ERUB point 01 — force amount color to follow the card status (v4). */
+#erubData .erub-rate-columns > .erub-rate-item.is-loser > strong.is-worse,
+#erubData .erub-compare-columns > .erub-rate-item.is-loser > strong.is-worse {
+  color: #a51f35 !important;
+}
+#erubData .erub-rate-columns > .erub-rate-item.is-best > strong.is-better,
+#erubData .erub-compare-columns > .erub-rate-item.is-best > strong.is-better {
+  color: #176b43 !important;
+}
+:root[data-theme="dark"] #erubData .erub-rate-columns > .erub-rate-item.is-loser > strong.is-worse,
+:root[data-theme="dark"] #erubData .erub-compare-columns > .erub-rate-item.is-loser > strong.is-worse {
+  color: #ff9aa7 !important;
+}
+:root[data-theme="dark"] #erubData .erub-rate-columns > .erub-rate-item.is-best > strong.is-better,
+:root[data-theme="dark"] #erubData .erub-compare-columns > .erub-rate-item.is-best > strong.is-better {
+  color: #a8f0c8 !important;
+}
