@@ -6428,3 +6428,28 @@ footer{
   line-height:1.3!important;
   font-variant-numeric:tabular-nums!important;
 }
+
+/* ERUB point 01: source freshness and rate history */
+#erubData .erub-source-status-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0;min-width:0}
+#erubData .erub-source-status{display:flex;align-items:center;gap:10px;min-width:0;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:var(--surface,var(--card));box-sizing:border-box}
+#erubData .erub-source-dot{width:9px;height:9px;flex:0 0 9px;border-radius:50%;background:var(--muted)}
+#erubData .erub-source-dot.is-live{background:var(--green);box-shadow:0 0 0 4px color-mix(in srgb,var(--green) 12%,transparent)}
+#erubData .erub-source-dot.is-error{background:var(--red)}
+#erubData .erub-source-status>div{display:grid;gap:2px;min-width:0;flex:1}
+#erubData .erub-source-status>div strong{font-size:13px;color:var(--text)}
+#erubData .erub-source-status>div span,#erubData .erub-source-status>div small{font-size:11px;color:var(--muted);overflow-wrap:anywhere}
+#erubData .erub-source-state{font-size:10px;letter-spacing:.04em;color:var(--muted)}
+#erubData .erub-source-state.is-live{color:var(--green)}
+#erubData .erub-source-state.is-error{color:var(--red)}
+#erubData .erub-history-overview{margin:14px 0;padding:15px;border:1px solid var(--line);border-radius:15px;background:var(--surface,var(--card));min-width:0}
+#erubData .erub-history-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#erubData .erub-history-card,#erubData .erub-history-empty{display:grid;gap:8px;min-width:0;padding:12px;border:1px solid var(--line);border-radius:11px;background:var(--surface-2,var(--surface))}
+#erubData .erub-history-card>div{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#erubData .erub-history-card>div strong,#erubData .erub-history-empty strong{font-size:13px;color:var(--text)}
+#erubData .erub-history-card>div span,#erubData .erub-history-card small,#erubData .erub-history-empty span{font-size:11px;color:var(--muted)}
+#erubData .erub-history-card svg{display:block;width:100%;height:54px;color:var(--green);overflow:visible}
+@media(max-width:620px){#erubData .erub-source-status-grid,#erubData .erub-history-grid{grid-template-columns:minmax(0,1fr)}#erubData .erub-history-overview{padding:12px}}
+
+/* ERUB point 01 history date labels */
+#erubData .erub-history-dates{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:11px}
+#erubData .erub-source-status .erub-source-state.is-error{white-space:nowrap}

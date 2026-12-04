@@ -598,6 +598,7 @@ function captureErubInputsFromDom(){
 }
 
 function erubView(source, winanceSource){
+  const erubStatusSource=source;
   if(source?.ok){
     window.__erubLastGoodSource=source;
     window.__erubLatest=source;
@@ -650,14 +651,36 @@ function erubView(source, winanceSource){
 
 
 
+  const sourceStatus=(label,item,detailOk=true)=>{
+    const stamp=item?.data?.receivedAt||item?.checkedAt;
+    const age=stamp?Date.now()-new Date(stamp).getTime():Infinity;
+    const live=Boolean(item?.ok&&detailOk&&age>=0&&age<30000);
+    const state=live?'LIVE':item?.ok&&detailOk?'УСТАРЕЛО':'НЕТ ДАННЫХ';
+    const message=live?'Источник отвечает':state==='УСТАРЕЛО'?'Последнее обновление старше 30 секунд':'Нет актуальных котировок';
+    return `<div class="erub-source-status"><span class="erub-source-dot ${live?'is-live':'is-error'}"></span><div><strong>${label}</strong><span>${message}</span><small>${formatUpdatedAt(stamp)}</small></div><b class="erub-source-state ${live?'is-live':'is-error'}">${state}</b></div>`;
+  };
+  const winBooksReady=Boolean(winanceSource?.ok&&Number(winBooks.erubUsdt?.bestAsk)>0&&Number(winBooks.erubRub?.bestAsk)>0);
+  const sourceStatusMarkup=`<div class="erub-source-status-grid">${sourceStatus('eRub.site',erubStatusSource,Boolean(erubStatusSource?.ok))}${sourceStatus('Winance · стакан',winanceSource,winBooksReady)}</div>`;
+  const winHistory=winanceSource?.ok?winanceSource.data?.dailyHistory||{}:{};
+  const historyLine=(key,label)=>{
+    const rows=(Array.isArray(winHistory[key])?winHistory[key]:[]).filter(x=>Number(x.timestamp)>0&&Number(x.close)>0).sort((a,b)=>Number(a.timestamp)-Number(b.timestamp));
+    if(rows.length<2)return `<div class="erub-history-empty"><strong>${label}</strong><span>История Winance пока недоступна или содержит менее двух точек</span></div>`;
+    const values=rows.map(x=>Number(x.close));
+    const min=Math.min(...values),max=Math.max(...values),range=max-min||1;
+    const points=values.map((v,i)=>`${(i/(values.length-1)*280).toFixed(1)},${(48-(v-min)/range*40).toFixed(1)}`).join(' ');
+    const stamp=x=>{let t=Number(x);if(t<1e12)t*=1000;return new Date(t).toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit'});};
+    return `<div class="erub-history-card"><div><strong>${label}</strong><span>Winance · дневные свечи</span></div><svg viewBox="0 0 280 52" role="img" aria-label="История курса ${label}"><polyline points="${points}" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="erub-history-dates"><small>${stamp(rows[0].timestamp)}</small><small>${stamp(rows.at(-1).timestamp)}</small></div><small>${fmt(values[0])} → ${fmt(values.at(-1))}</small></div>`;
+  };
   return `<div class="erub-overview"><div class="erub-total"><div><span class="eyebrow">ДАННЫЕ ERUB.SITE</span><strong>Всего куплено</strong></div><b>${fmt(d.totalBought,4)} <small>ERUB</small></b><span class="live-pill">● LIVE</span></div>
+    ${sourceStatusMarkup}
     <div class="erub-bounty-banner"><div class="erub-bounty-mark">+10%</div><div><strong>Bounty за каждую покупку</strong><span>Дополнительные ERUB начисляются к балансу. Бонус уже учтён в эффективном курсе ниже.</span></div></div></div>
     <section class="erub-purchase-section erub-rates-overview"><div class="erub-section-heading"><span>01</span><div><h3>Курсы покупки ERUB</h3><p>Актуальные курсы eRub.site и Winance</p></div></div>
       <div class="erub-rates-grid">
-        <div class="erub-rates-currency"><h4>Покупка за USDT</h4>${rateCard(usdtErub,"USDT",winUsdtAsk>0?1/winUsdtAsk:winUsdt)}</div>
-        <div class="erub-rates-currency"><h4>Покупка за RUB</h4>${rateCard(rubErub,"RUB",winRubAsk>0?1/winRubAsk:winRub)}</div>
+        <div class="erub-rates-currency"><h4>Покупка за USDT</h4>${rateCard(usdtErub,"USDT",winUsdtAsk>0?1/(winUsdtAsk*1.002):winUsdt?winUsdt/1.002:null)}</div>
+        <div class="erub-rates-currency"><h4>Покупка за RUB</h4>${rateCard(rubErub,"RUB",winRubAsk>0?1/(winRubAsk*1.002):winRub?winRub/1.002:null)}</div>
       </div>
     </section>
+    <section class="erub-history-overview"><div class="erub-subsection-heading"><h4>История изменения курсов</h4><p>Доступная история публичных дневных свечей Winance. eRub.site не передаёт исторические значения через используемый публичный API.</p></div><div class="erub-history-grid">${historyLine('erubUsdt','ERUB / USDT')}${historyLine('erubRub','ERUB / RUB')}</div></section>
     <div class="erub-merged-group erub-merged-buying">
       <div class="erub-section-heading erub-group-heading"><span>02</span><div><h3>Сравнение и калькулятор покупки</h3><p>Сравни стоимость покупки и рассчитай количество ERUB на eRub.site и Winance.</p></div></div>
       <section class="erub-purchase-section erub-cost-comparison erub-merged-module">
