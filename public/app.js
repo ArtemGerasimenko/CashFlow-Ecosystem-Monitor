@@ -731,14 +731,29 @@ function erubView(source, winanceSource){
       </div>
       <p class="erub-converter-footnote">Bounty +10% уменьшает эффективную стоимость ERUB. Базовая стоимость показана отдельно для сравнения.</p>
     </section>
-    <section class="erub-purchase-section erub-calculator-panel">
-      <div class="erub-section-heading"><span>05</span><div><h3>Калькулятор начисления Bounty</h3><p>Введи сумму покупки в USDT или RUB, чтобы увидеть базовое начисление, бонус +10% и итоговое зачисление ERUB</p></div></div>
-    <div class="erub-calculator">
-      <label>Покупка за USDT<input id="erubBuyUsdt" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(erubInputs.buyUsdt)}" placeholder="Например, 100"></label>
-      <div class="erub-calc-result"><span>Базовое начисление</span><strong id="erubBaseUsdt">— ERUB</strong><span>Бонус +10%</span><strong id="erubBonusUsdt" class="bonus-value">— ERUB</strong><span>Всего на баланс</span><strong id="erubTotalUsdt">— ERUB</strong></div>
-      <label>Покупка за RUB<input id="erubBuyRub" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(erubInputs.buyRub)}" placeholder="Например, 10000"></label>
-      <div class="erub-calc-result"><span>Базовое начисление</span><strong id="erubBaseRub">— ERUB</strong><span>Бонус +10%</span><strong id="erubBonusRub" class="bonus-value">— ERUB</strong><span>Всего на баланс</span><strong id="erubTotalRub">— ERUB</strong></div>
-    </div></section>
+    <section class="erub-purchase-section erub-calculator-panel erub-bounty-calculator">
+      <div class="erub-section-heading"><span>05</span><div><h3>Калькулятор начисления Bounty</h3><p>Рассчитай базовое начисление, бонус и итоговое количество ERUB для каждой валюты покупки.</p></div></div>
+      <div class="erub-bounty-cards">
+        <article class="erub-bounty-calc-card">
+          <div class="erub-bounty-calc-head"><span class="erub-bounty-currency">USDT</span><span class="erub-bounty-rate">Bounty <strong>+10%</strong></span></div>
+          <label>Сумма покупки<input id="erubBuyUsdt" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(erubInputs.buyUsdt)}" placeholder="Например, 100"></label>
+          <div class="erub-bounty-breakdown">
+            <div class="erub-bounty-result-row"><span>Базовое начисление</span><strong id="erubBaseUsdt">— ERUB</strong></div>
+            <div class="erub-bounty-result-row bonus"><span>Бонус +10%</span><strong id="erubBonusUsdt" class="bonus-value">— ERUB</strong></div>
+          </div>
+          <div class="erub-bounty-total"><span>Итого на баланс</span><strong id="erubTotalUsdt">— ERUB</strong></div>
+        </article>
+        <article class="erub-bounty-calc-card">
+          <div class="erub-bounty-calc-head"><span class="erub-bounty-currency">RUB</span><span class="erub-bounty-rate">Bounty <strong>+10%</strong></span></div>
+          <label>Сумма покупки<input id="erubBuyRub" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(erubInputs.buyRub)}" placeholder="Например, 10000"></label>
+          <div class="erub-bounty-breakdown">
+            <div class="erub-bounty-result-row"><span>Базовое начисление</span><strong id="erubBaseRub">— ERUB</strong></div>
+            <div class="erub-bounty-result-row bonus"><span>Бонус +10%</span><strong id="erubBonusRub" class="bonus-value">— ERUB</strong></div>
+          </div>
+          <div class="erub-bounty-total"><span>Итого на баланс</span><strong id="erubTotalRub">— ERUB</strong></div>
+        </article>
+      </div>
+    </section>
     <section class="erub-purchase-section erub-calculator-panel winance-purchase-calculator">
       <div class="erub-section-heading"><span>06</span><div><h3>Покупка ERUB за USDT · Winance</h3><p>Введи бюджет в USDT, чтобы рассчитать количество ERUB по текущему ASK с учётом комиссии 0,2%.</p></div></div>
       <div class="erub-calculator">

@@ -1,4 +1,4 @@
-const CACHE_NAME = "cashflow-20261204-erub-converter-point04-v2";
+const CACHE_NAME = "cashflow-20261204-erub-bounty-point05-v1";
 const APP_SHELL = [
   '/',
   '/index.html',

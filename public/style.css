@@ -6285,3 +6285,24 @@ footer{
 #erubData .erub-converter-currency-card .erub-converter-line strong{font-size:13px!important;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;text-align:right}
 #erubData .erub-converter-footnote{padding:0 2px}
 @media(max-width:560px){#erubData .erub-converter-currency-grid{grid-template-columns:1fr}#erubData .erub-converter-currency-card{padding:12px}#erubData .erub-converter-input-wrap input{font-size:18px!important}}
+
+
+/* Point 05: clearer Bounty calculator hierarchy; calculations and input IDs remain unchanged. */
+#erubData .erub-bounty-calculator .erub-section-heading{margin-bottom:16px!important}
+#erubData .erub-bounty-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;min-width:0}
+#erubData .erub-bounty-calc-card{display:flex;flex-direction:column;gap:13px;min-width:0;padding:15px;border:1px solid var(--line);border-radius:14px;background:var(--surface,var(--card));box-sizing:border-box}
+#erubData .erub-bounty-calc-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#erubData .erub-bounty-currency{font-size:13px;font-weight:850;letter-spacing:.07em;color:var(--text)}
+#erubData .erub-bounty-rate{font-size:11px;color:var(--muted)}
+#erubData .erub-bounty-rate strong{color:var(--green);font-size:13px}
+#erubData .erub-bounty-calc-card label{display:block;width:100%;min-width:0;color:var(--muted);font-size:12px;font-weight:650}
+#erubData .erub-bounty-calc-card input{display:block;width:100%;max-width:100%;min-width:0;margin-top:7px;box-sizing:border-box;font-variant-numeric:tabular-nums}
+#erubData .erub-bounty-breakdown{display:grid;gap:9px;padding-top:2px}
+#erubData .erub-bounty-result-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;font-size:12px}
+#erubData .erub-bounty-result-row span{color:var(--muted)}
+#erubData .erub-bounty-result-row strong{color:var(--text);font-size:13px;font-variant-numeric:tabular-nums;text-align:right;overflow-wrap:anywhere}
+#erubData .erub-bounty-result-row.bonus strong{color:var(--green)}
+#erubData .erub-bounty-total{display:flex;flex-direction:column;gap:5px;margin-top:auto;padding:12px;border:1px solid color-mix(in srgb,var(--green) 35%,var(--line));border-radius:11px;background:color-mix(in srgb,var(--green) 8%,var(--surface))}
+#erubData .erub-bounty-total span{font-size:11px;font-weight:700;color:var(--muted)}
+#erubData .erub-bounty-total strong{font-size:clamp(18px,2.4vw,23px);line-height:1.2;font-weight:850;color:var(--green);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+@media(max-width:620px){#erubData .erub-bounty-cards{grid-template-columns:minmax(0,1fr);gap:11px}#erubData .erub-bounty-calc-card{padding:13px;gap:11px}#erubData .erub-bounty-total{padding:10px 12px}}
