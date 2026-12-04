@@ -6840,3 +6840,24 @@ footer{
     font-size: 10px !important;
   }
 }
+
+
+/* ECR comparison: distinguish partial and unavailable exchange data in the top status. */
+.ecr-compare-intro .live-pill.is-partial{
+  color:var(--gold)!important;
+  border-color:color-mix(in srgb,var(--gold) 35%,var(--line))!important;
+  background:color-mix(in srgb,var(--gold) 10%,var(--surface))!important;
+}
+.ecr-compare-intro .live-pill.is-partial::before{
+  background:var(--gold);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 14%,transparent);
+}
+.ecr-compare-intro .live-pill.is-offline{
+  color:var(--red)!important;
+  border-color:color-mix(in srgb,var(--red) 35%,var(--line))!important;
+  background:color-mix(in srgb,var(--red) 10%,var(--surface))!important;
+}
+.ecr-compare-intro .live-pill.is-offline::before{
+  background:var(--red);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 14%,transparent);
+}

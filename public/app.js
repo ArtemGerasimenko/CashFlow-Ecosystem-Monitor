@@ -497,9 +497,16 @@ function renderEcrComparison(snapshot){
   } else {
     verdict='<div class="ecr-winner neutral"><span class="ecr-winner-kicker">НЕДОСТАТОЧНО ДАННЫХ</span><strong>Пока нельзя определить выгодную биржу</strong><p>Для корректного сравнения нужны актуальные лучшие цены продажи (ASK) с обеих бирж.</p></div>';
   }
+  const exchangeStatus = bb?.ok && lb?.ok
+    ? { className: "live", text: "Обе биржи на связи" }
+    : bb?.ok
+      ? { className: "is-partial", text: "Нет актуальных данных LBank" }
+      : lb?.ok
+        ? { className: "is-partial", text: "Нет актуальных данных BlackBit" }
+        : { className: "is-offline", text: "Нет актуальных данных бирж" };
   root.innerHTML=`
     <div class="ecr-compare-root" data-bb-ask="${bbAsk??""}" data-lb-ask="${lbAsk??""}">
-    <div class="ecr-compare-intro"><div><span class="live-pill">● ЦЕНА И СТАКАН · КАЖДЫЕ 5 СЕКУНД · СТАТИСТИКА · 30 СЕКУНД</span><p>Для определения выгодной покупки используется ASK — цена, по которой можно купить ECR прямо сейчас. Последняя сделка не подменяет цену покупки.</p></div></div>
+    <div class="ecr-compare-intro"><div><span class="live-pill ${exchangeStatus.className}" role="status" aria-live="polite">${exchangeStatus.text}</span><p>Котировки и стаканы обновляются каждые 5 секунд · История записывается каждые 30 секунд. Для сравнения покупки используется ASK — цена, по которой можно купить ECR прямо сейчас.</p></div></div>
     ${verdict}
     <div class="ecr-exchange-grid">
       ${priceCard("BlackBit",bb,bbAsk,bbBid,lbAsk,"blackbit")}
