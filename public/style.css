@@ -6623,3 +6623,72 @@ footer{
   color: #ffd0d6 !important;
   text-shadow: 0 1px 2px rgba(0,0,0,.35);
 }
+
+
+/* ERUB point 01 — unified winner/loser highlight system v3. */
+#erubData .erub-rate-columns > .erub-rate-item.is-best,
+#erubData .erub-compare-columns > .erub-rate-item.is-best {
+  background:#e2f5e9!important;
+  border:1.5px solid #26945f!important;
+  border-left:4px solid #26945f!important;
+  border-radius:12px!important;
+  box-shadow:0 3px 10px rgba(22,120,75,.09)!important;
+}
+#erubData .erub-rate-columns > .erub-rate-item.is-best > span,
+#erubData .erub-rate-columns > .erub-rate-item.is-best > strong,
+#erubData .erub-rate-columns > .erub-rate-item.is-best > small,
+#erubData .erub-compare-columns > .erub-rate-item.is-best > span,
+#erubData .erub-compare-columns > .erub-rate-item.is-best > strong,
+#erubData .erub-compare-columns > .erub-rate-item.is-best > small,
+#erubData .erub-rate-columns > .erub-rate-item.is-best > span:before,
+#erubData .erub-compare-columns > .erub-rate-item.is-best > span:before {
+  color:#155f3c!important;
+}
+#erubData .erub-rate-columns > .erub-rate-item.is-loser,
+#erubData .erub-compare-columns > .erub-rate-item.is-loser {
+  background:#fbe8ea!important;
+  border:1.5px solid #cb5362!important;
+  border-left:4px solid #cb5362!important;
+  border-radius:12px!important;
+  box-shadow:0 3px 10px rgba(170,40,60,.08)!important;
+}
+#erubData .erub-rate-columns > .erub-rate-item.is-loser > span,
+#erubData .erub-rate-columns > .erub-rate-item.is-loser > strong,
+#erubData .erub-rate-columns > .erub-rate-item.is-loser > small,
+#erubData .erub-compare-columns > .erub-rate-item.is-loser > span,
+#erubData .erub-compare-columns > .erub-rate-item.is-loser > strong,
+#erubData .erub-compare-columns > .erub-rate-item.is-loser > small,
+#erubData .erub-rate-columns > .erub-rate-item.is-loser > span:before,
+#erubData .erub-compare-columns > .erub-rate-item.is-loser > span:before {
+  color:#9d2638!important;
+}
+:root[data-theme="dark"] #erubData .erub-rate-columns > .erub-rate-item.is-best,
+:root[data-theme="dark"] #erubData .erub-compare-columns > .erub-rate-item.is-best {
+  background:#173d2b!important;border-color:#42bd83!important;
+  box-shadow:0 3px 12px rgba(0,0,0,.18)!important;
+}
+:root[data-theme="dark"] #erubData .erub-rate-columns > .erub-rate-item.is-best > span,
+:root[data-theme="dark"] #erubData .erub-rate-columns > .erub-rate-item.is-best > strong,
+:root[data-theme="dark"] #erubData .erub-rate-columns > .erub-rate-item.is-best > small,
+:root[data-theme="dark"] #erubData .erub-compare-columns > .erub-rate-item.is-best > span,
+:root[data-theme="dark"] #erubData .erub-compare-columns > .erub-rate-item.is-best > strong,
+:root[data-theme="dark"] #erubData .erub-compare-columns > .erub-rate-item.is-best > small,
+:root[data-theme="dark"] #erubData .erub-rate-columns > .erub-rate-item.is-best > span:before,
+:root[data-theme="dark"] #erubData .erub-compare-columns > .erub-rate-item.is-best > span:before {
+  color:#b8f2d0!important;
+}
+:root[data-theme="dark"] #erubData .erub-rate-columns > .erub-rate-item.is-loser,
+:root[data-theme="dark"] #erubData .erub-compare-columns > .erub-rate-item.is-loser {
+  background:#48232b!important;border-color:#e66a7a!important;
+  box-shadow:0 3px 12px rgba(0,0,0,.18)!important;
+}
+:root[data-theme="dark"] #erubData .erub-rate-columns > .erub-rate-item.is-loser > span,
+:root[data-theme="dark"] #erubData .erub-rate-columns > .erub-rate-item.is-loser > strong,
+:root[data-theme="dark"] #erubData .erub-rate-columns > .erub-rate-item.is-loser > small,
+:root[data-theme="dark"] #erubData .erub-compare-columns > .erub-rate-item.is-loser > span,
+:root[data-theme="dark"] #erubData .erub-compare-columns > .erub-rate-item.is-loser > strong,
+:root[data-theme="dark"] #erubData .erub-compare-columns > .erub-rate-item.is-loser > small,
+:root[data-theme="dark"] #erubData .erub-rate-columns > .erub-rate-item.is-loser > span:before,
+:root[data-theme="dark"] #erubData .erub-compare-columns > .erub-rate-item.is-loser > span:before {
+  color:#ffd0d6!important;
+}
