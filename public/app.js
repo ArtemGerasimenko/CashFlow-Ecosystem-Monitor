@@ -685,7 +685,7 @@ function erubView(source, winanceSource){
       </section>
       <section class="erub-purchase-section erub-calculator-panel erub-platform-converter erub-merged-module"
       data-win-usdt-ask="${winUsdtAsk??""}" data-erub-usdt-rate="${usdtErub?.rate??""}" data-win-rub-ask="${winRubAsk??""}" data-erub-rub-rate="${rubErub?.rate??""}">
-      <div class="erub-subsection-heading"><h4>Сколько ERUB получу?</h4><p>Введи бюджет в USDT — сравним количество ERUB, которое можно получить на каждой площадке.</p></div>
+      <div class="erub-subsection-heading"><h4>Сколько ERUB получу?</h4><p>Введи бюджет в USDT или RUB — сравним количество ERUB, которое можно получить на каждой площадке.</p></div>
       <div class="erub-platform-directions">
         <div class="erub-platform-direction">
           <label>Бюджет покупки в USDT
