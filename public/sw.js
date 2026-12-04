@@ -1,9 +1,9 @@
-const CACHE_NAME = "cashflow-20261204-erub-bounty-point05-v1";
+const CACHE_NAME = "cashflow-20261204-erub-winance-point06-v1";
 const APP_SHELL = [
   '/',
   '/index.html',
-  '/style.css?v=20261204-erub-converter-point04-v2',
-  '/app.js?v=20261204-erub-converter-point04-v2'
+  '/style.css?v=20261204-erub-winance-point06-v1',
+  '/app.js?v=20261204-erub-winance-point06-v1'
 ];
 
 self.addEventListener('install', event => {

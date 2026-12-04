@@ -6306,3 +6306,20 @@ footer{
 #erubData .erub-bounty-total span{font-size:11px;font-weight:700;color:var(--muted)}
 #erubData .erub-bounty-total strong{font-size:clamp(18px,2.4vw,23px);line-height:1.2;font-weight:850;color:var(--green);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 @media(max-width:620px){#erubData .erub-bounty-cards{grid-template-columns:minmax(0,1fr);gap:11px}#erubData .erub-bounty-calc-card{padding:13px;gap:11px}#erubData .erub-bounty-total{padding:10px 12px}}
+
+
+/* Point 06: show only the purchased ERUB amount; the entered budget already includes the fee. */
+#erubData .winance-usdt-primary-result{
+  min-height:76px!important;
+  justify-content:center!important;
+  border-color:color-mix(in srgb,var(--green) 38%,var(--line))!important;
+  background:color-mix(in srgb,var(--green) 7%,var(--soft))!important;
+}
+#erubData .winance-usdt-primary-result>div{
+  padding:4px 0!important;
+}
+#erubData .winance-usdt-primary-result strong{
+  color:var(--green)!important;
+  font-size:clamp(17px,2.2vw,21px)!important;
+  font-weight:800!important;
+}

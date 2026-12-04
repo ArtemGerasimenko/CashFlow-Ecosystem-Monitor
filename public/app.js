@@ -757,12 +757,11 @@ function erubView(source, winanceSource){
     <section class="erub-purchase-section erub-calculator-panel winance-purchase-calculator">
       <div class="erub-section-heading"><span>06</span><div><h3>Покупка ERUB за USDT · Winance</h3><p>Введи бюджет в USDT, чтобы рассчитать количество ERUB по текущему ASK с учётом комиссии 0,2%.</p></div></div>
       <div class="erub-calculator">
-        <label>Сумма покупки в USDT
+        <label>Бюджет покупки (USDT)
           <input id="winanceBudgetUsdt" type="number" min="0" step="any" inputmode="decimal" value="${esc(erubInputs.winanceUsdt||"")}" placeholder="Например, 100">
         </label>
-        <div class="erub-calc-result winance-calc-result">
+        <div class="erub-calc-result winance-calc-result winance-usdt-primary-result">
           <div><span>Количество ERUB после покупки</span><strong id="winanceUsdtNetErub">0,00000000 ERUB</strong></div>
-          <div><span>Всего потрачено</span><strong id="winanceUsdtTotal">0,00000000 USDT</strong></div>
         </div>
       </div>
       <p class="muted">Используется текущая цена ASK пары ERUB/USDT. Комиссия 0,2% включена в указанный бюджет. Bounty не применяется.</p>
