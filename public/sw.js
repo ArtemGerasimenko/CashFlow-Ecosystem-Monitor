@@ -1,9 +1,9 @@
-const CACHE_NAME = "cashflow-20261204-erub-mobile-polish-v11";
+const CACHE_NAME = "cashflow-20261205-ecr-point-01-v2";
 const APP_SHELL = [
   '/',
   '/index.html',
-  '/style.css?v=20261204-erub-mobile-polish-v11',
-  '/app.js?v=20261204-erub-mobile-polish-v11'
+  '/style.css?v=20261205-ecr-point-01-v2',
+  '/app.js?v=20261205-ecr-point-01-v2'
 ];
 
 self.addEventListener('install', event => {
