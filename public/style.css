@@ -6701,7 +6701,7 @@ footer{
 }
 #erubData .erub-rate-columns > .erub-rate-item.is-best > strong.is-better,
 #erubData .erub-compare-columns > .erub-rate-item.is-best > strong.is-better {
-  color: #176b43 !important;
+  color: #249b70 !important;
 }
 :root[data-theme="dark"] #erubData .erub-rate-columns > .erub-rate-item.is-loser > strong.is-worse,
 :root[data-theme="dark"] #erubData .erub-compare-columns > .erub-rate-item.is-loser > strong.is-worse {
@@ -6721,7 +6721,7 @@ footer{
 }
 #erubData .erub-rate-columns > .erub-rate-item.is-best > strong.bonus-value.is-better,
 #erubData .erub-rate-columns > .erub-rate-item.is-best > strong.is-better {
-  color: #176b43 !important;
+  color: #249b70 !important;
 }
 :root[data-theme="dark"] #erubData .erub-rate-columns > .erub-rate-item.is-loser > strong.bonus-value.is-worse,
 :root[data-theme="dark"] #erubData .erub-rate-columns > .erub-rate-item.is-loser > strong.is-worse {
