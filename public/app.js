@@ -637,7 +637,7 @@ function erubView(source, winanceSource){
     const difference=validRates?(Math.abs(Number(eEff)-Number(winanceBase))/Math.min(Number(eEff),Number(winanceBase))*100):null;
     const winner=validRates?(siteBetter?'eRub.site':winBetter?'Winance':'Одинаково'):'Недостаточно данных';
     const absoluteDifference=validRates?Math.abs(Number(eEff)-Number(winanceBase)):null;
-    const differenceMarkup=validRates?`<div class="erub-rate-difference ${siteBetter?'is-better':winBetter?'is-worse':'is-equal'}"><span>${siteBetter?'eRub.site даёт больше ERUB':winBetter?'Winance даёт больше ERUB':'Эффективные курсы одинаковы'}</span><strong>${difference.toLocaleString("ru-RU",{minimumFractionDigits:2,maximumFractionDigits:2})}% больше ERUB · разница ${absoluteDifference.toLocaleString("ru-RU",{minimumFractionDigits:8,maximumFractionDigits:8})} ERUB на 1 ${unit}</strong></div>`:`<div class="erub-rate-difference is-equal"><span>Сравнение площадок</span><strong>Нет данных для сравнения</strong></div>`;
+    const differenceMarkup=validRates?`<div class="erub-rate-difference ${siteBetter||winBetter?'is-better':'is-equal'}"><span>${siteBetter?'eRub.site даёт больше ERUB':winBetter?'Winance даёт больше ERUB':'Эффективные курсы одинаковы'}</span><strong>${difference.toLocaleString("ru-RU",{minimumFractionDigits:2,maximumFractionDigits:2})}% больше ERUB · разница ${absoluteDifference.toLocaleString("ru-RU",{minimumFractionDigits:8,maximumFractionDigits:8})} ERUB на 1 ${unit}</strong></div>`:`<div class="erub-rate-difference is-equal"><span>Сравнение площадок</span><strong>Нет данных для сравнения</strong></div>`;
     return `<div class="erub-compare-card">
       <div class="erub-rate-winner ${siteBetter?'is-site':winBetter?'is-winance':'is-equal'}"><span>Где выгоднее покупать</span><strong>${winner}${validRates&&difference>0?` · +${difference.toLocaleString("ru-RU",{minimumFractionDigits:2,maximumFractionDigits:2})}% ERUB`:''}</strong></div>
       <div class="erub-compare-columns erub-rate-columns">
@@ -651,18 +651,7 @@ function erubView(source, winanceSource){
 
 
 
-  const sourceStatus=(label,item,detailOk=true)=>{
-    const stamp=item?.data?.receivedAt||item?.checkedAt;
-    const age=stamp?Date.now()-new Date(stamp).getTime():Infinity;
-    const live=Boolean(item?.ok&&detailOk&&age>=0&&age<30000);
-    const state=live?'LIVE':item?.ok&&detailOk?'УСТАРЕЛО':'НЕТ ДАННЫХ';
-    const message=live?'Источник отвечает':state==='УСТАРЕЛО'?'Последнее обновление старше 30 секунд':'Нет актуальных котировок';
-    return `<div class="erub-source-status"><span class="erub-source-dot ${live?'is-live':'is-error'}"></span><div><strong>${label}</strong><span>${message}</span><small>${formatUpdatedAt(stamp)}</small></div><b class="erub-source-state ${live?'is-live':'is-error'}">${state}</b></div>`;
-  };
-  const winBooksReady=Boolean(winanceSource?.ok&&Number(winBooks.erubUsdt?.bestAsk)>0&&Number(winBooks.erubRub?.bestAsk)>0);
-  const sourceStatusMarkup=`<div class="erub-source-status-grid">${sourceStatus('eRub.site',erubStatusSource,Boolean(erubStatusSource?.ok))}${sourceStatus('Winance · стакан',winanceSource,winBooksReady)}</div>`;
   return `<div class="erub-overview"><div class="erub-total"><div><span class="eyebrow">ДАННЫЕ ERUB.SITE</span><strong>Всего куплено</strong></div><b>${fmt(d.totalBought,4)} <small>ERUB</small></b><span class="live-pill">● LIVE</span></div>
-    ${sourceStatusMarkup}
     <div class="erub-bounty-banner"><div class="erub-bounty-mark">+10%</div><div><strong>Bounty за каждую покупку</strong><span>Дополнительные ERUB начисляются к балансу. Бонус уже учтён в эффективном курсе ниже.</span></div></div></div>
     <section class="erub-purchase-section erub-rates-overview"><div class="erub-section-heading"><span>01</span><div><h3>Курсы покупки ERUB</h3><p>Актуальные курсы eRub.site и Winance</p></div></div>
       <div class="erub-rates-grid">

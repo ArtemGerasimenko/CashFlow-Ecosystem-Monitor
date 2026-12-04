@@ -1,4 +1,4 @@
-const CACHE_NAME = "cashflow-20261204-erub-point01-rates-clarity-v5";
+const CACHE_NAME = "cashflow-20261204-erub-point01-red-green-rate-cards-v7";
 const APP_SHELL = [
   '/',
   '/index.html',
