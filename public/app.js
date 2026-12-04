@@ -491,11 +491,11 @@ function renderEcrComparison(snapshot){
   };
   let verdict="";
   if(winner==="BlackBit"||winner==="LBank"){
-    verdict=`<div class="ecr-winner"><span class="ecr-winner-kicker">ВЫГОДНЕЕ ПОКУПАТЬ СЕЙЧАС</span><strong>${winner}</strong><p>Экономия ${fmt(savingPerCoin)} USDT на каждом ECR · ${fmt(savingPct,4)}% дешевле относительно более дорогого ASK.</p><div class="ecr-saving">Для покупки ${fmt(amount,2)} ECR экономия составит <b>${fmt(savingTotal)} USDT</b></div></div>`;
+    verdict=`<section class="ecr-winner" aria-live="polite" aria-label="Результат сравнения бирж"><div class="ecr-winner-top"><span class="ecr-winner-kicker">ВЫГОДНЕЕ ПОКУПАТЬ СЕЙЧАС</span><span class="ecr-winner-check">✓ Лучшая цена ASK</span></div><strong>${winner}</strong><div class="ecr-winner-metrics"><div class="ecr-winner-metric"><span>Экономия на 1 ECR</span><b>${fmt(savingPerCoin)} USDT</b></div><div class="ecr-winner-metric"><span>Разница в цене</span><b>${fmt(savingPct,4)}%</b></div></div><div class="ecr-saving"><span>Экономия на выбранном количестве</span><b>${fmt(savingTotal)} USDT</b><small>Для покупки ${fmt(amount,2)} ECR</small></div></section>`;
   } else if(winner==="equal"){
-    verdict='<div class="ecr-winner neutral"><span class="ecr-winner-kicker">СРАВНЕНИЕ</span><strong>Одинаковая цена покупки</strong><p>Лучшие цены ASK на обеих биржах совпадают.</p></div>';
+    verdict='<section class="ecr-winner neutral" aria-live="polite"><span class="ecr-winner-kicker">СРАВНЕНИЕ</span><strong>Одинаковая цена покупки</strong><p>Лучшие цены ASK на обеих биржах совпадают. Экономии при выборе одной из них сейчас нет.</p></section>';
   } else {
-    verdict='<div class="ecr-winner neutral"><span class="ecr-winner-kicker">НЕДОСТАТОЧНО ДАННЫХ</span><strong>Пока нельзя определить выгодную биржу</strong><p>Для корректного сравнения нужны актуальные лучшие цены продажи (ASK) с обеих бирж.</p></div>';
+    verdict='<section class="ecr-winner neutral" aria-live="polite"><span class="ecr-winner-kicker">НЕДОСТАТОЧНО ДАННЫХ</span><strong>Пока нельзя определить выгодную биржу</strong><p>Для корректного сравнения нужны актуальные лучшие цены продажи (ASK) с обеих бирж. Победитель не назначается, пока обе цены не получены.</p></section>';
   }
   const exchangeStatus = bb?.ok && lb?.ok
     ? { className: "live", text: "Обе биржи на связи" }
@@ -585,7 +585,10 @@ function updateEcrComparisonAmount(input){
   const total=Math.abs(bb-lb)*amount;
   const formatted=total.toLocaleString("ru-RU",{minimumFractionDigits:6,maximumFractionDigits:6});
   const quantity=amount.toLocaleString("ru-RU",{maximumFractionDigits:2});
-  saving.innerHTML=`Для покупки ${quantity} ECR экономия составит <b>${formatted} USDT</b>`;
+  const value=saving.querySelector("b");
+  const caption=saving.querySelector("small");
+  if(value) value.textContent=`${formatted} USDT`;
+  if(caption) caption.textContent=`Для покупки ${quantity} ECR`;
 }
 
 function captureErubInputsFromDom(){
