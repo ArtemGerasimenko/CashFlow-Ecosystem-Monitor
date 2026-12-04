@@ -582,13 +582,11 @@ function updateEcrComparisonAmount(input){
 }
 
 function captureErubInputsFromDom(){
-  const values=window.__erubInputValues||(window.__erubInputValues={convert:"",buyUsdt:"",buyRub:"",winanceUsdt:"",winanceRub:"",comparePurchase:"1000",platformBuyUsdt:"",platformBuyAmount:""});
+  const values=window.__erubInputValues||(window.__erubInputValues={convert:"",buyUsdt:"",buyRub:"",comparePurchase:"1000",platformBuyUsdt:"",platformBuyAmount:""});
   const fields=[
     ["erubConvertAmount","convert"],
     ["erubBuyUsdt","buyUsdt"],
     ["erubBuyRub","buyRub"],
-    ["winanceBudgetUsdt","winanceUsdt"],
-    ["winanceBudgetRub","winanceRub"],
     ["erubComparePurchaseAmount","comparePurchase"],
     ["erubPlatformBuyUsdt","platformBuyUsdt"],
     ["erubPlatformBuyAmount","platformBuyAmount"]
@@ -609,7 +607,7 @@ function erubView(source, winanceSource){
   }
   const d=source.data||{};
   window.__erubLatest=source;
-  const erubInputs=window.__erubInputValues||(window.__erubInputValues={convert:"",buyUsdt:"",buyRub:"",winanceUsdt:"",winanceRub:"",comparePurchase:"1000",platformBuyUsdt:"",platformBuyAmount:""});
+  const erubInputs=window.__erubInputValues||(window.__erubInputValues={convert:"",buyUsdt:"",buyRub:"",comparePurchase:"1000",platformBuyUsdt:"",platformBuyAmount:""});
   const fmt=(v,n=8)=>v===null||v===undefined||v===""||!Number.isFinite(Number(v))?"—":Number(v).toLocaleString("ru-RU",{maximumFractionDigits:n});
   const fmtRate=v=>v===null||v===undefined||v===""||!Number.isFinite(Number(v))?"—":Number(v).toLocaleString("ru-RU",{minimumFractionDigits:8,maximumFractionDigits:8});
   const rate=(from,to)=> (d.rates||[]).find(x=>x.from===from&&x.to===to&&Number(x.rate)>0);
@@ -758,27 +756,6 @@ function erubView(source, winanceSource){
           <div class="erub-bounty-total"><span>Итого на баланс</span><strong id="erubTotalRub">— ERUB</strong></div>
         </article>
       </div>
-      </section>
-    </div>
-    <div class="erub-merged-group erub-merged-winance">
-      <div class="erub-section-heading erub-group-heading"><span>04</span><div><h3>Покупка ERUB на Winance</h3><p>Один калькулятор с переключением валюты бюджета. Комиссия 0,2% уже включена в сумму.</p></div></div>
-      <section class="erub-purchase-section erub-calculator-panel winance-purchase-calculator erub-merged-module erub-winance-single">
-        <div class="erub-winance-toggle" role="group" aria-label="Валюта бюджета">
-          <button type="button" class="erub-winance-toggle-btn" data-winance-currency="USDT" aria-pressed="true">USDT</button>
-          <button type="button" class="erub-winance-toggle-btn" data-winance-currency="RUB" aria-pressed="false">RUB</button>
-        </div>
-        <div class="erub-winance-input-row">
-          <label data-winance-input="USDT">Бюджет покупки (USDT)
-            <input id="winanceBudgetUsdt" type="number" min="0" step="any" inputmode="decimal" value="${esc(erubInputs.winanceUsdt||"")}" placeholder="Например, 100">
-          </label>
-          <label data-winance-input="RUB" hidden>Бюджет покупки (RUB)
-            <input id="winanceBudgetRub" type="number" min="0" step="any" inputmode="decimal" value="${esc(erubInputs.winanceRub||"")}" placeholder="Например, 10000">
-          </label>
-          <div class="erub-calc-result winance-calc-result winance-usdt-primary-result">
-            <div><span>Количество ERUB после покупки</span><strong id="winanceActiveNetErub">0,00000000 ERUB</strong></div>
-          </div>
-        </div>
-        <p class="muted erub-winance-note" id="winanceActiveNote">Используется текущая цена ASK пары ERUB/USDT. Комиссия 0,2% включена в указанный бюджет. Bounty не применяется.</p>
       </section>
     </div>
     <p class="market-updated">${updatedAtMarkup(d.receivedAt||source.checkedAt)} <span class="updated-version">Версия курса: ${esc((d.rates||[]).map(x=>x.version).filter(Boolean).sort().at(-1)??"—")}</span></p>
@@ -1307,34 +1284,8 @@ function bindErubCalculator(){
   updateErubBounty("erubBuyUsdt",usdt,"erubBaseUsdt","erubBonusUsdt","erubTotalUsdt");
   updateErubBounty("erubBuyRub",rub,"erubBaseRub","erubBonusRub","erubTotalRub");
   updateErubConverter(usdt,rub);
-  updateWinancePurchaseCalculator();
   updateErubPurchaseCostComparison();
   updateErubPlatformConverter();
-}
-function updateWinancePurchaseCalculator(){
-  const books=window.__winanceLatest?.data?.orderBooks||{};
-  const currency=window.__winanceBudgetCurrency||"USDT";
-  const isUsdt=currency==="USDT";
-  const ask=Number((isUsdt?books.erubUsdt:books.erubRub)?.bestAsk);
-  const budget=Math.max(0,Number($(isUsdt?"winanceBudgetUsdt":"winanceBudgetRub")?.value)||0);
-  const feeRate=0.002;
-  const output=$("winanceActiveNetErub");
-  const note=$("winanceActiveNote");
-  const fmt=value=>Number.isFinite(value)?value.toLocaleString("ru-RU",{minimumFractionDigits:8,maximumFractionDigits:8})+" ERUB":"— ERUB";
-  if(output){
-    if(budget<=0) output.textContent="0,00000000 ERUB";
-    else if(ask>0) output.textContent=fmt((budget/(1+feeRate))/ask);
-    else output.textContent="— ERUB";
-  }
-  if(note) note.textContent=`Используется текущая цена ASK пары ERUB/${currency}. Комиссия 0,2% включена в указанный бюджет. Bounty не применяется.`;
-  document.querySelectorAll("[data-winance-currency]").forEach(button=>{
-    const active=button.dataset.winanceCurrency===currency;
-    button.classList.toggle("is-active",active);
-    button.setAttribute("aria-pressed",String(active));
-  });
-  document.querySelectorAll("[data-winance-input]").forEach(panel=>{
-    panel.hidden=panel.dataset.winanceInput!==currency;
-  });
 }
 function updateErubConverter(usdtRate,rubRate){
   const input=$("erubConvertAmount");
@@ -1360,22 +1311,14 @@ function updateErubConverter(usdtRate,rubRate){
 }
 function saveErubInputValue(target){
   if(!target?.id) return;
-  const values=window.__erubInputValues||(window.__erubInputValues={convert:"",buyUsdt:"",buyRub:"",winanceUsdt:"",winanceRub:"",comparePurchase:"1000",platformBuyUsdt:"",platformBuyAmount:""});
+  const values=window.__erubInputValues||(window.__erubInputValues={convert:"",buyUsdt:"",buyRub:"",comparePurchase:"1000",platformBuyUsdt:"",platformBuyAmount:""});
   if(target.id==="erubConvertAmount") values.convert=target.value;
   if(target.id==="erubBuyUsdt") values.buyUsdt=target.value;
   if(target.id==="erubBuyRub") values.buyRub=target.value;
-  if(target.id==="winanceBudgetUsdt") values.winanceUsdt=target.value;
-  if(target.id==="winanceBudgetRub") values.winanceRub=target.value;
   if(target.id==="erubComparePurchaseAmount") values.comparePurchase=target.value;
   if(target.id==="erubPlatformBuyUsdt") values.platformBuyUsdt=target.value;
   if(target.id==="erubPlatformBuyAmount") values.platformBuyAmount=target.value;
 }
-document.addEventListener("click",event=>{
-  const toggle=event.target.closest("[data-winance-currency]");
-  if(!toggle) return;
-  window.__winanceBudgetCurrency=toggle.dataset.winanceCurrency==="RUB"?"RUB":"USDT";
-  updateWinancePurchaseCalculator();
-});
 document.addEventListener("input",event=>{
   saveErubInputValue(event.target);
   if(event.target?.id==="ecrCompareAmount") updateEcrComparisonAmount(event.target);
@@ -1385,7 +1328,6 @@ document.addEventListener("input",event=>{
   if(event.target?.id==="erubConvertAmount") bindErubCalculator();
   if(event.target?.id==="erubComparePurchaseAmount") updateErubPurchaseCostComparison();
   if(["erubPlatformBuyUsdt","erubPlatformBuyAmount"].includes(event.target?.id)) updateErubPlatformConverter();
-  if(["winanceBudgetUsdt","winanceBudgetRub"].includes(event.target?.id)) updateWinancePurchaseCalculator();
 });
 document.addEventListener("change",event=>saveErubInputValue(event.target));
 document.addEventListener("focusout",event=>saveErubInputValue(event.target),true);

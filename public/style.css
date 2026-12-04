@@ -6340,31 +6340,8 @@ footer{
 #erubData .erub-subsection-heading{display:grid;gap:3px;margin:0 0 13px;min-width:0}
 #erubData .erub-subsection-heading h4{margin:0;font-size:15px;line-height:1.35;font-weight:800;color:var(--text)}
 #erubData .erub-subsection-heading p{margin:0;color:var(--muted);font-size:12px;line-height:1.45}
-#erubData .erub-winance-currency-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-width:0}
-#erubData .erub-merged-winance .erub-merged-module{height:100%;align-content:start}
 @media(max-width:680px){
   #erubData .erub-merged-group{padding:12px;gap:10px;border-radius:15px}
   #erubData .erub-merged-module{padding:11px!important}
-  #erubData .erub-winance-currency-grid{grid-template-columns:minmax(0,1fr);gap:10px}
 }
 
-/* ERUB 04: one compact Winance budget calculator, tuned for desktop and mobile. */
-#erubData .erub-winance-single{width:100%;max-width:900px;margin-inline:auto!important;padding:18px!important}
-#erubData .erub-winance-toggle{display:inline-grid;grid-template-columns:repeat(2,minmax(104px,1fr));gap:4px;width:max-content;max-width:100%;padding:4px;margin:0 0 16px;border:1px solid var(--border);border-radius:12px;background:var(--surface)}
-#erubData .erub-winance-toggle-btn{min-height:40px;padding:8px 18px;border:0;border-radius:9px;background:transparent;color:var(--muted);font:inherit;font-size:13px;font-weight:800;cursor:pointer;transition:background .16s ease,color .16s ease,box-shadow .16s ease}
-#erubData .erub-winance-toggle-btn.is-active{background:var(--surface-2,var(--card));color:var(--text);box-shadow:0 1px 5px #00000018}
-#erubData .erub-winance-input-row{display:grid;grid-template-columns:minmax(220px,.9fr) minmax(300px,1.1fr);align-items:end;gap:16px;min-width:0}
-#erubData .erub-winance-input-row>label{display:block;min-width:0;color:var(--muted);font-size:13px;font-weight:700}
-#erubData .erub-winance-input-row input{display:block;width:100%;min-width:0;max-width:100%;margin-top:8px;box-sizing:border-box;font-variant-numeric:tabular-nums}
-#erubData .erub-winance-input-row [hidden]{display:none!important}
-#erubData .erub-winance-input-row .winance-calc-result{min-width:0;min-height:76px;margin:0!important;box-sizing:border-box}
-#erubData .erub-winance-input-row .winance-calc-result>div{min-width:0}
-#erubData .erub-winance-input-row .winance-calc-result strong{overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
-#erubData .erub-winance-note{margin:13px 0 0;font-size:12px;line-height:1.5}
-@media(max-width:760px){
-  #erubData .erub-winance-single{padding:13px!important}
-  #erubData .erub-winance-input-row{grid-template-columns:minmax(0,1fr);gap:12px}
-  #erubData .erub-winance-input-row .winance-calc-result{min-height:70px}
-  #erubData .erub-winance-toggle{width:100%;grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:13px}
-  #erubData .erub-winance-toggle-btn{min-height:42px}
-}
