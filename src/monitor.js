@@ -26,13 +26,30 @@ function validate(name, data) {
     if (!(Number(data.lastRate) > 0)) throw new Error("BlackBit: отсутствует текущая цена");
   }
   if (name === "winance") {
+    for (const [key, pairName] of [["erubUsdt", "ERUB/USDT"], ["erubRub", "ERUB/RUB"]]) {
+      const pair = data.pairs?.[key];
+      if (!pair || !Number.isFinite(Number(pair.rate)) || Number(pair.rate) <= 0) {
+        throw new Error(`Winance: отсутствует корректная последняя цена ${pairName}`);
+      }
+    }
     for (const [key, book] of Object.entries(data.orderBooks || {})) {
       if (book?.ok && (!(Number(book.bestBid) > 0) || !(Number(book.bestAsk) > 0) || Number(book.bestBid) >= Number(book.bestAsk))) {
         throw new Error(`Winance ${key}: некорректные лучшие цены стакана`);
       }
     }
   }
-  if (name === "erub" && !Array.isArray(data.rates)) throw new Error("eRub: список курсов отсутствует");
+  if (name === "erub") {
+    if (!Array.isArray(data.rates)) throw new Error("eRub: список курсов отсутствует");
+    for (const [from, to] of [["USDT", "ERUB"], ["RUB", "ERUB"]]) {
+      const match = data.rates.find(rate => rate?.from === from && rate?.to === to);
+      if (!match || !Number.isFinite(Number(match.rate)) || Number(match.rate) <= 0) {
+        throw new Error(`eRub: отсутствует корректный курс ${from} → ${to}`);
+      }
+    }
+    if (data.totalBought == null || !Number.isFinite(Number(data.totalBought)) || Number(data.totalBought) < 0) {
+      throw new Error("eRub: некорректное значение total_bought");
+    }
+  }
   if (name === "lbank" && !(Number(data.lastRate) > 0)) throw new Error("LBank: текущая цена ECR/USDT отсутствует");
   return { status: "live", message: "Данные получены" };
 }
