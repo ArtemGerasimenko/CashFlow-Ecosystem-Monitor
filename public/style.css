@@ -6265,3 +6265,23 @@ footer{
  #erubData .erub-platform-converter .erub-platform-directions{grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
  #erubData .erub-platform-converter .erub-platform-direction{padding:13px!important;gap:10px!important}
 }
+
+
+/* ERUB converter point 04 — clearer input and currency grouping */
+#erubData .erub-converter-v2{display:grid;gap:14px}
+#erubData .erub-converter-input-card{padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--soft);display:grid;gap:8px}
+#erubData .erub-converter-input-card>label{font-size:13px;font-weight:700;color:var(--text)}
+#erubData .erub-converter-input-wrap{display:flex;align-items:center;gap:10px;min-width:0}
+#erubData .erub-converter-input-wrap input{flex:1;min-width:0;font-size:20px!important;font-weight:750!important;font-variant-numeric:tabular-nums;padding:13px 14px!important}
+#erubData .erub-converter-input-wrap>span{font-size:13px;font-weight:800;color:var(--muted);white-space:nowrap}
+#erubData .erub-converter-input-card>p,#erubData .erub-converter-footnote{margin:0;color:var(--muted);font-size:12px;line-height:1.45}
+#erubData .erub-converter-currency-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#erubData .erub-converter-currency-card{min-width:0;padding:13px;border:1px solid var(--line);border-radius:14px;background:var(--soft);display:grid;gap:9px}
+#erubData .erub-converter-currency-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:0 2px 3px}
+#erubData .erub-converter-currency-heading strong{font-size:17px;font-weight:850;letter-spacing:.02em}
+#erubData .erub-converter-currency-heading span{font-size:11px;color:var(--muted);text-align:right}
+#erubData .erub-converter-currency-card .erub-converter-line{margin:0;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 10px}
+#erubData .erub-converter-currency-card .erub-converter-line span{font-size:12px;line-height:1.3}
+#erubData .erub-converter-currency-card .erub-converter-line strong{font-size:13px!important;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;text-align:right}
+#erubData .erub-converter-footnote{padding:0 2px}
+@media(max-width:560px){#erubData .erub-converter-currency-grid{grid-template-columns:1fr}#erubData .erub-converter-currency-card{padding:12px}#erubData .erub-converter-input-wrap input{font-size:18px!important}}

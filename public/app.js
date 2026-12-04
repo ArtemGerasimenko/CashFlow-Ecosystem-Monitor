@@ -710,17 +710,26 @@ function erubView(source, winanceSource){
       </div>
       <p class="muted erub-platform-note">Winance: комиссия 0,2% добавляется к расходам в USDT. eRub.site: Bounty +10% учитывается в количестве начисляемых ERUB.</p>
     </section>
-    <section class="erub-purchase-section erub-converter-section">
-      <div class="erub-section-heading"><span>04</span><div><h3>Конвертер ERUB</h3><p>Введи количество ERUB — расчёт в USDT и RUB учитывает Bounty +10% по актуальным курсам eRub.site</p></div></div>
-      <div class="erub-calculator">
-        <label>Сумма ERUB<input id="erubConvertAmount" type="number" min="0" step="any" inputmode="decimal" value="${esc(erubInputs.convert)}" placeholder="Например, 1000"></label>
-        <div class="erub-calc-result erub-converter-results">
-          <div class="erub-converter-line"><span>USDT · без Bounty</span><strong id="erubConvertUsdtBase">— USDT</strong></div>
-          <div class="erub-converter-line bonus"><span>USDT · с Bounty +10%</span><strong id="erubConvertUsdt">— USDT</strong></div>
-          <div class="erub-converter-line"><span>RUB · без Bounty</span><strong id="erubConvertRubBase">— RUB</strong></div>
-          <div class="erub-converter-line bonus"><span>RUB · с Bounty +10%</span><strong id="erubConvertRub">— RUB</strong></div>
+    <section class="erub-purchase-section erub-converter-section erub-converter-v2">
+      <div class="erub-section-heading"><span>04</span><div><h3>Конвертер ERUB</h3><p>Укажи количество ERUB и посмотри стоимость в двух валютах с учётом Bounty eRub.site</p></div></div>
+      <div class="erub-converter-input-card">
+        <label for="erubConvertAmount">Количество ERUB</label>
+        <div class="erub-converter-input-wrap"><input id="erubConvertAmount" type="number" min="0" step="any" inputmode="decimal" value="${esc(erubInputs.convert)}" placeholder="Например, 1000"><span>ERUB</span></div>
+        <p>Результаты обновляются автоматически при изменении суммы и актуальных курсов.</p>
+      </div>
+      <div class="erub-converter-currency-grid">
+        <div class="erub-converter-currency-card">
+          <div class="erub-converter-currency-heading"><strong>USDT</strong><span>Стоимость покупки</span></div>
+          <div class="erub-converter-line"><span>Без Bounty</span><strong id="erubConvertUsdtBase">— USDT</strong></div>
+          <div class="erub-converter-line bonus"><span>С Bounty +10%</span><strong id="erubConvertUsdt">— USDT</strong></div>
+        </div>
+        <div class="erub-converter-currency-card">
+          <div class="erub-converter-currency-heading"><strong>RUB</strong><span>Стоимость покупки</span></div>
+          <div class="erub-converter-line"><span>Без Bounty</span><strong id="erubConvertRubBase">— RUB</strong></div>
+          <div class="erub-converter-line bonus"><span>С Bounty +10%</span><strong id="erubConvertRub">— RUB</strong></div>
         </div>
       </div>
+      <p class="erub-converter-footnote">Bounty +10% уменьшает эффективную стоимость ERUB. Базовая стоимость показана отдельно для сравнения.</p>
     </section>
     <section class="erub-purchase-section erub-calculator-panel">
       <div class="erub-section-heading"><span>05</span><div><h3>Калькулятор начисления Bounty</h3><p>Введи сумму покупки в USDT или RUB, чтобы увидеть базовое начисление, бонус +10% и итоговое зачисление ERUB</p></div></div>
