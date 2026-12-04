@@ -657,8 +657,10 @@ function erubView(source, winanceSource){
         <div class="erub-rates-currency"><h4>Покупка за RUB</h4>${rateCard(rubErub,"RUB",winRubAsk>0?1/winRubAsk:winRub)}</div>
       </div>
     </section>
-    <section class="erub-purchase-section erub-cost-comparison">
-      <div class="erub-section-heading"><span>02</span><div><h3>Сравнение стоимости покупки</h3><p>Введи количество ERUB и сравни итоговую стоимость на Winance и eRub.site. Победитель определяется отдельно для USDT и RUB.</p></div></div>
+    <div class="erub-merged-group erub-merged-buying">
+      <div class="erub-section-heading erub-group-heading"><span>02</span><div><h3>Сравнение и калькулятор покупки</h3><p>Сравни стоимость покупки и рассчитай количество ERUB на eRub.site и Winance.</p></div></div>
+      <section class="erub-purchase-section erub-cost-comparison erub-merged-module">
+      <div class="erub-subsection-heading"><h4>Сравнение стоимости</h4><p>Стоимость одинакового количества ERUB на двух площадках.</p></div>
       <label>Количество ERUB для покупки<input id="erubComparePurchaseAmount" type="number" min="0" step="any" inputmode="decimal" value="${esc(erubInputs.comparePurchase||"1000")}" placeholder="Например, 1000"></label>
       <div class="erub-cost-compare-grid"
         data-win-usdt-ask="${winUsdtAsk??""}" data-win-rub-ask="${winRubAsk??""}"
@@ -682,10 +684,10 @@ function erubView(source, winanceSource){
         </div>
       </div>
       <p class="muted">Для обеих площадок рассчитывается стоимость одного и того же количества ERUB. Комиссия Winance 0,2% включена в итог; Bounty eRub.site +10% учтён в эффективном курсе. USDT и RUB сравниваются отдельно.</p>
-    </section>
-    <section class="erub-purchase-section erub-calculator-panel erub-platform-converter"
+      </section>
+      <section class="erub-purchase-section erub-calculator-panel erub-platform-converter erub-merged-module"
       data-win-usdt-ask="${winUsdtAsk??""}" data-erub-usdt-rate="${usdtErub?.rate??""}">
-      <div class="erub-section-heading"><span>03</span><div><h3>Конвертер покупки ERUB</h3><p>Сравни количество ERUB и стоимость покупки на Winance и eRub.site по актуальным курсам.</p></div></div>
+      <div class="erub-subsection-heading"><h4>Конвертер покупки</h4><p>Два направления расчёта: бюджет в USDT и желаемое количество ERUB.</p></div>
       <div class="erub-platform-directions">
         <div class="erub-platform-direction">
           <div class="erub-platform-direction-heading"><span class="erub-platform-step">01</span><div><h4>Сколько ERUB получу?</h4><p>Введи сумму, которую планируешь потратить</p></div></div>
@@ -709,9 +711,12 @@ function erubView(source, winanceSource){
         </div>
       </div>
       <p class="muted erub-platform-note">Winance: комиссия 0,2% добавляется к расходам в USDT. eRub.site: Bounty +10% учитывается в количестве начисляемых ERUB.</p>
-    </section>
-    <section class="erub-purchase-section erub-converter-section erub-converter-v2">
-      <div class="erub-section-heading"><span>04</span><div><h3>Конвертер ERUB</h3><p>Укажи количество ERUB и посмотри стоимость в двух валютах с учётом Bounty eRub.site</p></div></div>
+      </section>
+    </div>
+    <div class="erub-merged-group erub-merged-convert">
+      <div class="erub-section-heading erub-group-heading"><span>03</span><div><h3>Конвертер ERUB и Bounty</h3><p>Пересчёт стоимости ERUB и расчёт дополнительного начисления.</p></div></div>
+      <section class="erub-purchase-section erub-converter-section erub-converter-v2 erub-merged-module">
+      <div class="erub-subsection-heading"><h4>Стоимость ERUB в USDT и RUB</h4><p>Базовая стоимость и эффективная стоимость с учётом Bounty.</p></div>
       <div class="erub-converter-input-card">
         <label for="erubConvertAmount">Количество ERUB</label>
         <div class="erub-converter-input-wrap"><input id="erubConvertAmount" type="number" min="0" step="any" inputmode="decimal" value="${esc(erubInputs.convert)}" placeholder="Например, 1000"><span>ERUB</span></div>
@@ -730,9 +735,9 @@ function erubView(source, winanceSource){
         </div>
       </div>
       <p class="erub-converter-footnote">Bounty +10% уменьшает эффективную стоимость ERUB. Базовая стоимость показана отдельно для сравнения.</p>
-    </section>
-    <section class="erub-purchase-section erub-calculator-panel erub-bounty-calculator">
-      <div class="erub-section-heading"><span>05</span><div><h3>Калькулятор начисления Bounty</h3><p>Рассчитай базовое начисление, бонус и итоговое количество ERUB для каждой валюты покупки.</p></div></div>
+      </section>
+      <section class="erub-purchase-section erub-calculator-panel erub-bounty-calculator erub-merged-module">
+      <div class="erub-subsection-heading"><h4>Расчёт начисления Bounty</h4><p>Базовое начисление, бонус +10% и итоговое количество ERUB.</p></div>
       <div class="erub-bounty-cards">
         <article class="erub-bounty-calc-card">
           <div class="erub-bounty-calc-head"><span class="erub-bounty-currency">USDT</span><span class="erub-bounty-rate">Bounty <strong>+10%</strong></span></div>
@@ -753,9 +758,13 @@ function erubView(source, winanceSource){
           <div class="erub-bounty-total"><span>Итого на баланс</span><strong id="erubTotalRub">— ERUB</strong></div>
         </article>
       </div>
-    </section>
-    <section class="erub-purchase-section erub-calculator-panel winance-purchase-calculator">
-      <div class="erub-section-heading"><span>06</span><div><h3>Покупка ERUB за USDT · Winance</h3><p>Введи бюджет в USDT, чтобы рассчитать количество ERUB по текущему ASK с учётом комиссии 0,2%.</p></div></div>
+      </section>
+    </div>
+    <div class="erub-merged-group erub-merged-winance">
+      <div class="erub-section-heading erub-group-heading"><span>04</span><div><h3>Покупка ERUB на Winance</h3><p>Выбери бюджет в USDT или RUB. Комиссия 0,2% учитывается в расчёте.</p></div></div>
+      <div class="erub-winance-currency-grid">
+      <section class="erub-purchase-section erub-calculator-panel winance-purchase-calculator erub-merged-module">
+      <div class="erub-subsection-heading"><h4>Покупка за USDT</h4><p>ASK пары ERUB/USDT.</p></div>
       <div class="erub-calculator">
         <label>Бюджет покупки (USDT)
           <input id="winanceBudgetUsdt" type="number" min="0" step="any" inputmode="decimal" value="${esc(erubInputs.winanceUsdt||"")}" placeholder="Например, 100">
@@ -765,20 +774,21 @@ function erubView(source, winanceSource){
         </div>
       </div>
       <p class="muted">Используется текущая цена ASK пары ERUB/USDT. Комиссия 0,2% включена в указанный бюджет. Bounty не применяется.</p>
-    </section>
-    <section class="erub-purchase-section erub-calculator-panel winance-purchase-calculator">
-      <div class="erub-section-heading"><span>07</span><div><h3>Покупка ERUB за RUB · Winance</h3><p>Введи бюджет в RUB, чтобы рассчитать количество ERUB по текущему ASK с учётом комиссии 0,2%.</p></div></div>
+      </section>
+      <section class="erub-purchase-section erub-calculator-panel winance-purchase-calculator erub-merged-module">
+      <div class="erub-subsection-heading"><h4>Покупка за RUB</h4><p>ASK пары ERUB/RUB.</p></div>
       <div class="erub-calculator">
-        <label>Сумма покупки в RUB
+        <label>Бюджет покупки (RUB)
           <input id="winanceBudgetRub" type="number" min="0" step="any" inputmode="decimal" value="${esc(erubInputs.winanceRub||"")}" placeholder="Например, 10000">
         </label>
         <div class="erub-calc-result winance-calc-result">
           <div><span>Количество ERUB после покупки</span><strong id="winanceRubNetErub">0,00000000 ERUB</strong></div>
-          <div><span>Всего потрачено</span><strong id="winanceRubTotal">0,00000000 RUB</strong></div>
         </div>
       </div>
       <p class="muted">Используется текущая цена ASK пары ERUB/RUB. Комиссия 0,2% включена в указанный бюджет. Bounty не применяется.</p>
-    </section>
+      </section>
+      </div>
+    </div>
     <p class="market-updated">${updatedAtMarkup(d.receivedAt||source.checkedAt)} <span class="updated-version">Версия курса: ${esc((d.rates||[]).map(x=>x.version).filter(Boolean).sort().at(-1)??"—")}</span></p>
     <p class="muted">Bounty рассчитывается как 10% от суммы ERUB, полученной по базовому курсу: итоговое зачисление = базовое начисление × 1,10. Фактические правила начисления и ограничения программы должны соответствовать условиям сайта.</p>`;
 }

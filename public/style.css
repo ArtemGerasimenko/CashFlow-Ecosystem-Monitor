@@ -6323,3 +6323,27 @@ footer{
   font-size:clamp(17px,2.2vw,21px)!important;
   font-weight:800!important;
 }
+
+/* ERUB section consolidation: four clear functional groups */
+#erubData .erub-merged-group{
+  display:grid;gap:12px;min-width:0;margin:0 0 16px;padding:16px;
+  border:1px solid var(--border);border-radius:18px;
+  background:var(--surface);color:var(--text);
+}
+#erubData .erub-merged-group>.erub-group-heading{margin:0 0 2px;padding:0 0 12px;border-bottom:1px solid var(--border)}
+#erubData .erub-merged-group>.erub-group-heading>span{background:var(--surface-2, var(--surface));}
+#erubData .erub-merged-module{
+  margin:0!important;padding:13px!important;border:1px solid var(--border)!important;
+  border-radius:14px!important;background:var(--surface-2, var(--surface))!important;
+  box-shadow:none!important;min-width:0;
+}
+#erubData .erub-subsection-heading{display:grid;gap:3px;margin:0 0 13px;min-width:0}
+#erubData .erub-subsection-heading h4{margin:0;font-size:15px;line-height:1.35;font-weight:800;color:var(--text)}
+#erubData .erub-subsection-heading p{margin:0;color:var(--muted);font-size:12px;line-height:1.45}
+#erubData .erub-winance-currency-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-width:0}
+#erubData .erub-merged-winance .erub-merged-module{height:100%;align-content:start}
+@media(max-width:680px){
+  #erubData .erub-merged-group{padding:12px;gap:10px;border-radius:15px}
+  #erubData .erub-merged-module{padding:11px!important}
+  #erubData .erub-winance-currency-grid{grid-template-columns:minmax(0,1fr);gap:10px}
+}
