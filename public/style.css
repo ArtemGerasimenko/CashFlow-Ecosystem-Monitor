@@ -6141,3 +6141,15 @@ footer{
 :root[data-theme="dark"] #ecrCompareData .ecr-amount-card,
 :root[data-theme="dark"] #ecrCompareData .ecr-converter-card,
 :root[data-theme="dark"] #erubData .erub-purchase-section{background:var(--surface);color:var(--text)}
+
+
+/* ERUB comparison point 03: force visible winner/loser colors on mobile and desktop. */
+#erubData .erub-cost-option > strong.is-better,
+#erubData .erub-cost-option > strong.is-better:is(:hover, :focus),
+#erubData .erub-cost-difference.is-better {
+  color: var(--green) !important;
+}
+#erubData .erub-cost-option > strong.is-worse,
+#erubData .erub-cost-option > strong.is-worse:is(:hover, :focus) {
+  color: var(--red) !important;
+}
