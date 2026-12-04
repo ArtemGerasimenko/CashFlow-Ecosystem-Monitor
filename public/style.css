@@ -6441,3 +6441,67 @@ footer{
 #erubData .erub-rate-difference strong{font-size:14px;line-height:1.4;text-align:left}
 #erubData .erub-rate-difference.is-better{border-color:rgba(38,162,105,.38);background:rgba(38,162,105,.08)}
 @media(max-width:680px){#erubData .erub-rate-winner{align-items:flex-start;flex-direction:column;gap:4px}#erubData .erub-rate-difference strong{overflow-wrap:anywhere}}
+
+
+/* ERUB point 01: unmistakable green/red highlighting for the better/worse effective rates. */
+#erubData .erub-rate-item.is-best{
+  border:2px solid rgba(38,162,105,.72)!important;
+  background:rgba(38,162,105,.12)!important;
+  box-shadow:inset 0 0 0 1px rgba(38,162,105,.08);
+}
+#erubData .erub-rate-item.is-best strong,
+#erubData .erub-rate-item.is-best small{color:var(--green,#168653)!important}
+#erubData .erub-rate-item.is-loser{
+  border:2px solid rgba(216,75,88,.58)!important;
+  background:rgba(216,75,88,.10)!important;
+}
+#erubData .erub-rate-item.is-loser strong,
+#erubData .erub-rate-item.is-loser small{color:var(--red,#c63d4b)!important}
+#erubData .erub-rate-item.is-best>span:before{content:"✓ ";font-weight:900;color:var(--green,#168653)}
+#erubData .erub-rate-item.is-loser>span:before{content:"✕ ";font-weight:900;color:var(--red,#c63d4b)}
+#erubData .erub-rate-winner.is-site,
+#erubData .erub-rate-winner.is-winance{border-color:rgba(38,162,105,.55)!important;background:rgba(38,162,105,.12)!important}
+#erubData .erub-rate-winner.is-equal{border-color:var(--line)!important;background:rgba(127,127,127,.045)!important}
+@media(prefers-color-scheme:dark){
+  :root[data-theme="dark"] #erubData .erub-rate-item.is-best{background:rgba(38,162,105,.18)!important}
+  :root[data-theme="dark"] #erubData .erub-rate-item.is-loser{background:rgba(216,75,88,.16)!important}
+}
+
+
+/* ERUB point 01 v2: strong, unmistakable winner/loser colors. */
+#erubData .erub-rate-item.is-best{
+  border:2px solid #168653!important;
+  border-left:6px solid #168653!important;
+  background:#dff5e8!important;
+  box-shadow:0 2px 8px rgba(22,134,83,.12)!important;
+}
+#erubData .erub-rate-item.is-best>span,
+#erubData .erub-rate-item.is-best>strong,
+#erubData .erub-rate-item.is-best>small{color:#116b42!important;font-weight:800!important}
+#erubData .erub-rate-item.is-loser{
+  border:2px solid #c63d4b!important;
+  border-left:6px solid #c63d4b!important;
+  background:#fde7e9!important;
+  box-shadow:0 2px 8px rgba(198,61,75,.10)!important;
+}
+#erubData .erub-rate-item.is-loser>span,
+#erubData .erub-rate-item.is-loser>strong,
+#erubData .erub-rate-item.is-loser>small{color:#a52c39!important;font-weight:800!important}
+#erubData .erub-rate-item.is-best>span:before{content:"✓ ВЫГОДНЕЕ · ";color:#116b42!important}
+#erubData .erub-rate-item.is-loser>span:before{content:"✕ МЕНЕЕ ВЫГОДНО · ";color:#a52c39!important}
+#erubData .erub-rate-winner.is-site,
+#erubData .erub-rate-winner.is-winance{border:2px solid #168653!important;background:#dff5e8!important;color:#116b42!important}
+#erubData .erub-rate-winner.is-site strong,
+#erubData .erub-rate-winner.is-winance strong{color:#116b42!important}
+:root[data-theme="dark"] #erubData .erub-rate-item.is-best{background:#173d2b!important;border-color:#42bd83!important}
+:root[data-theme="dark"] #erubData .erub-rate-item.is-best>span,
+:root[data-theme="dark"] #erubData .erub-rate-item.is-best>strong,
+:root[data-theme="dark"] #erubData .erub-rate-item.is-best>small{color:#8ce2b5!important}
+:root[data-theme="dark"] #erubData .erub-rate-item.is-loser{background:#49232a!important;border-color:#e36a76!important}
+:root[data-theme="dark"] #erubData .erub-rate-item.is-loser>span,
+:root[data-theme="dark"] #erubData .erub-rate-item.is-loser>strong,
+:root[data-theme="dark"] #erubData .erub-rate-item.is-loser>small{color:#ffabb2!important}
+:root[data-theme="dark"] #erubData .erub-rate-winner.is-site,
+:root[data-theme="dark"] #erubData .erub-rate-winner.is-winance{background:#173d2b!important;border-color:#42bd83!important}
+:root[data-theme="dark"] #erubData .erub-rate-winner.is-site strong,
+:root[data-theme="dark"] #erubData .erub-rate-winner.is-winance strong{color:#8ce2b5!important}
