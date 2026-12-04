@@ -6505,3 +6505,35 @@ footer{
 :root[data-theme="dark"] #erubData .erub-rate-winner.is-winance{background:#173d2b!important;border-color:#42bd83!important}
 :root[data-theme="dark"] #erubData .erub-rate-winner.is-site strong,
 :root[data-theme="dark"] #erubData .erub-rate-winner.is-winance strong{color:#8ce2b5!important}
+
+
+/* ERUB point 01: final profitability state colors. These rules intentionally
+   override generic card styling so loser cards can never inherit green. */
+#erubData .erub-compare-columns > .erub-rate-item.is-best {
+  background:#d8f3e3 !important; border:2px solid #168653 !important;
+  border-left:7px solid #168653 !important; box-shadow:0 2px 9px rgba(22,134,83,.16) !important;
+}
+#erubData .erub-compare-columns > .erub-rate-item.is-best > span,
+#erubData .erub-compare-columns > .erub-rate-item.is-best > strong,
+#erubData .erub-compare-columns > .erub-rate-item.is-best > small {
+  color:#075d36 !important; font-weight:800 !important;
+}
+#erubData .erub-compare-columns > .erub-rate-item.is-loser {
+  background:#ffe0e3 !important; border:2px solid #c6283d !important;
+  border-left:7px solid #c6283d !important; box-shadow:0 2px 9px rgba(198,40,61,.15) !important;
+}
+#erubData .erub-compare-columns > .erub-rate-item.is-loser > span,
+#erubData .erub-compare-columns > .erub-rate-item.is-loser > strong,
+#erubData .erub-compare-columns > .erub-rate-item.is-loser > small {
+  color:#a31329 !important; font-weight:800 !important;
+}
+#erubData .erub-compare-columns > .erub-rate-item.is-best > span:before { content:"✓ ВЫГОДНЕЕ · "; color:#075d36 !important; }
+#erubData .erub-compare-columns > .erub-rate-item.is-loser > span:before { content:"✕ МЕНЕЕ ВЫГОДНО · "; color:#a31329 !important; }
+:root[data-theme="dark"] #erubData .erub-compare-columns > .erub-rate-item.is-best { background:#17452f !important; border-color:#38bd7c !important; }
+:root[data-theme="dark"] #erubData .erub-compare-columns > .erub-rate-item.is-best > span,
+:root[data-theme="dark"] #erubData .erub-compare-columns > .erub-rate-item.is-best > strong,
+:root[data-theme="dark"] #erubData .erub-compare-columns > .erub-rate-item.is-best > small { color:#a2f0c4 !important; }
+:root[data-theme="dark"] #erubData .erub-compare-columns > .erub-rate-item.is-loser { background:#54232d !important; border-color:#ef6578 !important; }
+:root[data-theme="dark"] #erubData .erub-compare-columns > .erub-rate-item.is-loser > span,
+:root[data-theme="dark"] #erubData .erub-compare-columns > .erub-rate-item.is-loser > strong,
+:root[data-theme="dark"] #erubData .erub-compare-columns > .erub-rate-item.is-loser > small { color:#ffb5be !important; }
