@@ -22,8 +22,9 @@ function send(res, status, data, type="application/json; charset=utf-8") {
 function sendStatic(req, res, body, type, stat) {
   const etag = `W/"${stat.size.toString(16)}-${Math.trunc(stat.mtimeMs).toString(16)}"`;
   const versionedAsset = /\.(?:css|js)$/.test(new URL(req.url, "http://localhost").pathname) && /[?&]v=/.test(req.url);
-  const cacheControl = type.includes("text/html")
-    ? "no-cache"
+  const isServiceWorker = new URL(req.url, "http://localhost").pathname === "/sw.js";
+  const cacheControl = (type.includes("text/html") || isServiceWorker)
+    ? "no-cache, no-store, must-revalidate"
     : versionedAsset
       ? "public, max-age=31536000, immutable"
       : "public, max-age=86400, stale-while-revalidate=604800";
