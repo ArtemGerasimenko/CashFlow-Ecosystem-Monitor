@@ -630,25 +630,16 @@ function erubView(source, winanceSource){
   const winUsdtAsk=Number(winBooks.erubUsdt?.bestAsk)>0?Number(winBooks.erubUsdt.bestAsk):null;
   const winRubAsk=Number(winBooks.erubRub?.bestAsk)>0?Number(winBooks.erubRub.bestAsk):null;
 
-  const compare=(eRubEffective,winanceEffective)=>{
-    if(!(eRubEffective>0)||!(winanceEffective>0)) return {text:"Недостаточно данных для сравнения",cls:"neutral"};
-    const diff=(eRubEffective/winanceEffective-1)*100;
-    if(Math.abs(diff)<0.000001) return {text:"Практически одинаковый курс",cls:"neutral"};
-    return diff>0
-      ? {text:`еРубль выгоднее на ${fmt(diff,4)}% · больше ERUB за ту же сумму`,cls:"better"}
-      : {text:`Winance выгоднее на ${fmt(Math.abs(diff),4)}% · больше ERUB за ту же сумму`,cls:"worse"};
-  };
-  const comparisonCard=(label,baseRate,unit,winanceBase)=>{
+  const rateCard=(baseRate,unit,winanceBase)=>{
     const eEff=effective(baseRate);
-    const comparison=compare(eEff,winanceBase);
+    const siteBetter=Number(eEff)>0&&Number(winanceBase)>0&&Number(eEff)>Number(winanceBase);
+    const winBetter=Number(eEff)>0&&Number(winanceBase)>0&&Number(winanceBase)>Number(eEff);
     return `<div class="erub-compare-card">
-      <div class="erub-compare-title">${label}</div>
-      <div class="erub-compare-columns">
-        <div><span>еРубль · базовый курс</span><strong>${fmtRate(baseRate?.rate)} ERUB</strong><small>за 1 ${unit}</small></div>
-        <div><span>еРубль · с Bounty +10%</span><strong class="bonus-value">${fmtRate(eEff)} ERUB</strong><small>эффективно за 1 ${unit}</small></div>
-        <div><span>Winance · без бонуса</span><strong>${fmtRate(winanceBase)} ERUB</strong><small>за 1 ${unit}</small></div>
+      <div class="erub-compare-columns erub-rate-columns">
+        <div class="erub-rate-item"><span>еРубль · базовый курс</span><strong>${fmtRate(baseRate?.rate)} ERUB</strong><small>за 1 ${unit}</small></div>
+        <div class="erub-rate-item"><span>еРубль · Bounty +10%</span><strong class="bonus-value ${siteBetter?'is-better':winBetter?'is-worse':''}">${fmtRate(eEff)} ERUB</strong><small>эффективный курс за 1 ${unit}</small></div>
+        <div class="erub-rate-item"><span>Winance · ASK</span><strong class="${winBetter?'is-better':siteBetter?'is-worse':''}">${fmtRate(winanceBase)} ERUB</strong><small>за 1 ${unit}</small></div>
       </div>
-      <div class="erub-verdict ${comparison.cls}">${comparison.text}</div>
     </div>`;
   };
 
@@ -656,10 +647,12 @@ function erubView(source, winanceSource){
 
   return `<div class="erub-overview"><div class="erub-total"><div><span class="eyebrow">ДАННЫЕ ERUB.SITE</span><strong>Всего куплено</strong></div><b>${fmt(d.totalBought,4)} <small>ERUB</small></b><span class="live-pill">● LIVE</span></div>
     <div class="erub-bounty-banner"><div class="erub-bounty-mark">+10%</div><div><strong>Bounty за каждую покупку</strong><span>Дополнительные ERUB начисляются к балансу. Бонус уже учтён в эффективном курсе ниже.</span></div></div></div>
-    <section class="erub-purchase-section"><div class="erub-section-heading"><span>01</span><div><h3>Покупка за USDT</h3><p>Сравнение с парой ERUB/USDT на Winance</p></div></div>
-    ${comparisonCard("USDT → ERUB",usdtErub,"USDT",winUsdt)}</section>
-    <section class="erub-purchase-section"><div class="erub-section-heading"><span>02</span><div><h3>Покупка за RUB</h3><p>Оплата рублями с карты · сравнение с ERUB/RUB на Winance</p></div></div>
-    ${comparisonCard("RUB → ERUB",rubErub,"RUB",winRub)}</section>
+    <section class="erub-purchase-section erub-rates-overview"><div class="erub-section-heading"><span>01</span><div><h3>Курсы покупки ERUB</h3><p>Актуальные курсы eRub.site и Winance</p></div></div>
+      <div class="erub-rates-grid">
+        <div class="erub-rates-currency"><h4>Покупка за USDT</h4>${rateCard(usdtErub,"USDT",winUsdtAsk>0?1/winUsdtAsk:winUsdt)}</div>
+        <div class="erub-rates-currency"><h4>Покупка за RUB</h4>${rateCard(rubErub,"RUB",winRubAsk>0?1/winRubAsk:winRub)}</div>
+      </div>
+    </section>
     <section class="erub-purchase-section erub-cost-comparison">
       <div class="erub-section-heading"><span>03</span><div><h3>Сравнение стоимости покупки</h3><p>Введи количество ERUB и сравни итоговую стоимость на Winance и eRub.site. Победитель определяется отдельно для USDT и RUB.</p></div></div>
       <label>Количество ERUB для покупки<input id="erubComparePurchaseAmount" type="number" min="0" step="any" inputmode="decimal" value="${esc(erubInputs.comparePurchase||"1000")}" placeholder="Например, 1000"></label>
