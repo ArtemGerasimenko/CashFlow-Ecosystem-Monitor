@@ -1,9 +1,9 @@
-const CACHE_NAME = "cashflow-20261204-erub-brighter-green-v6";
+const CACHE_NAME = "cashflow-20261204-erub-status-label-colors-v7";
 const APP_SHELL = [
   '/',
   '/index.html',
-  '/style.css?v=20261204-erub-brighter-green-v6',
-  '/app.js?v=20261204-erub-brighter-green-v6'
+  '/style.css?v=20261204-erub-status-label-colors-v7',
+  '/app.js?v=20261204-erub-status-label-colors-v7'
 ];
 
 self.addEventListener('install', event => {

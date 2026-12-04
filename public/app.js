@@ -642,8 +642,8 @@ function erubView(source, winanceSource){
       <div class="erub-rate-winner ${siteBetter?'is-site':winBetter?'is-winance':'is-equal'}"><span>Где выгоднее покупать</span><strong>${winner}${validRates&&difference>0?` · +${difference.toLocaleString("ru-RU",{minimumFractionDigits:2,maximumFractionDigits:2})}% ERUB`:''}</strong></div>
       <div class="erub-compare-columns erub-rate-columns">
         <div class="erub-rate-item"><span>eRub.site · базовый курс</span><strong>${fmtRate(baseRate?.rate)} ERUB</strong><small>за 1 ${unit} · без Bounty</small></div>
-        <div class="erub-rate-item ${siteBetter?'is-best':winBetter?'is-loser':''}"><span>eRub.site · Bounty +10%</span><strong class="bonus-value ${siteBetter?'is-better':winBetter?'is-worse':''}">${fmtRate(eEff)} ERUB</strong><small>${siteBetter?'ВЫГОДНЕЕ':winBetter?'МЕНЕЕ ВЫГОДНО':'эффективно'} · за 1 ${unit}</small></div>
-        <div class="erub-rate-item ${winBetter?'is-best':siteBetter?'is-loser':''}"><span>Winance · ASK</span><strong class="${winBetter?'is-better':siteBetter?'is-worse':''}">${fmtRate(winanceBase)} ERUB</strong><small>${winBetter?'ВЫГОДНЕЕ':siteBetter?'МЕНЕЕ ВЫГОДНО':'эффективно'} · за 1 ${unit}</small></div>
+        <div class="erub-rate-item ${siteBetter?'is-best':winBetter?'is-loser':''}"><span>eRub.site · Bounty +10%</span><strong class="bonus-value ${siteBetter?'is-better':winBetter?'is-worse':''}">${fmtRate(eEff)} ERUB</strong><small><span class="erub-status-label ${siteBetter?'is-better':winBetter?'is-worse':''}">${siteBetter?'ВЫГОДНЕЕ':winBetter?'МЕНЕЕ ВЫГОДНО':'эффективно'}</span> · за 1 ${unit}</small></div>
+        <div class="erub-rate-item ${winBetter?'is-best':siteBetter?'is-loser':''}"><span>Winance · ASK</span><strong class="${winBetter?'is-better':siteBetter?'is-worse':''}">${fmtRate(winanceBase)} ERUB</strong><small><span class="erub-status-label ${winBetter?'is-better':siteBetter?'is-worse':''}">${winBetter?'ВЫГОДНЕЕ':siteBetter?'МЕНЕЕ ВЫГОДНО':'эффективно'}</span> · за 1 ${unit}</small></div>
       </div>
       ${differenceMarkup}
     </div>`;

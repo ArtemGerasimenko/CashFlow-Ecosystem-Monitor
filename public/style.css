@@ -6731,3 +6731,10 @@ footer{
 :root[data-theme="dark"] #erubData .erub-rate-columns > .erub-rate-item.is-best > strong.is-better {
   color: #a8f0c8 !important;
 }
+
+
+/* ERUB point 01 v7 — status words use the same semantic color as amounts. */
+#erubData .erub-rate-item > small > .erub-status-label.is-better { color:#249b70 !important; font-weight:800; }
+#erubData .erub-rate-item > small > .erub-status-label.is-worse { color:#b42335 !important; font-weight:800; }
+:root[data-theme="dark"] #erubData .erub-rate-item > small > .erub-status-label.is-better { color:#a8f0c8 !important; }
+:root[data-theme="dark"] #erubData .erub-rate-item > small > .erub-status-label.is-worse { color:#ff9aa7 !important; }
