@@ -6738,3 +6738,6 @@ footer{
 #erubData .erub-rate-item > small > .erub-status-label.is-worse { color:#b42335 !important; font-weight:800; }
 :root[data-theme="dark"] #erubData .erub-rate-item > small > .erub-status-label.is-better { color:#a8f0c8 !important; }
 :root[data-theme="dark"] #erubData .erub-rate-item > small > .erub-status-label.is-worse { color:#ff9aa7 !important; }
+
+
+/* ERUB point 01 v8: redundant repeated status text removed from detail line; status remains in the colored card heading and amount. */
