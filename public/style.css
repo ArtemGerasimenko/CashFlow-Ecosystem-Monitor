@@ -6748,3 +6748,22 @@ footer{
 #erubData .erub-rate-columns > .erub-rate-item > small > .erub-status-label {
   display: none !important;
 }
+
+/* ERUB comparison: visible warning whenever one or more sources use last-known data. */
+#erubData .erub-data-warning {
+  margin: 0 0 14px;
+  padding: 11px 14px;
+  border: 1px solid #d69a32;
+  border-left: 4px solid #d69a32;
+  border-radius: 10px;
+  background: rgba(214,154,50,.12);
+  color: #81530b;
+  font-size: .9rem;
+  line-height: 1.45;
+  font-weight: 650;
+}
+:root[data-theme="dark"] #erubData .erub-data-warning {
+  background: rgba(214,154,50,.16);
+  border-color: #b9852e;
+  color: #ffd58a;
+}

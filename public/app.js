@@ -599,6 +599,8 @@ function captureErubInputsFromDom(){
 
 function erubView(source, winanceSource){
   const erubStatusSource=source;
+  const erubIsStale=!source?.ok;
+  const winanceIsStale=!winanceSource?.ok;
   if(source?.ok){
     window.__erubLastGoodSource=source;
     window.__erubLatest=source;
@@ -617,15 +619,9 @@ function erubView(source, winanceSource){
   const bounty=0.10;
   const effective=v=>v?Number(v.rate)*(1+bounty):null;
 
-  if(winanceSource?.ok) window.__winanceLatest=winanceSource;
-  const winPairs=winanceSource?.ok?winanceSource.data?.pairs||{}:{};
-  const winRate=(key)=>{
-    const raw=Number(winPairs[key]?.rate);
-    return raw>0?1/raw:null; // Winance pair rate is quote currency per 1 ERUB.
-  };
-  const winUsdt=winRate("erubUsdt");
-  const winRub=winRate("erubRub");
-  const winBooks=winanceSource?.ok?winanceSource.data?.orderBooks||{}:{};
+  if(winanceSource?.ok) window.__winanceLastGoodSource=winanceSource;
+  const usableWinanceSource=winanceSource?.ok?winanceSource:(window.__winanceLastGoodSource||null);
+  const winBooks=usableWinanceSource?.data?.orderBooks||{};
   const winUsdtAsk=Number(winBooks.erubUsdt?.bestAsk)>0?Number(winBooks.erubUsdt.bestAsk):null;
   const winRubAsk=Number(winBooks.erubRub?.bestAsk)>0?Number(winBooks.erubRub.bestAsk):null;
 
@@ -651,12 +647,13 @@ function erubView(source, winanceSource){
 
 
 
-  return `<div class="erub-overview"><div class="erub-total"><div><span class="eyebrow">ДАННЫЕ ERUB.SITE</span><strong>Всего куплено</strong></div><b>${fmt(d.totalBought,4)} <small>ERUB</small></b><span class="live-pill">● LIVE</span></div>
+  return `<div class="erub-overview"><div class="erub-total"><div><span class="eyebrow">ДАННЫЕ ERUB.SITE</span><strong>Всего куплено</strong></div><b>${fmt(d.totalBought,4)} <small>ERUB</small></b><span class="live-pill">${erubIsStale||winanceIsStale?"● НЕАКТУАЛЬНЫЕ ДАННЫЕ":"● LIVE"}</span></div>
     <div class="erub-bounty-banner"><div class="erub-bounty-mark">+10%</div><div><strong>Bounty за каждую покупку</strong><span>Дополнительные ERUB начисляются к балансу. Бонус уже учтён в эффективном курсе ниже.</span></div></div></div>
     <section class="erub-purchase-section erub-rates-overview"><div class="erub-section-heading"><span>01</span><div><h3>Курсы покупки ERUB</h3><p>Актуальные курсы eRub.site и Winance</p></div></div>
+      ${(erubIsStale||winanceIsStale)?`<div class="erub-data-warning" role="status">⚠ ${erubIsStale?"Курс eRub.site показан из последнего успешного обновления.":"Данные Winance показаны из последнего успешного обновления."} Новые расчёты могут быть неактуальны.</div>`:""}
       <div class="erub-rates-grid">
-        <div class="erub-rates-currency"><h4>Покупка за USDT</h4>${rateCard(usdtErub,"USDT",winUsdtAsk>0?1/(winUsdtAsk*1.002):winUsdt?winUsdt/1.002:null)}</div>
-        <div class="erub-rates-currency"><h4>Покупка за RUB</h4>${rateCard(rubErub,"RUB",winRubAsk>0?1/(winRubAsk*1.002):winRub?winRub/1.002:null)}</div>
+        <div class="erub-rates-currency"><h4>Покупка за USDT</h4>${rateCard(usdtErub,"USDT",winUsdtAsk>0?1/(winUsdtAsk*1.002):null)}</div>
+        <div class="erub-rates-currency"><h4>Покупка за RUB</h4>${rateCard(rubErub,"RUB",winRubAsk>0?1/(winRubAsk*1.002):null)}</div>
       </div>
     </section>
     <div class="erub-merged-group erub-merged-buying">
