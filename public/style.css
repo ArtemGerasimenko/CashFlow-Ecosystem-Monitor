@@ -6711,3 +6711,23 @@ footer{
 :root[data-theme="dark"] #erubData .erub-compare-columns > .erub-rate-item.is-best > strong.is-better {
   color: #a8f0c8 !important;
 }
+
+
+/* ERUB point 01: status color must override the generic Bounty green.
+   The eRub.site +10% amount carries both .bonus-value and .is-worse. */
+#erubData .erub-rate-columns > .erub-rate-item.is-loser > strong.bonus-value.is-worse,
+#erubData .erub-rate-columns > .erub-rate-item.is-loser > strong.is-worse {
+  color: #b42335 !important;
+}
+#erubData .erub-rate-columns > .erub-rate-item.is-best > strong.bonus-value.is-better,
+#erubData .erub-rate-columns > .erub-rate-item.is-best > strong.is-better {
+  color: #176b43 !important;
+}
+:root[data-theme="dark"] #erubData .erub-rate-columns > .erub-rate-item.is-loser > strong.bonus-value.is-worse,
+:root[data-theme="dark"] #erubData .erub-rate-columns > .erub-rate-item.is-loser > strong.is-worse {
+  color: #ff9aa7 !important;
+}
+:root[data-theme="dark"] #erubData .erub-rate-columns > .erub-rate-item.is-best > strong.bonus-value.is-better,
+:root[data-theme="dark"] #erubData .erub-rate-columns > .erub-rate-item.is-best > strong.is-better {
+  color: #a8f0c8 !important;
+}
