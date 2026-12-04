@@ -6345,3 +6345,22 @@ footer{
   #erubData .erub-merged-module{padding:11px!important}
 }
 
+
+
+/* ERUB point 03: two distinct calculation directions, presented as one responsive tool. */
+#erubData .erub-converter-tools-grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch;min-width:0;
+}
+#erubData .erub-converter-tools-grid>.erub-merged-module{height:100%;min-width:0;}
+#erubData .erub-converter-tools-grid .erub-subsection-heading{min-height:62px;}
+#erubData .erub-converter-tools-grid .erub-converter-input-card,
+#erubData .erub-converter-tools-grid .erub-bounty-calc-card{height:auto;min-width:0;}
+#erubData .erub-converter-tools-grid input{max-width:100%;min-width:0;}
+@media(max-width:760px){
+  #erubData .erub-converter-tools-grid{grid-template-columns:minmax(0,1fr);gap:10px;}
+  #erubData .erub-converter-tools-grid .erub-subsection-heading{min-height:0;}
+}
+@media(min-width:761px){
+  #erubData .erub-converter-tools-grid .erub-converter-currency-grid,
+  #erubData .erub-converter-tools-grid .erub-bounty-cards{grid-template-columns:minmax(0,1fr);}
+}

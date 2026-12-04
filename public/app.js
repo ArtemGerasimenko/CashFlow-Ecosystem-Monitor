@@ -712,9 +712,10 @@ function erubView(source, winanceSource){
       </section>
     </div>
     <div class="erub-merged-group erub-merged-convert">
-      <div class="erub-section-heading erub-group-heading"><span>03</span><div><h3>Конвертер ERUB и Bounty</h3><p>Пересчёт стоимости ERUB и расчёт дополнительного начисления.</p></div></div>
+      <div class="erub-section-heading erub-group-heading"><span>03</span><div><h3>Конвертер ERUB и Bounty</h3><p>Два независимых расчёта: стоимость заданного количества ERUB и начисление ERUB за заданный бюджет.</p></div></div>
+      <div class="erub-converter-tools-grid">
       <section class="erub-purchase-section erub-converter-section erub-converter-v2 erub-merged-module">
-      <div class="erub-subsection-heading"><h4>Стоимость ERUB в USDT и RUB</h4><p>Базовая стоимость и эффективная стоимость с учётом Bounty.</p></div>
+      <div class="erub-subsection-heading"><h4>1. Стоимость заданного количества ERUB</h4><p>Введи количество ERUB — увидишь, сколько оно стоит в USDT и RUB, до и после учёта Bounty.</p></div>
       <div class="erub-converter-input-card">
         <label for="erubConvertAmount">Количество ERUB</label>
         <div class="erub-converter-input-wrap"><input id="erubConvertAmount" type="number" min="0" step="any" inputmode="decimal" value="${esc(erubInputs.convert)}" placeholder="Например, 1000"><span>ERUB</span></div>
@@ -735,7 +736,7 @@ function erubView(source, winanceSource){
       <p class="erub-converter-footnote">Bounty +10% уменьшает эффективную стоимость ERUB. Базовая стоимость показана отдельно для сравнения.</p>
       </section>
       <section class="erub-purchase-section erub-calculator-panel erub-bounty-calculator erub-merged-module">
-      <div class="erub-subsection-heading"><h4>Расчёт начисления Bounty</h4><p>Базовое начисление, бонус +10% и итоговое количество ERUB.</p></div>
+      <div class="erub-subsection-heading"><h4>2. Сколько ERUB начислят за покупку?</h4><p>Введи бюджет в USDT или RUB — калькулятор покажет базовое начисление, Bounty +10% и итог на баланс.</p></div>
       <div class="erub-bounty-cards">
         <article class="erub-bounty-calc-card">
           <div class="erub-bounty-calc-head"><span class="erub-bounty-currency">USDT</span><span class="erub-bounty-rate">Bounty <strong>+10%</strong></span></div>
@@ -757,6 +758,7 @@ function erubView(source, winanceSource){
         </article>
       </div>
       </section>
+      </div>
     </div>
     <p class="market-updated">${updatedAtMarkup(d.receivedAt||source.checkedAt)} <span class="updated-version">Версия курса: ${esc((d.rates||[]).map(x=>x.version).filter(Boolean).sort().at(-1)??"—")}</span></p>
     <p class="muted">Bounty рассчитывается как 10% от суммы ERUB, полученной по базовому курсу: итоговое зачисление = базовое начисление × 1,10. Фактические правила начисления и ограничения программы должны соответствовать условиям сайта.</p>`;
