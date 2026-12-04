@@ -6767,3 +6767,76 @@ footer{
   border-color: #b9852e;
   color: #ffd58a;
 }
+
+
+/* ERUB point 01 v11 — mobile typography alignment only. Keep the approved visual style. */
+@media (max-width: 760px) {
+  #erubData .erub-rate-columns > .erub-rate-item {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr) !important;
+    grid-template-rows: auto auto !important;
+    align-items: center !important;
+    column-gap: 10px !important;
+    row-gap: 5px !important;
+    min-height: 0 !important;
+    padding: 12px 13px !important;
+  }
+  #erubData .erub-rate-columns > .erub-rate-item > span {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    min-width: 0 !important;
+    font-size: 11px !important;
+    line-height: 1.3 !important;
+    overflow-wrap: anywhere !important;
+  }
+  #erubData .erub-rate-columns > .erub-rate-item > span::before {
+    white-space: nowrap !important;
+    display: inline-block !important;
+    font-size: 11px !important;
+    letter-spacing: -.015em !important;
+  }
+  #erubData .erub-rate-columns > .erub-rate-item > strong {
+    grid-column: 2 !important;
+    grid-row: 1 / span 2 !important;
+    justify-self: end !important;
+    align-self: center !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    text-align: right !important;
+    white-space: nowrap !important;
+    overflow-wrap: normal !important;
+    font-size: clamp(14px, 4.1vw, 18px) !important;
+    line-height: 1.2 !important;
+    letter-spacing: -.035em !important;
+    font-variant-numeric: tabular-nums !important;
+  }
+  #erubData .erub-rate-columns > .erub-rate-item > small {
+    grid-column: 1 !important;
+    grid-row: 2 !important;
+    min-width: 0 !important;
+    margin-top: 1px !important;
+    font-size: 10px !important;
+    line-height: 1.3 !important;
+  }
+  #erubData .erub-rate-difference {
+    padding: 12px 13px !important;
+  }
+  #erubData .erub-rate-difference > strong {
+    line-height: 1.4 !important;
+    overflow-wrap: break-word !important;
+  }
+}
+@media (max-width: 370px) {
+  #erubData .erub-rate-columns > .erub-rate-item {
+    grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr) !important;
+    column-gap: 7px !important;
+    padding: 11px !important;
+  }
+  #erubData .erub-rate-columns > .erub-rate-item > strong {
+    font-size: 14px !important;
+  }
+  #erubData .erub-rate-columns > .erub-rate-item > span::before {
+    font-size: 10px !important;
+  }
+}
