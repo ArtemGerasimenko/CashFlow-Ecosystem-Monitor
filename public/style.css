@@ -6441,28 +6441,3 @@ footer{
 #erubData .erub-rate-difference strong{font-size:14px;line-height:1.4;text-align:left}
 #erubData .erub-rate-difference.is-better{border-color:rgba(38,162,105,.38);background:rgba(38,162,105,.08)}
 @media(max-width:680px){#erubData .erub-rate-winner{align-items:flex-start;flex-direction:column;gap:4px}#erubData .erub-rate-difference strong{overflow-wrap:anywhere}}
-
-
-/* ERUB point 01: unmistakable green/red highlighting for the better/worse effective rates. */
-#erubData .erub-rate-item.is-best{
-  border:2px solid rgba(38,162,105,.72)!important;
-  background:rgba(38,162,105,.12)!important;
-  box-shadow:inset 0 0 0 1px rgba(38,162,105,.08);
-}
-#erubData .erub-rate-item.is-best strong,
-#erubData .erub-rate-item.is-best small{color:var(--green,#168653)!important}
-#erubData .erub-rate-item.is-loser{
-  border:2px solid rgba(216,75,88,.58)!important;
-  background:rgba(216,75,88,.10)!important;
-}
-#erubData .erub-rate-item.is-loser strong,
-#erubData .erub-rate-item.is-loser small{color:var(--red,#c63d4b)!important}
-#erubData .erub-rate-item.is-best>span:before{content:"✓ ";font-weight:900;color:var(--green,#168653)}
-#erubData .erub-rate-item.is-loser>span:before{content:"✕ ";font-weight:900;color:var(--red,#c63d4b)}
-#erubData .erub-rate-winner.is-site,
-#erubData .erub-rate-winner.is-winance{border-color:rgba(38,162,105,.55)!important;background:rgba(38,162,105,.12)!important}
-#erubData .erub-rate-winner.is-equal{border-color:var(--line)!important;background:rgba(127,127,127,.045)!important}
-@media(prefers-color-scheme:dark){
-  :root[data-theme="dark"] #erubData .erub-rate-item.is-best{background:rgba(38,162,105,.18)!important}
-  :root[data-theme="dark"] #erubData .erub-rate-item.is-loser{background:rgba(216,75,88,.16)!important}
-}
