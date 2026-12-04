@@ -6015,3 +6015,165 @@ footer{
 #ecrCompareData .ecr-purchase-results strong.is-worse{
   color:#f07883!important;
 }
+
+
+/* =========================================================
+   Unified comparison design: ECR + ERUB
+   Shared cards, numbered headings, fields and result rows.
+   Calculations and market data logic are intentionally unchanged.
+   ========================================================= */
+:root{
+  --compare-card-radius:16px;
+  --compare-inner-radius:12px;
+  --compare-card-pad:clamp(14px,2vw,22px);
+  --compare-section-gap:16px;
+}
+#ecrCompareData,#erubData,
+#ecrCompareData * ,#erubData *{box-sizing:border-box}
+#ecrCompareData .ecr-compare-root,
+#erubData.erub-dashboard{display:block;width:100%;min-width:0}
+#ecrCompareData .ecr-compare-root,
+#erubData .erub-overview,
+#erubData .erub-purchase-section{margin-top:var(--compare-section-gap);margin-bottom:var(--compare-section-gap)}
+#ecrCompareData .ecr-amount-card,
+#ecrCompareData .ecr-converter-card,
+#erubData .erub-purchase-section{
+  width:100%;min-width:0;max-width:100%;
+  margin:var(--compare-section-gap) 0;
+  padding:var(--compare-card-pad);
+  border:1px solid var(--line);
+  border-radius:var(--compare-card-radius);
+  background:var(--surface);
+  color:var(--text);
+  box-shadow:var(--shadow,none);
+  overflow:hidden;
+}
+#ecrCompareData .erub-section-heading,
+#erubData .erub-section-heading{
+  display:flex;align-items:flex-start;gap:12px;
+  min-width:0;margin:0 0 18px;
+}
+#ecrCompareData .erub-section-heading>span,
+#erubData .erub-section-heading>span{
+  display:grid;place-items:center;flex:0 0 42px;
+  width:42px;height:42px;min-width:42px;
+  border-radius:12px;
+  background:color-mix(in srgb,var(--red) 15%,var(--surface));
+  color:var(--red);font-size:15px;font-weight:850;
+  font-variant-numeric:tabular-nums;
+}
+#ecrCompareData .erub-section-heading>div,
+#erubData .erub-section-heading>div{flex:1;min-width:0}
+#ecrCompareData .erub-section-heading h3,
+#erubData .erub-section-heading h3{
+  margin:0 0 5px!important;color:var(--text);
+  font-size:clamp(17px,1.8vw,20px);font-weight:800;line-height:1.3;
+}
+#ecrCompareData .erub-section-heading p,
+#erubData .erub-section-heading p{
+  margin:0;color:var(--muted);font-size:14px;line-height:1.5;
+}
+#ecrCompareData label,
+#erubData .erub-purchase-section label{
+  display:flex;flex-direction:column;gap:8px;
+  min-width:0;color:var(--text);font-size:14px;font-weight:650;
+}
+#ecrCompareData input,
+#erubData .erub-purchase-section input{
+  display:block;width:100%;min-width:0;max-width:100%;
+  min-height:48px;margin:0;padding:12px 14px;
+  border:1px solid var(--line);border-radius:12px;
+  background:var(--input-bg,var(--soft));color:var(--text);
+  font:inherit;font-size:16px;line-height:1.35;
+}
+#ecrCompareData input:focus,
+#erubData .erub-purchase-section input:focus{
+  outline:none;border-color:var(--green);
+  box-shadow:0 0 0 2px color-mix(in srgb,var(--green) 18%,transparent);
+}
+#ecrCompareData .erub-calc-result,
+#erubData .erub-purchase-section .erub-calc-result,
+#erubData .erub-purchase-section .erub-cost-currency,
+#erubData .erub-purchase-section .erub-compare-columns>div,
+#erubData .erub-purchase-section .erub-route-card>div{
+  min-width:0;padding:14px;
+  border:1px solid var(--line);border-radius:var(--compare-inner-radius);
+  background:var(--soft);color:var(--text);
+}
+#ecrCompareData .erub-calc-result,
+#erubData .erub-purchase-section .erub-calc-result{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;gap:10px 14px;
+}
+#ecrCompareData .erub-calc-result>div,
+#erubData .erub-purchase-section .erub-calc-result>div{display:contents}
+#ecrCompareData .erub-calc-result span,
+#erubData .erub-purchase-section .erub-calc-result span{
+  min-width:0;color:var(--muted);font-size:14px;line-height:1.4;
+}
+#ecrCompareData .erub-calc-result strong,
+#erubData .erub-purchase-section .erub-calc-result strong{
+  min-width:0;color:var(--text);font-size:15px;font-weight:800;
+  line-height:1.35;text-align:right;font-variant-numeric:tabular-nums;
+  overflow-wrap:anywhere;word-break:normal;
+}
+#ecrCompareData .erub-calc-result strong.is-better,
+#erubData .erub-calc-result strong.is-better,
+#erubData .erub-platform-line strong.is-better{color:var(--green)!important}
+#ecrCompareData .erub-calc-result strong.is-worse,
+#erubData .erub-calc-result strong.is-worse,
+#erubData .erub-platform-line strong.is-worse{color:var(--red)!important}
+#erubData .erub-cost-compare-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--compare-section-gap)}
+#erubData .erub-cost-currency{padding:14px;border:1px solid var(--line);border-radius:var(--compare-inner-radius);background:var(--soft)}
+#erubData .erub-cost-option{min-width:0;padding:13px;border:1px solid var(--line);border-radius:11px;background:var(--surface)}
+#erubData .erub-cost-option>strong{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#erubData .erub-converter-line,
+#erubData .erub-platform-line{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 12px;min-width:0}
+#erubData .erub-converter-line>span,
+#erubData .erub-platform-line>span{min-width:0;color:var(--muted);font-size:14px;line-height:1.4;overflow-wrap:normal;word-break:normal}
+#erubData .erub-converter-line>strong,
+#erubData .erub-platform-line>strong{min-width:0;text-align:right;font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;word-break:normal}
+#erubData .erub-purchase-section .muted,
+#ecrCompareData .ecr-amount-card>.muted,
+#ecrCompareData .ecr-converter-card>.muted{margin:14px 0 0;color:var(--muted);font-size:13px;line-height:1.5}
+#erubData .erub-purchase-section .erub-section-heading+label{margin-top:0}
+#erubData .erub-purchase-section .erub-calculator{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;min-width:0}
+#erubData .erub-purchase-section .erub-calculator>label{margin:0}
+#erubData .erub-overview{gap:var(--compare-section-gap);margin:var(--compare-section-gap) 0}
+#erubData .erub-total,
+#erubData .erub-bounty-banner{border-radius:var(--compare-card-radius)}
+#erubData .erub-total{padding:var(--compare-card-pad);border:1px solid var(--line);background:var(--surface)}
+#erubData .erub-bounty-banner{padding:14px 16px}
+#ecrCompareData .ecr-exchange-grid{gap:var(--compare-section-gap)}
+#ecrCompareData .ecr-exchange-card{border-radius:var(--compare-card-radius)}
+#ecrCompareData .ecr-saving,
+#ecrCompareData .ecr-winner{border-radius:var(--compare-inner-radius)}
+@media(max-width:680px){
+  #erubData .erub-cost-compare-grid{grid-template-columns:minmax(0,1fr)}
+  #ecrCompareData .erub-calc-result,
+  #erubData .erub-purchase-section .erub-calc-result{gap:9px 10px;padding:12px}
+  #ecrCompareData .erub-calc-result span,
+  #erubData .erub-purchase-section .erub-calc-result span,
+  #erubData .erub-converter-line>span,
+  #erubData .erub-platform-line>span{font-size:13px}
+  #ecrCompareData .erub-calc-result strong,
+  #erubData .erub-purchase-section .erub-calc-result strong,
+  #erubData .erub-converter-line>strong,
+  #erubData .erub-platform-line>strong{font-size:14px}
+}
+@media(max-width:380px){
+  #ecrCompareData .erub-section-heading,
+  #erubData .erub-section-heading{gap:10px}
+  #ecrCompareData .erub-section-heading>span,
+  #erubData .erub-section-heading>span{flex-basis:38px;width:38px;height:38px;min-width:38px}
+  #ecrCompareData .erub-calc-result,
+  #erubData .erub-purchase-section .erub-calc-result,
+  #erubData .erub-converter-line,
+  #erubData .erub-platform-line{grid-template-columns:minmax(0,1fr) auto;gap:8px}
+}
+:root[data-theme="light"] #ecrCompareData .ecr-amount-card,
+:root[data-theme="light"] #ecrCompareData .ecr-converter-card,
+:root[data-theme="light"] #erubData .erub-purchase-section{background:var(--surface);color:var(--text)}
+:root[data-theme="dark"] #ecrCompareData .ecr-amount-card,
+:root[data-theme="dark"] #ecrCompareData .ecr-converter-card,
+:root[data-theme="dark"] #erubData .erub-purchase-section{background:var(--surface);color:var(--text)}
