@@ -5626,52 +5626,16 @@ footer{
   gap:10px;
 }
 .erub-cost-option{
-  min-width:0;
-  display:flex;
-  flex-direction:column;
-  gap:6px;
-  padding:13px;
-  border:1px solid var(--line);
-  border-radius:11px;
-  background:var(--card);
+  min-width:0;display:flex;flex-direction:column;gap:6px;padding:13px;
+  border:1px solid var(--line);border-radius:11px;background:var(--card);
 }
-.erub-cost-option>span{
-  color:var(--muted);
-  font-size:13px;
-  font-weight:600;
-}
-.erub-cost-option>strong{
-  color:var(--text);
-  font-size:16px;
-  overflow-wrap:anywhere;
-}
-.erub-cost-option>small{
-  color:var(--muted);
-  font-size:12px;
-  line-height:1.4;
-}
-.erub-cost-option>em{
-  min-height:17px;
-  color:var(--muted);
-  font-size:11px;
-  font-style:normal;
-  font-weight:800;
-  letter-spacing:.04em;
-}
-.erub-cost-option.is-best-cost{
-  border-color:var(--green);
-  background:color-mix(in srgb,var(--green) 10%,var(--card));
-}
-.erub-cost-option.is-best-cost>strong,
-.erub-cost-option.is-best-cost>em{
-  color:var(--green);
-}
-.erub-cost-option.is-worse-cost{
-  border-color:var(--red);
-}
-.erub-cost-option.is-worse-cost>em{
-  color:var(--red);
-}
+.erub-cost-option>span{color:var(--muted);font-size:13px;font-weight:600}
+.erub-cost-option>strong{color:var(--text);font-size:16px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.erub-cost-option>small{color:var(--muted);font-size:12px;line-height:1.4}
+.erub-cost-option>strong.is-better{color:var(--green)}
+.erub-cost-option>strong.is-worse{color:var(--red)}
+.erub-cost-difference{margin:11px 0 0;padding:9px 11px;border-radius:9px;background:var(--soft);color:var(--muted);font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+.erub-cost-difference.is-better{color:var(--green)}
 @media(max-width:680px){
   .erub-cost-compare-grid{grid-template-columns:1fr;gap:11px}
   .erub-cost-currency{padding:12px}
@@ -6014,4 +5978,865 @@ footer{
 }
 #ecrCompareData .ecr-purchase-results strong.is-worse{
   color:#f07883!important;
+}
+
+
+/* =========================================================
+   Unified comparison design: ECR + ERUB
+   Shared cards, numbered headings, fields and result rows.
+   Calculations and market data logic are intentionally unchanged.
+   ========================================================= */
+:root{
+  --compare-card-radius:16px;
+  --compare-inner-radius:12px;
+  --compare-card-pad:clamp(14px,2vw,22px);
+  --compare-section-gap:16px;
+}
+#ecrCompareData,#erubData,
+#ecrCompareData * ,#erubData *{box-sizing:border-box}
+#ecrCompareData .ecr-compare-root,
+#erubData.erub-dashboard{display:block;width:100%;min-width:0}
+#ecrCompareData .ecr-compare-root,
+#erubData .erub-overview,
+#erubData .erub-purchase-section{margin-top:var(--compare-section-gap);margin-bottom:var(--compare-section-gap)}
+#ecrCompareData .ecr-amount-card,
+#ecrCompareData .ecr-converter-card,
+#erubData .erub-purchase-section{
+  width:100%;min-width:0;max-width:100%;
+  margin:var(--compare-section-gap) 0;
+  padding:var(--compare-card-pad);
+  border:1px solid var(--line);
+  border-radius:var(--compare-card-radius);
+  background:var(--surface);
+  color:var(--text);
+  box-shadow:var(--shadow,none);
+  overflow:hidden;
+}
+#ecrCompareData .erub-section-heading,
+#erubData .erub-section-heading{
+  display:flex;align-items:flex-start;gap:12px;
+  min-width:0;margin:0 0 18px;
+}
+#ecrCompareData .erub-section-heading>span,
+#erubData .erub-section-heading>span{
+  display:grid;place-items:center;flex:0 0 42px;
+  width:42px;height:42px;min-width:42px;
+  border-radius:12px;
+  background:color-mix(in srgb,var(--red) 15%,var(--surface));
+  color:var(--red);font-size:15px;font-weight:850;
+  font-variant-numeric:tabular-nums;
+}
+#ecrCompareData .erub-section-heading>div,
+#erubData .erub-section-heading>div{flex:1;min-width:0}
+#ecrCompareData .erub-section-heading h3,
+#erubData .erub-section-heading h3{
+  margin:0 0 5px!important;color:var(--text);
+  font-size:clamp(17px,1.8vw,20px);font-weight:800;line-height:1.3;
+}
+#ecrCompareData .erub-section-heading p,
+#erubData .erub-section-heading p{
+  margin:0;color:var(--muted);font-size:14px;line-height:1.5;
+}
+#ecrCompareData label,
+#erubData .erub-purchase-section label{
+  display:flex;flex-direction:column;gap:8px;
+  min-width:0;color:var(--text);font-size:14px;font-weight:650;
+}
+#ecrCompareData input,
+#erubData .erub-purchase-section input{
+  display:block;width:100%;min-width:0;max-width:100%;
+  min-height:48px;margin:0;padding:12px 14px;
+  border:1px solid var(--line);border-radius:12px;
+  background:var(--input-bg,var(--soft));color:var(--text);
+  font:inherit;font-size:16px;line-height:1.35;
+}
+#ecrCompareData input:focus,
+#erubData .erub-purchase-section input:focus{
+  outline:none;border-color:var(--green);
+  box-shadow:0 0 0 2px color-mix(in srgb,var(--green) 18%,transparent);
+}
+#ecrCompareData .erub-calc-result,
+#erubData .erub-purchase-section .erub-calc-result,
+#erubData .erub-purchase-section .erub-cost-currency,
+#erubData .erub-purchase-section .erub-compare-columns>div,
+#erubData .erub-purchase-section .erub-route-card>div{
+  min-width:0;padding:14px;
+  border:1px solid var(--line);border-radius:var(--compare-inner-radius);
+  background:var(--soft);color:var(--text);
+}
+#ecrCompareData .erub-calc-result,
+#erubData .erub-purchase-section .erub-calc-result{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;gap:10px 14px;
+}
+#ecrCompareData .erub-calc-result>div,
+#erubData .erub-purchase-section .erub-calc-result>div{display:contents}
+#ecrCompareData .erub-calc-result span,
+#erubData .erub-purchase-section .erub-calc-result span{
+  min-width:0;color:var(--muted);font-size:14px;line-height:1.4;
+}
+#ecrCompareData .erub-calc-result strong,
+#erubData .erub-purchase-section .erub-calc-result strong{
+  min-width:0;color:var(--text);font-size:15px;font-weight:800;
+  line-height:1.35;text-align:right;font-variant-numeric:tabular-nums;
+  overflow-wrap:anywhere;word-break:normal;
+}
+#ecrCompareData .erub-calc-result strong.is-better,
+#erubData .erub-calc-result strong.is-better,
+#erubData .erub-platform-line strong.is-better{color:var(--green)!important}
+#ecrCompareData .erub-calc-result strong.is-worse,
+#erubData .erub-calc-result strong.is-worse,
+#erubData .erub-platform-line strong.is-worse{color:var(--red)!important}
+#erubData .erub-cost-compare-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--compare-section-gap)}
+#erubData .erub-cost-currency{padding:14px;border:1px solid var(--line);border-radius:var(--compare-inner-radius);background:var(--soft)}
+#erubData .erub-cost-option{min-width:0;padding:13px;border:1px solid var(--line);border-radius:11px;background:var(--surface)}
+#erubData .erub-cost-option>strong{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#erubData .erub-converter-line,
+#erubData .erub-platform-line{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 12px;min-width:0}
+#erubData .erub-converter-line>span,
+#erubData .erub-platform-line>span{min-width:0;color:var(--muted);font-size:14px;line-height:1.4;overflow-wrap:normal;word-break:normal}
+#erubData .erub-converter-line>strong,
+#erubData .erub-platform-line>strong{min-width:0;text-align:right;font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;word-break:normal}
+#erubData .erub-purchase-section .muted,
+#ecrCompareData .ecr-amount-card>.muted,
+#ecrCompareData .ecr-converter-card>.muted{margin:14px 0 0;color:var(--muted);font-size:13px;line-height:1.5}
+#erubData .erub-purchase-section .erub-section-heading+label{margin-top:0}
+#erubData .erub-purchase-section .erub-calculator{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;min-width:0}
+#erubData .erub-purchase-section .erub-calculator>label{margin:0}
+#erubData .erub-overview{gap:var(--compare-section-gap);margin:var(--compare-section-gap) 0}
+#erubData .erub-total,
+#erubData .erub-bounty-banner{border-radius:var(--compare-card-radius)}
+#erubData .erub-total{padding:var(--compare-card-pad);border:1px solid var(--line);background:var(--surface)}
+#erubData .erub-bounty-banner{padding:14px 16px}
+#ecrCompareData .ecr-exchange-grid{gap:var(--compare-section-gap)}
+#ecrCompareData .ecr-exchange-card{border-radius:var(--compare-card-radius)}
+#ecrCompareData .ecr-saving,
+#ecrCompareData .ecr-winner{border-radius:var(--compare-inner-radius)}
+@media(max-width:680px){
+  #erubData .erub-cost-compare-grid{grid-template-columns:minmax(0,1fr)}
+  #ecrCompareData .erub-calc-result,
+  #erubData .erub-purchase-section .erub-calc-result{gap:9px 10px;padding:12px}
+  #ecrCompareData .erub-calc-result span,
+  #erubData .erub-purchase-section .erub-calc-result span,
+  #erubData .erub-converter-line>span,
+  #erubData .erub-platform-line>span{font-size:13px}
+  #ecrCompareData .erub-calc-result strong,
+  #erubData .erub-purchase-section .erub-calc-result strong,
+  #erubData .erub-converter-line>strong,
+  #erubData .erub-platform-line>strong{font-size:14px}
+}
+@media(max-width:380px){
+  #ecrCompareData .erub-section-heading,
+  #erubData .erub-section-heading{gap:10px}
+  #ecrCompareData .erub-section-heading>span,
+  #erubData .erub-section-heading>span{flex-basis:38px;width:38px;height:38px;min-width:38px}
+  #ecrCompareData .erub-calc-result,
+  #erubData .erub-purchase-section .erub-calc-result,
+  #erubData .erub-converter-line,
+  #erubData .erub-platform-line{grid-template-columns:minmax(0,1fr) auto;gap:8px}
+}
+:root[data-theme="light"] #ecrCompareData .ecr-amount-card,
+:root[data-theme="light"] #ecrCompareData .ecr-converter-card,
+:root[data-theme="light"] #erubData .erub-purchase-section{background:var(--surface);color:var(--text)}
+:root[data-theme="dark"] #ecrCompareData .ecr-amount-card,
+:root[data-theme="dark"] #ecrCompareData .ecr-converter-card,
+:root[data-theme="dark"] #erubData .erub-purchase-section{background:var(--surface);color:var(--text)}
+
+
+/* ERUB comparison point 03: force visible winner/loser colors on mobile and desktop. */
+#erubData .erub-cost-option > strong.is-better,
+#erubData .erub-cost-option > strong.is-better:is(:hover, :focus),
+#erubData .erub-cost-difference.is-better {
+  color: var(--green) !important;
+}
+#erubData .erub-cost-option > strong.is-worse,
+#erubData .erub-cost-option > strong.is-worse:is(:hover, :focus) {
+  color: var(--red) !important;
+}
+
+/* Combined ERUB purchase rates: USDT and RUB side by side */
+.erub-rates-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.erub-rates-currency{min-width:0;padding:14px;border:1px solid var(--line);border-radius:13px;background:rgba(127,127,127,.045)}
+.erub-rates-currency h4{margin:0 0 12px;font-size:15px}
+.erub-rate-columns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.erub-rate-winner{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 9px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:rgba(127,127,127,.035);font-size:12px}
+.erub-rate-winner span{color:var(--muted)}
+.erub-rate-winner strong{font-size:13px}
+.erub-rate-winner.is-site strong,.erub-rate-winner.is-winance strong{color:var(--green,#26a269)}
+.erub-rate-winner.is-equal strong{color:var(--muted)}
+.erub-rate-item{min-width:0;padding:10px 11px;border:1px solid var(--line);border-radius:10px;background:rgba(127,127,127,.035)}
+.erub-rate-item.is-best{border-color:var(--green,#26a269);background:rgba(38,162,105,.075)}
+.erub-rate-item strong{display:block;margin:5px 0;font-size:clamp(15px,2.4vw,19px);overflow-wrap:anywhere}
+.erub-rate-item span,.erub-rate-item small{display:block;color:var(--muted);font-size:11px}
+.erub-rate-item strong.is-better{color:var(--green,#26a269)!important}
+.erub-rate-item strong.is-worse{color:var(--red,#d84b58)!important}
+:root[data-theme="dark"] .erub-rate-item strong.is-better{color:#65d6a5!important}
+:root[data-theme="dark"] .erub-rate-item strong.is-worse{color:#f07883!important}
+@media(max-width:680px){.erub-rates-grid{grid-template-columns:1fr}.erub-rate-columns{grid-template-columns:1fr}}
+
+/* ERUB rates: percentage difference between effective eRub.site and Winance rates */
+.erub-rate-difference{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:rgba(127,127,127,.035);font-size:12px}
+.erub-rate-difference span{color:var(--muted)}
+.erub-rate-difference strong{font-size:13px;text-align:right}
+.erub-rate-difference.is-better strong{color:var(--green,#26a269)!important}
+.erub-rate-difference.is-worse strong{color:var(--red,#d84b58)!important}
+.erub-rate-difference.is-equal strong{color:var(--muted)}
+@media(max-width:420px){.erub-rate-difference{align-items:flex-start;flex-direction:column;gap:4px}.erub-rate-difference strong{text-align:left}}
+
+
+/* ERUB section header — visual-only refinement */
+#erub .erub-page-header{margin:0 0 18px;padding:0 0 15px;border-bottom:1px solid var(--line);}
+#erub .erub-page-kicker{margin:0 0 6px;color:var(--green);font-size:10px;font-weight:850;letter-spacing:.16em;line-height:1.35;}
+#erub .erub-page-header h1{margin:0 0 7px;font-size:clamp(24px,2.4vw,32px);line-height:1.16;letter-spacing:-.025em;}
+#erub .erub-page-subtitle{margin:0 0 11px;color:var(--muted);font-size:13px;line-height:1.45;}
+#erub .erub-page-bounty{display:flex;align-items:center;gap:8px;margin:0;color:var(--muted);font-size:12px;line-height:1.45;}
+#erub .erub-page-bounty strong{color:var(--green);font-weight:800;}
+#erub .erub-bounty-icon{display:inline-grid;place-items:center;flex:none;width:22px;height:22px;border:1px solid color-mix(in srgb,var(--green) 38%,transparent);border-radius:7px;color:var(--green);font-size:13px;}
+@media(max-width:750px){#erub .erub-page-header{margin-bottom:14px;padding-bottom:12px;}#erub .erub-page-header h1{font-size:24px;}#erub .erub-page-subtitle{font-size:12px;margin-bottom:9px;}#erub .erub-page-bounty{font-size:11px;}}
+
+
+/* ERUB overview: compact information zone below the page header */
+#erubData .erub-overview{
+  display:grid;
+  grid-template-columns:minmax(0,1.12fr) minmax(260px,.88fr);
+  align-items:stretch;
+  gap:12px;
+  margin:16px 0 22px;
+}
+#erubData .erub-total{
+  position:relative;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  grid-template-rows:auto auto;
+  align-content:center;
+  align-items:center;
+  gap:8px 14px;
+  min-width:0;
+  min-height:112px;
+  padding:16px 18px;
+  border:1px solid var(--line);
+  border-radius:var(--compare-card-radius,15px);
+  background:var(--surface);
+  box-shadow:var(--shadow,none);
+}
+#erubData .erub-total>div{grid-column:1;grid-row:1;gap:3px;min-width:0}
+#erubData .erub-total .eyebrow{font-size:10px;letter-spacing:.08em;line-height:1.3;color:var(--muted)}
+#erubData .erub-total>div strong{font-size:15px;line-height:1.3;color:var(--text)}
+#erubData .erub-total>b{grid-column:1;grid-row:2;min-width:0;font-size:clamp(21px,3vw,27px);line-height:1.2;font-weight:850;letter-spacing:-.025em;color:var(--text);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#erubData .erub-total>b small{font-size:12px;font-weight:700;letter-spacing:0;color:var(--muted)}
+#erubData .erub-total .live-pill{grid-column:2;grid-row:1;align-self:start;margin:0;white-space:nowrap}
+#erubData .erub-bounty-banner{
+  display:flex;align-items:center;gap:12px;
+  min-width:0;min-height:112px;margin:0;padding:15px 16px;
+  border:1px solid color-mix(in srgb,var(--green) 28%,var(--line));
+  border-radius:var(--compare-card-radius,15px);
+  background:color-mix(in srgb,var(--green) 7%,var(--surface));
+  box-shadow:var(--shadow,none);
+}
+#erubData .erub-bounty-mark{
+  width:48px;height:48px;border-radius:13px;
+  background:color-mix(in srgb,var(--green) 16%,var(--surface));
+  color:var(--green);font-size:18px;
+}
+#erubData .erub-bounty-banner>div:last-child{min-width:0}
+#erubData .erub-bounty-banner strong{font-size:14px;line-height:1.3;color:var(--text)}
+#erubData .erub-bounty-banner span{margin-top:4px;font-size:12px;line-height:1.45;color:var(--muted)}
+@media(max-width:680px){
+  #erubData .erub-overview{grid-template-columns:minmax(0,1fr);gap:10px;margin:13px 0 18px}
+  #erubData .erub-total{min-height:0;padding:14px 15px;gap:7px 10px}
+  #erubData .erub-total>b{font-size:22px}
+  #erubData .erub-bounty-banner{min-height:0;padding:12px 14px;gap:11px}
+  #erubData .erub-bounty-mark{width:42px;height:42px;border-radius:11px;font-size:16px}
+  #erubData .erub-bounty-banner strong{font-size:13px}
+  #erubData .erub-bounty-banner span{font-size:11px;line-height:1.4}
+}
+
+
+/* ERUB point 02: single budget-to-ERUB calculator; target-quantity cost is compared above. */
+#erubData .erub-platform-converter .erub-platform-directions{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;align-items:stretch!important;
+}
+#erubData .erub-platform-converter .erub-platform-direction{
+  display:grid!important;grid-template-columns:minmax(220px,.8fr) minmax(0,1.2fr)!important;align-items:end!important;gap:16px!important;min-width:0!important;padding:16px!important;border:1px solid var(--line)!important;border-radius:16px!important;background:var(--card,transparent)!important;
+}
+#erubData .erub-platform-converter .erub-platform-direction>label{display:grid!important;gap:7px!important;margin:0!important;font-size:13px!important;font-weight:700!important}
+#erubData .erub-platform-converter .erub-platform-direction>label input{width:100%!important;min-width:0!important}
+#erubData .erub-platform-converter .erub-platform-result{margin:0!important;border-radius:12px!important;min-width:0!important}
+#erubData .erub-platform-converter .erub-platform-line{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,auto)!important;align-items:center!important;gap:10px!important}
+#erubData .erub-platform-converter .erub-platform-line strong{white-space:nowrap!important;font-variant-numeric:tabular-nums!important}
+#erubData .erub-platform-converter .erub-platform-note{margin-top:12px!important}
+@media(max-width:760px){
+ #erubData .erub-platform-converter .erub-platform-directions{grid-template-columns:minmax(0,1fr)!important}
+ #erubData .erub-platform-converter .erub-platform-direction{grid-template-columns:minmax(0,1fr)!important;gap:12px!important;padding:13px!important}
+ #erubData .erub-platform-converter .erub-platform-line{grid-template-columns:minmax(0,1fr) minmax(0,auto)!important}
+ #erubData .erub-platform-converter .erub-platform-line strong{white-space:normal!important;text-align:right!important}
+}
+
+
+/* ERUB converter point 04 — clearer input and currency grouping */
+#erubData .erub-converter-v2{display:grid;gap:14px}
+#erubData .erub-converter-input-card{padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--soft);display:grid;gap:8px}
+#erubData .erub-converter-input-card>label{font-size:13px;font-weight:700;color:var(--text)}
+#erubData .erub-converter-input-wrap{display:flex;align-items:center;gap:10px;min-width:0}
+#erubData .erub-converter-input-wrap input{flex:1;min-width:0;font-size:20px!important;font-weight:750!important;font-variant-numeric:tabular-nums;padding:13px 14px!important}
+#erubData .erub-converter-input-wrap>span{font-size:13px;font-weight:800;color:var(--muted);white-space:nowrap}
+#erubData .erub-converter-input-card>p,#erubData .erub-converter-footnote{margin:0;color:var(--muted);font-size:12px;line-height:1.45}
+#erubData .erub-converter-currency-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#erubData .erub-converter-currency-card{min-width:0;padding:13px;border:1px solid var(--line);border-radius:14px;background:var(--soft);display:grid;gap:9px}
+#erubData .erub-converter-currency-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:0 2px 3px}
+#erubData .erub-converter-currency-heading strong{font-size:17px;font-weight:850;letter-spacing:.02em}
+#erubData .erub-converter-currency-heading span{font-size:11px;color:var(--muted);text-align:right}
+#erubData .erub-converter-currency-card .erub-converter-line{margin:0;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 10px}
+#erubData .erub-converter-currency-card .erub-converter-line span{font-size:12px;line-height:1.3}
+#erubData .erub-converter-currency-card .erub-converter-line strong{font-size:13px!important;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;text-align:right}
+#erubData .erub-converter-footnote{padding:0 2px}
+@media(max-width:560px){#erubData .erub-converter-currency-grid{grid-template-columns:1fr}#erubData .erub-converter-currency-card{padding:12px}#erubData .erub-converter-input-wrap input{font-size:18px!important}}
+
+
+/* Point 05: clearer Bounty calculator hierarchy; calculations and input IDs remain unchanged. */
+#erubData .erub-bounty-calculator .erub-section-heading{margin-bottom:16px!important}
+#erubData .erub-bounty-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;min-width:0}
+#erubData .erub-bounty-calc-card{display:flex;flex-direction:column;gap:13px;min-width:0;padding:15px;border:1px solid var(--line);border-radius:14px;background:var(--surface,var(--card));box-sizing:border-box}
+#erubData .erub-bounty-calc-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#erubData .erub-bounty-currency{font-size:13px;font-weight:850;letter-spacing:.07em;color:var(--text)}
+#erubData .erub-bounty-rate{font-size:11px;color:var(--muted)}
+#erubData .erub-bounty-rate strong{color:var(--green);font-size:13px}
+#erubData .erub-bounty-calc-card label{display:block;width:100%;min-width:0;color:var(--muted);font-size:12px;font-weight:650}
+#erubData .erub-bounty-calc-card input{display:block;width:100%;max-width:100%;min-width:0;margin-top:7px;box-sizing:border-box;font-variant-numeric:tabular-nums}
+#erubData .erub-bounty-breakdown{display:grid;gap:9px;padding-top:2px}
+#erubData .erub-bounty-result-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;font-size:12px}
+#erubData .erub-bounty-result-row span{color:var(--muted)}
+#erubData .erub-bounty-result-row strong{color:var(--text);font-size:13px;font-variant-numeric:tabular-nums;text-align:right;overflow-wrap:anywhere}
+#erubData .erub-bounty-result-row.bonus strong{color:var(--green)}
+#erubData .erub-bounty-total{display:flex;flex-direction:column;gap:5px;margin-top:auto;padding:12px;border:1px solid color-mix(in srgb,var(--green) 35%,var(--line));border-radius:11px;background:color-mix(in srgb,var(--green) 8%,var(--surface))}
+#erubData .erub-bounty-total span{font-size:11px;font-weight:700;color:var(--muted)}
+#erubData .erub-bounty-total strong{font-size:clamp(18px,2.4vw,23px);line-height:1.2;font-weight:850;color:var(--green);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+@media(max-width:620px){#erubData .erub-bounty-cards{grid-template-columns:minmax(0,1fr);gap:11px}#erubData .erub-bounty-calc-card{padding:13px;gap:11px}#erubData .erub-bounty-total{padding:10px 12px}}
+
+
+/* Point 06: show only the purchased ERUB amount; the entered budget already includes the fee. */
+#erubData .winance-usdt-primary-result{
+  min-height:76px!important;
+  justify-content:center!important;
+  border-color:color-mix(in srgb,var(--green) 38%,var(--line))!important;
+  background:color-mix(in srgb,var(--green) 7%,var(--soft))!important;
+}
+#erubData .winance-usdt-primary-result>div{
+  padding:4px 0!important;
+}
+#erubData .winance-usdt-primary-result strong{
+  color:var(--green)!important;
+  font-size:clamp(17px,2.2vw,21px)!important;
+  font-weight:800!important;
+}
+
+/* ERUB section consolidation: four clear functional groups */
+#erubData .erub-merged-group{
+  display:grid;gap:12px;min-width:0;margin:0 0 16px;padding:16px;
+  border:1px solid var(--border);border-radius:18px;
+  background:var(--surface);color:var(--text);
+}
+#erubData .erub-merged-group>.erub-group-heading{margin:0 0 2px;padding:0 0 12px;border-bottom:1px solid var(--border)}
+#erubData .erub-merged-group>.erub-group-heading>span{background:var(--surface-2, var(--surface));}
+#erubData .erub-merged-module{
+  margin:0!important;padding:13px!important;border:1px solid var(--border)!important;
+  border-radius:14px!important;background:var(--surface-2, var(--surface))!important;
+  box-shadow:none!important;min-width:0;
+}
+#erubData .erub-subsection-heading{display:grid;gap:3px;margin:0 0 13px;min-width:0}
+#erubData .erub-subsection-heading h4{margin:0;font-size:15px;line-height:1.35;font-weight:800;color:var(--text)}
+#erubData .erub-subsection-heading p{margin:0;color:var(--muted);font-size:12px;line-height:1.45}
+@media(max-width:680px){
+  #erubData .erub-merged-group{padding:12px;gap:10px;border-radius:15px}
+  #erubData .erub-merged-module{padding:11px!important}
+}
+
+
+
+/* ERUB point 03: two distinct calculation directions, presented as one responsive tool. */
+#erubData .erub-converter-tools-grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch;min-width:0;
+}
+#erubData .erub-converter-tools-grid>.erub-merged-module{height:100%;min-width:0;}
+#erubData .erub-converter-tools-grid .erub-subsection-heading{min-height:62px;}
+#erubData .erub-converter-tools-grid .erub-converter-input-card,
+#erubData .erub-converter-tools-grid .erub-bounty-calc-card{height:auto;min-width:0;}
+#erubData .erub-converter-tools-grid input{max-width:100%;min-width:0;}
+@media(max-width:760px){
+  #erubData .erub-converter-tools-grid{grid-template-columns:minmax(0,1fr);gap:10px;}
+  #erubData .erub-converter-tools-grid .erub-subsection-heading{min-height:0;}
+}
+@media(min-width:761px){
+  #erubData .erub-converter-tools-grid .erub-converter-currency-grid,
+  #erubData .erub-converter-tools-grid .erub-bounty-cards{grid-template-columns:minmax(0,1fr);}
+}
+
+/* ERUB point 02 mobile/compact viewport fix: keep each budget input above its results. */
+#erubData .erub-platform-converter .erub-platform-directions{
+  display:grid!important;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))!important;
+  gap:12px!important;
+  align-items:stretch!important;
+}
+#erubData .erub-platform-converter .erub-platform-direction{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  align-content:start!important;
+  align-items:stretch!important;
+  gap:11px!important;
+  min-width:0!important;
+  padding:13px!important;
+}
+#erubData .erub-platform-converter .erub-platform-direction>label{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  min-width:0!important;
+}
+#erubData .erub-platform-converter .erub-platform-result{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  gap:0!important;
+  width:100%!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+  padding:10px 12px!important;
+}
+#erubData .erub-platform-converter .erub-platform-line{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto!important;
+  align-items:center!important;
+  gap:8px 10px!important;
+  min-width:0!important;
+  padding:7px 0!important;
+}
+#erubData .erub-platform-converter .erub-platform-line+.erub-platform-line{
+  border-top:1px solid var(--line)!important;
+}
+#erubData .erub-platform-converter .erub-platform-line>span{
+  min-width:0!important;
+  white-space:normal!important;
+  overflow-wrap:normal!important;
+  word-break:normal!important;
+  line-height:1.35!important;
+}
+#erubData .erub-platform-converter .erub-platform-line>strong{
+  min-width:0!important;
+  max-width:100%!important;
+  white-space:nowrap!important;
+  text-align:right!important;
+  font-size:14px!important;
+  line-height:1.3!important;
+  font-variant-numeric:tabular-nums!important;
+}
+
+/* ERUB point 01: clearer rate emphasis and winner percentage */
+#erubData .erub-rate-winner{padding:12px 14px;border-width:1px;font-size:13px}
+#erubData .erub-rate-winner strong{font-size:14px;font-weight:850}
+#erubData .erub-rate-winner.is-site{border-color:rgba(38,162,105,.42);background:rgba(38,162,105,.10)}
+#erubData .erub-rate-winner.is-winance{border-color:rgba(38,162,105,.42);background:rgba(38,162,105,.10)}
+#erubData .erub-rate-item.is-loser{border-color:rgba(216,75,88,.35);background:rgba(216,75,88,.055)}
+#erubData .erub-rate-item.is-best{border-width:2px}
+#erubData .erub-rate-item small{margin-top:5px;font-weight:700;letter-spacing:.015em}
+#erubData .erub-rate-difference{align-items:flex-start;flex-direction:column;gap:5px}
+#erubData .erub-rate-difference strong{font-size:14px;line-height:1.4;text-align:left}
+#erubData .erub-rate-difference.is-better{border-color:rgba(38,162,105,.38);background:rgba(38,162,105,.08)}
+@media(max-width:680px){#erubData .erub-rate-winner{align-items:flex-start;flex-direction:column;gap:4px}#erubData .erub-rate-difference strong{overflow-wrap:anywhere}}
+
+
+/* ERUB point 01: unmistakable green/red highlighting for the better/worse effective rates. */
+#erubData .erub-rate-item.is-best{
+  border:2px solid rgba(38,162,105,.72)!important;
+  background:rgba(38,162,105,.12)!important;
+  box-shadow:inset 0 0 0 1px rgba(38,162,105,.08);
+}
+#erubData .erub-rate-item.is-best strong,
+#erubData .erub-rate-item.is-best small{color:var(--green,#168653)!important}
+#erubData .erub-rate-item.is-loser{
+  border:2px solid rgba(216,75,88,.58)!important;
+  background:rgba(216,75,88,.10)!important;
+}
+#erubData .erub-rate-item.is-loser strong,
+#erubData .erub-rate-item.is-loser small{color:var(--red,#c63d4b)!important}
+#erubData .erub-rate-item.is-best>span:before{content:"✓ ";font-weight:900;color:var(--green,#168653)}
+#erubData .erub-rate-item.is-loser>span:before{content:"✕ ";font-weight:900;color:var(--red,#c63d4b)}
+#erubData .erub-rate-winner.is-site,
+#erubData .erub-rate-winner.is-winance{border-color:rgba(38,162,105,.55)!important;background:rgba(38,162,105,.12)!important}
+#erubData .erub-rate-winner.is-equal{border-color:var(--line)!important;background:rgba(127,127,127,.045)!important}
+@media(prefers-color-scheme:dark){
+  :root[data-theme="dark"] #erubData .erub-rate-item.is-best{background:rgba(38,162,105,.18)!important}
+  :root[data-theme="dark"] #erubData .erub-rate-item.is-loser{background:rgba(216,75,88,.16)!important}
+}
+
+
+/* ERUB point 01 v2: strong, unmistakable winner/loser colors. */
+#erubData .erub-rate-item.is-best{
+  border:2px solid #168653!important;
+  border-left:6px solid #168653!important;
+  background:#dff5e8!important;
+  box-shadow:0 2px 8px rgba(22,134,83,.12)!important;
+}
+#erubData .erub-rate-item.is-best>span,
+#erubData .erub-rate-item.is-best>strong,
+#erubData .erub-rate-item.is-best>small{color:#116b42!important;font-weight:800!important}
+#erubData .erub-rate-item.is-loser{
+  border:2px solid #c63d4b!important;
+  border-left:6px solid #c63d4b!important;
+  background:#fde7e9!important;
+  box-shadow:0 2px 8px rgba(198,61,75,.10)!important;
+}
+#erubData .erub-rate-item.is-loser>span,
+#erubData .erub-rate-item.is-loser>strong,
+#erubData .erub-rate-item.is-loser>small{color:#a52c39!important;font-weight:800!important}
+#erubData .erub-rate-item.is-best>span:before{content:"✓ ВЫГОДНЕЕ · ";color:#116b42!important}
+#erubData .erub-rate-item.is-loser>span:before{content:"✕ МЕНЕЕ ВЫГОДНО · ";color:#a52c39!important}
+#erubData .erub-rate-winner.is-site,
+#erubData .erub-rate-winner.is-winance{border:2px solid #168653!important;background:#dff5e8!important;color:#116b42!important}
+#erubData .erub-rate-winner.is-site strong,
+#erubData .erub-rate-winner.is-winance strong{color:#116b42!important}
+:root[data-theme="dark"] #erubData .erub-rate-item.is-best{background:#173d2b!important;border-color:#42bd83!important}
+:root[data-theme="dark"] #erubData .erub-rate-item.is-best>span,
+:root[data-theme="dark"] #erubData .erub-rate-item.is-best>strong,
+:root[data-theme="dark"] #erubData .erub-rate-item.is-best>small{color:#8ce2b5!important}
+:root[data-theme="dark"] #erubData .erub-rate-item.is-loser{background:#49232a!important;border-color:#e36a76!important}
+:root[data-theme="dark"] #erubData .erub-rate-item.is-loser>span,
+:root[data-theme="dark"] #erubData .erub-rate-item.is-loser>strong,
+:root[data-theme="dark"] #erubData .erub-rate-item.is-loser>small{color:#ffabb2!important}
+:root[data-theme="dark"] #erubData .erub-rate-winner.is-site,
+:root[data-theme="dark"] #erubData .erub-rate-winner.is-winance{background:#173d2b!important;border-color:#42bd83!important}
+:root[data-theme="dark"] #erubData .erub-rate-winner.is-site strong,
+:root[data-theme="dark"] #erubData .erub-rate-winner.is-winance strong{color:#8ce2b5!important}
+
+
+/* ERUB point 01: final profitability state colors. These rules intentionally
+   override generic card styling so loser cards can never inherit green. */
+#erubData .erub-compare-columns > .erub-rate-item.is-best {
+  background:#d8f3e3 !important; border:2px solid #168653 !important;
+  border-left:7px solid #168653 !important; box-shadow:0 2px 9px rgba(22,134,83,.16) !important;
+}
+#erubData .erub-compare-columns > .erub-rate-item.is-best > span,
+#erubData .erub-compare-columns > .erub-rate-item.is-best > strong,
+#erubData .erub-compare-columns > .erub-rate-item.is-best > small {
+  color:#075d36 !important; font-weight:800 !important;
+}
+#erubData .erub-compare-columns > .erub-rate-item.is-loser {
+  background:#ffe0e3 !important; border:2px solid #c6283d !important;
+  border-left:7px solid #c6283d !important; box-shadow:0 2px 9px rgba(198,40,61,.15) !important;
+}
+#erubData .erub-compare-columns > .erub-rate-item.is-loser > span,
+#erubData .erub-compare-columns > .erub-rate-item.is-loser > strong,
+#erubData .erub-compare-columns > .erub-rate-item.is-loser > small {
+  color:#a31329 !important; font-weight:800 !important;
+}
+#erubData .erub-compare-columns > .erub-rate-item.is-best > span:before { content:"✓ ВЫГОДНЕЕ · "; color:#075d36 !important; }
+#erubData .erub-compare-columns > .erub-rate-item.is-loser > span:before { content:"✕ МЕНЕЕ ВЫГОДНО · "; color:#a31329 !important; }
+:root[data-theme="dark"] #erubData .erub-compare-columns > .erub-rate-item.is-best { background:#17452f !important; border-color:#38bd7c !important; }
+:root[data-theme="dark"] #erubData .erub-compare-columns > .erub-rate-item.is-best > span,
+:root[data-theme="dark"] #erubData .erub-compare-columns > .erub-rate-item.is-best > strong,
+:root[data-theme="dark"] #erubData .erub-compare-columns > .erub-rate-item.is-best > small { color:#a2f0c4 !important; }
+:root[data-theme="dark"] #erubData .erub-compare-columns > .erub-rate-item.is-loser { background:#54232d !important; border-color:#ef6578 !important; }
+:root[data-theme="dark"] #erubData .erub-compare-columns > .erub-rate-item.is-loser > span,
+:root[data-theme="dark"] #erubData .erub-compare-columns > .erub-rate-item.is-loser > strong,
+:root[data-theme="dark"] #erubData .erub-compare-columns > .erub-rate-item.is-loser > small { color:#ffb5be !important; }
+
+
+/* ERUB point 01: unambiguous winner/loser card colors, cache-busted v4. */
+#erubData .erub-rate-columns > .erub-rate-item.is-best { background:#d9f5e5!important; border:2px solid #168653!important; border-left:7px solid #168653!important; }
+#erubData .erub-rate-columns > .erub-rate-item.is-best > span, #erubData .erub-rate-columns > .erub-rate-item.is-best > strong, #erubData .erub-rate-columns > .erub-rate-item.is-best > small { color:#075d36!important; font-weight:800!important; }
+#erubData .erub-rate-columns > .erub-rate-item.is-loser { background:#ffe1e4!important; border:2px solid #c6283d!important; border-left:7px solid #c6283d!important; }
+#erubData .erub-rate-columns > .erub-rate-item.is-loser > span, #erubData .erub-rate-columns > .erub-rate-item.is-loser > strong, #erubData .erub-rate-columns > .erub-rate-item.is-loser > small { color:#a31329!important; font-weight:800!important; }
+:root[data-theme="dark"] #erubData .erub-rate-columns > .erub-rate-item.is-best { background:#17452f!important; border-color:#38bd7c!important; }
+:root[data-theme="dark"] #erubData .erub-rate-columns > .erub-rate-item.is-best > span, :root[data-theme="dark"] #erubData .erub-rate-columns > .erub-rate-item.is-best > strong, :root[data-theme="dark"] #erubData .erub-rate-columns > .erub-rate-item.is-best > small { color:#a2f0c4!important; }
+:root[data-theme="dark"] #erubData .erub-rate-columns > .erub-rate-item.is-loser { background:#54232d!important; border-color:#ef6578!important; }
+:root[data-theme="dark"] #erubData .erub-rate-columns > .erub-rate-item.is-loser > span, :root[data-theme="dark"] #erubData .erub-rate-columns > .erub-rate-item.is-loser > strong, :root[data-theme="dark"] #erubData .erub-rate-columns > .erub-rate-item.is-loser > small { color:#ffb5be!important; }
+
+
+/* ERUB point 01 — visual and usability refinement only (no calculation changes). */
+#erubData .erub-rates-overview{
+  padding:clamp(14px,2vw,20px)!important;
+  border-radius:18px!important;
+  border:1px solid var(--line)!important;
+  box-shadow:0 8px 24px rgba(0,0,0,.045);
+}
+#erubData .erub-rates-overview > .erub-section-heading{
+  align-items:center!important;
+  margin-bottom:16px!important;
+}
+#erubData .erub-rates-overview > .erub-section-heading > span{
+  flex:0 0 38px!important;width:38px!important;height:38px!important;
+  display:grid!important;place-items:center!important;border-radius:12px!important;
+  font-size:13px!important;font-weight:900!important;
+}
+#erubData .erub-rates-currency{
+  padding:14px!important;border-radius:15px!important;
+  background:var(--card,rgba(127,127,127,.045))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.035);
+}
+#erubData .erub-rates-currency h4{
+  display:flex!important;align-items:center!important;gap:8px!important;
+  margin:0 0 12px!important;font-size:14px!important;font-weight:850!important;
+}
+#erubData .erub-rates-currency h4:before{
+  content:"";width:7px;height:7px;border-radius:50%;background:var(--green,#26a269);display:inline-block;
+}
+#erubData .erub-rate-winner{
+  border-radius:12px!important;padding:11px 13px!important;
+  box-shadow:0 2px 8px rgba(0,0,0,.035);
+}
+#erubData .erub-rate-winner strong{line-height:1.35!important;font-weight:900!important;}
+#erubData .erub-rate-columns{align-items:stretch!important;gap:9px!important;}
+#erubData .erub-rate-item{
+  display:flex!important;flex-direction:column!important;justify-content:center!important;
+  min-height:104px!important;padding:12px!important;border-radius:12px!important;
+  transition:transform .16s ease,box-shadow .16s ease;
+}
+#erubData .erub-rate-item > span{font-size:11px!important;line-height:1.35!important;font-weight:750!important;}
+#erubData .erub-rate-item > strong{font-size:clamp(15px,1.55vw,19px)!important;line-height:1.25!important;letter-spacing:-.02em!important;font-variant-numeric:tabular-nums!important;}
+#erubData .erub-rate-item > small{font-size:10px!important;line-height:1.35!important;}
+#erubData .erub-rate-item.is-best,#erubData .erub-rate-item.is-loser{box-shadow:0 5px 14px rgba(0,0,0,.075)!important;}
+#erubData .erub-rate-difference{
+  border-radius:12px!important;padding:12px 14px!important;margin-top:10px!important;
+}
+#erubData .erub-rate-difference > span{font-size:11px!important;font-weight:750!important;}
+#erubData .erub-rate-difference > strong{font-size:12px!important;line-height:1.45!important;font-variant-numeric:tabular-nums!important;}
+@media(max-width:760px){
+  #erubData .erub-rates-overview{padding:12px!important;border-radius:15px!important;}
+  #erubData .erub-rates-grid{grid-template-columns:minmax(0,1fr)!important;gap:12px!important;}
+  #erubData .erub-rates-currency{padding:12px!important;}
+  #erubData .erub-rate-columns{grid-template-columns:minmax(0,1fr)!important;gap:8px!important;}
+  #erubData .erub-rate-item{min-height:0!important;padding:12px 13px!important;}
+  #erubData .erub-rate-item > strong{font-size:18px!important;}
+  #erubData .erub-rate-winner{align-items:flex-start!important;}
+  #erubData .erub-rate-difference{align-items:flex-start!important;}
+  #erubData .erub-rate-difference > strong{text-align:left!important;overflow-wrap:anywhere!important;}
+}
+@media(hover:hover){
+  #erubData .erub-rate-item:hover{transform:translateY(-2px);box-shadow:0 7px 18px rgba(0,0,0,.08)!important;}
+}
+
+
+/* ERUB point 01: readable winner/loser labels in dark theme */
+:root[data-theme="dark"] #erubData .erub-rate-columns > .erub-rate-item.is-best > span::before {
+  color: #b8f7d1 !important;
+  text-shadow: 0 1px 2px rgba(0,0,0,.35);
+}
+:root[data-theme="dark"] #erubData .erub-rate-columns > .erub-rate-item.is-loser > span::before {
+  color: #ffd0d6 !important;
+  text-shadow: 0 1px 2px rgba(0,0,0,.35);
+}
+
+
+/* ERUB point 01 — unified winner/loser highlight system v3. */
+#erubData .erub-rate-columns > .erub-rate-item.is-best,
+#erubData .erub-compare-columns > .erub-rate-item.is-best {
+  background:#e2f5e9!important;
+  border:1.5px solid #26945f!important;
+  border-left:4px solid #26945f!important;
+  border-radius:12px!important;
+  box-shadow:0 3px 10px rgba(22,120,75,.09)!important;
+}
+#erubData .erub-rate-columns > .erub-rate-item.is-best > span,
+#erubData .erub-rate-columns > .erub-rate-item.is-best > strong,
+#erubData .erub-rate-columns > .erub-rate-item.is-best > small,
+#erubData .erub-compare-columns > .erub-rate-item.is-best > span,
+#erubData .erub-compare-columns > .erub-rate-item.is-best > strong,
+#erubData .erub-compare-columns > .erub-rate-item.is-best > small,
+#erubData .erub-rate-columns > .erub-rate-item.is-best > span:before,
+#erubData .erub-compare-columns > .erub-rate-item.is-best > span:before {
+  color:#155f3c!important;
+}
+#erubData .erub-rate-columns > .erub-rate-item.is-loser,
+#erubData .erub-compare-columns > .erub-rate-item.is-loser {
+  background:#fbe8ea!important;
+  border:1.5px solid #cb5362!important;
+  border-left:4px solid #cb5362!important;
+  border-radius:12px!important;
+  box-shadow:0 3px 10px rgba(170,40,60,.08)!important;
+}
+#erubData .erub-rate-columns > .erub-rate-item.is-loser > span,
+#erubData .erub-rate-columns > .erub-rate-item.is-loser > strong,
+#erubData .erub-rate-columns > .erub-rate-item.is-loser > small,
+#erubData .erub-compare-columns > .erub-rate-item.is-loser > span,
+#erubData .erub-compare-columns > .erub-rate-item.is-loser > strong,
+#erubData .erub-compare-columns > .erub-rate-item.is-loser > small,
+#erubData .erub-rate-columns > .erub-rate-item.is-loser > span:before,
+#erubData .erub-compare-columns > .erub-rate-item.is-loser > span:before {
+  color:#9d2638!important;
+}
+:root[data-theme="dark"] #erubData .erub-rate-columns > .erub-rate-item.is-best,
+:root[data-theme="dark"] #erubData .erub-compare-columns > .erub-rate-item.is-best {
+  background:#173d2b!important;border-color:#42bd83!important;
+  box-shadow:0 3px 12px rgba(0,0,0,.18)!important;
+}
+:root[data-theme="dark"] #erubData .erub-rate-columns > .erub-rate-item.is-best > span,
+:root[data-theme="dark"] #erubData .erub-rate-columns > .erub-rate-item.is-best > strong,
+:root[data-theme="dark"] #erubData .erub-rate-columns > .erub-rate-item.is-best > small,
+:root[data-theme="dark"] #erubData .erub-compare-columns > .erub-rate-item.is-best > span,
+:root[data-theme="dark"] #erubData .erub-compare-columns > .erub-rate-item.is-best > strong,
+:root[data-theme="dark"] #erubData .erub-compare-columns > .erub-rate-item.is-best > small,
+:root[data-theme="dark"] #erubData .erub-rate-columns > .erub-rate-item.is-best > span:before,
+:root[data-theme="dark"] #erubData .erub-compare-columns > .erub-rate-item.is-best > span:before {
+  color:#b8f2d0!important;
+}
+:root[data-theme="dark"] #erubData .erub-rate-columns > .erub-rate-item.is-loser,
+:root[data-theme="dark"] #erubData .erub-compare-columns > .erub-rate-item.is-loser {
+  background:#48232b!important;border-color:#e66a7a!important;
+  box-shadow:0 3px 12px rgba(0,0,0,.18)!important;
+}
+:root[data-theme="dark"] #erubData .erub-rate-columns > .erub-rate-item.is-loser > span,
+:root[data-theme="dark"] #erubData .erub-rate-columns > .erub-rate-item.is-loser > strong,
+:root[data-theme="dark"] #erubData .erub-rate-columns > .erub-rate-item.is-loser > small,
+:root[data-theme="dark"] #erubData .erub-compare-columns > .erub-rate-item.is-loser > span,
+:root[data-theme="dark"] #erubData .erub-compare-columns > .erub-rate-item.is-loser > strong,
+:root[data-theme="dark"] #erubData .erub-compare-columns > .erub-rate-item.is-loser > small,
+:root[data-theme="dark"] #erubData .erub-rate-columns > .erub-rate-item.is-loser > span:before,
+:root[data-theme="dark"] #erubData .erub-compare-columns > .erub-rate-item.is-loser > span:before {
+  color:#ffd0d6!important;
+}
+
+
+/* ERUB point 01 — force amount color to follow the card status (v4). */
+#erubData .erub-rate-columns > .erub-rate-item.is-loser > strong.is-worse,
+#erubData .erub-compare-columns > .erub-rate-item.is-loser > strong.is-worse {
+  color: #a51f35 !important;
+}
+#erubData .erub-rate-columns > .erub-rate-item.is-best > strong.is-better,
+#erubData .erub-compare-columns > .erub-rate-item.is-best > strong.is-better {
+  color: #249b70 !important;
+}
+:root[data-theme="dark"] #erubData .erub-rate-columns > .erub-rate-item.is-loser > strong.is-worse,
+:root[data-theme="dark"] #erubData .erub-compare-columns > .erub-rate-item.is-loser > strong.is-worse {
+  color: #ff9aa7 !important;
+}
+:root[data-theme="dark"] #erubData .erub-rate-columns > .erub-rate-item.is-best > strong.is-better,
+:root[data-theme="dark"] #erubData .erub-compare-columns > .erub-rate-item.is-best > strong.is-better {
+  color: #a8f0c8 !important;
+}
+
+
+/* ERUB point 01: status color must override the generic Bounty green.
+   The eRub.site +10% amount carries both .bonus-value and .is-worse. */
+#erubData .erub-rate-columns > .erub-rate-item.is-loser > strong.bonus-value.is-worse,
+#erubData .erub-rate-columns > .erub-rate-item.is-loser > strong.is-worse {
+  color: #b42335 !important;
+}
+#erubData .erub-rate-columns > .erub-rate-item.is-best > strong.bonus-value.is-better,
+#erubData .erub-rate-columns > .erub-rate-item.is-best > strong.is-better {
+  color: #249b70 !important;
+}
+:root[data-theme="dark"] #erubData .erub-rate-columns > .erub-rate-item.is-loser > strong.bonus-value.is-worse,
+:root[data-theme="dark"] #erubData .erub-rate-columns > .erub-rate-item.is-loser > strong.is-worse {
+  color: #ff9aa7 !important;
+}
+:root[data-theme="dark"] #erubData .erub-rate-columns > .erub-rate-item.is-best > strong.bonus-value.is-better,
+:root[data-theme="dark"] #erubData .erub-rate-columns > .erub-rate-item.is-best > strong.is-better {
+  color: #a8f0c8 !important;
+}
+
+
+/* ERUB point 01 v7 — status words use the same semantic color as amounts. */
+#erubData .erub-rate-item > small > .erub-status-label.is-better { color:#249b70 !important; font-weight:800; }
+#erubData .erub-rate-item > small > .erub-status-label.is-worse { color:#b42335 !important; font-weight:800; }
+:root[data-theme="dark"] #erubData .erub-rate-item > small > .erub-status-label.is-better { color:#a8f0c8 !important; }
+:root[data-theme="dark"] #erubData .erub-rate-item > small > .erub-status-label.is-worse { color:#ff9aa7 !important; }
+
+
+/* ERUB point 01 v8: redundant repeated status text removed from detail line; status remains in the colored card heading and amount. */
+
+
+/* ERUB point 01 v9: prevent a stale cached app.js from repeating the verdict in the detail line.
+   The verdict is already visible in the colored card heading and amount. */
+#erubData .erub-rate-columns > .erub-rate-item > small > .erub-status-label {
+  display: none !important;
+}
+
+/* ERUB comparison: visible warning whenever one or more sources use last-known data. */
+#erubData .erub-data-warning {
+  margin: 0 0 14px;
+  padding: 11px 14px;
+  border: 1px solid #d69a32;
+  border-left: 4px solid #d69a32;
+  border-radius: 10px;
+  background: rgba(214,154,50,.12);
+  color: #81530b;
+  font-size: .9rem;
+  line-height: 1.45;
+  font-weight: 650;
+}
+:root[data-theme="dark"] #erubData .erub-data-warning {
+  background: rgba(214,154,50,.16);
+  border-color: #b9852e;
+  color: #ffd58a;
+}
+
+
+/* ERUB point 01 v11 — mobile typography alignment only. Keep the approved visual style. */
+@media (max-width: 760px) {
+  #erubData .erub-rate-columns > .erub-rate-item {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr) !important;
+    grid-template-rows: auto auto !important;
+    align-items: center !important;
+    column-gap: 10px !important;
+    row-gap: 5px !important;
+    min-height: 0 !important;
+    padding: 12px 13px !important;
+  }
+  #erubData .erub-rate-columns > .erub-rate-item > span {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    min-width: 0 !important;
+    font-size: 11px !important;
+    line-height: 1.3 !important;
+    overflow-wrap: anywhere !important;
+  }
+  #erubData .erub-rate-columns > .erub-rate-item > span::before {
+    white-space: nowrap !important;
+    display: inline-block !important;
+    font-size: 11px !important;
+    letter-spacing: -.015em !important;
+  }
+  #erubData .erub-rate-columns > .erub-rate-item > strong {
+    grid-column: 2 !important;
+    grid-row: 1 / span 2 !important;
+    justify-self: end !important;
+    align-self: center !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    text-align: right !important;
+    white-space: nowrap !important;
+    overflow-wrap: normal !important;
+    font-size: clamp(14px, 4.1vw, 18px) !important;
+    line-height: 1.2 !important;
+    letter-spacing: -.035em !important;
+    font-variant-numeric: tabular-nums !important;
+  }
+  #erubData .erub-rate-columns > .erub-rate-item > small {
+    grid-column: 1 !important;
+    grid-row: 2 !important;
+    min-width: 0 !important;
+    margin-top: 1px !important;
+    font-size: 10px !important;
+    line-height: 1.3 !important;
+  }
+  #erubData .erub-rate-difference {
+    padding: 12px 13px !important;
+  }
+  #erubData .erub-rate-difference > strong {
+    line-height: 1.4 !important;
+    overflow-wrap: break-word !important;
+  }
+}
+@media (max-width: 370px) {
+  #erubData .erub-rate-columns > .erub-rate-item {
+    grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr) !important;
+    column-gap: 7px !important;
+    padding: 11px !important;
+  }
+  #erubData .erub-rate-columns > .erub-rate-item > strong {
+    font-size: 14px !important;
+  }
+  #erubData .erub-rate-columns > .erub-rate-item > span::before {
+    font-size: 10px !important;
+  }
 }
