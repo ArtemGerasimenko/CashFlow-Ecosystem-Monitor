@@ -1,9 +1,9 @@
-const CACHE_NAME = "cashflow-20261204-erub-point01-clean-labels-v8";
+const CACHE_NAME = "cashflow-20261204-erub-point01-clean-labels-v9";
 const APP_SHELL = [
   '/',
   '/index.html',
-  '/style.css?v=20261204-erub-point01-clean-labels-v8',
-  '/app.js?v=20261204-erub-point01-clean-labels-v8'
+  '/style.css?v=20261204-erub-point01-clean-labels-v9',
+  '/app.js?v=20261204-erub-point01-clean-labels-v9'
 ];
 
 self.addEventListener('install', event => {

@@ -6741,3 +6741,10 @@ footer{
 
 
 /* ERUB point 01 v8: redundant repeated status text removed from detail line; status remains in the colored card heading and amount. */
+
+
+/* ERUB point 01 v9: prevent a stale cached app.js from repeating the verdict in the detail line.
+   The verdict is already visible in the colored card heading and amount. */
+#erubData .erub-rate-columns > .erub-rate-item > small > .erub-status-label {
+  display: none !important;
+}
