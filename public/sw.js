@@ -1,4 +1,4 @@
-const CACHE_NAME = "cashflow-20261204-unified-ecr-erub-design-v1";
+const CACHE_NAME = "cashflow-20261204-erub-cost-comparison-v2";
 const APP_SHELL = [
   '/',
   '/index.html',

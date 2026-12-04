@@ -670,19 +670,21 @@ function erubView(source, winanceSource){
         <div class="erub-cost-currency">
           <h4>Покупка за USDT</h4>
           <div class="erub-cost-options">
-            <div class="erub-cost-option" data-cost-option="win-usdt"><span>Winance USDT</span><strong id="erubCompareWinUsdt">— USDT</strong><small id="erubCompareWinUsdtFee">ASK + комиссия 0,2%</small><em id="erubCompareWinUsdtVerdict">—</em></div>
-            <div class="erub-cost-option" data-cost-option="site-usdt"><span>Сайт eRub · USDT</span><strong id="erubCompareSiteUsdt">— USDT</strong><small>Bounty +10% учтён</small><em id="erubCompareSiteUsdtVerdict">—</em></div>
+            <div class="erub-cost-option" data-cost-option="win-usdt"><span>Winance</span><strong id="erubCompareWinUsdt">— USDT</strong><small>Цена ASK + комиссия 0,2%</small></div>
+            <div class="erub-cost-option" data-cost-option="site-usdt"><span>eRub.site</span><strong id="erubCompareSiteUsdt">— USDT</strong><small>С учётом Bounty +10%</small></div>
           </div>
+          <p class="erub-cost-difference" id="erubCompareDiffUsdt">Укажи количество ERUB для сравнения</p>
         </div>
         <div class="erub-cost-currency">
           <h4>Покупка за RUB</h4>
           <div class="erub-cost-options">
-            <div class="erub-cost-option" data-cost-option="win-rub"><span>Winance RUB</span><strong id="erubCompareWinRub">— RUB</strong><small id="erubCompareWinRubFee">ASK + комиссия 0,2%</small><em id="erubCompareWinRubVerdict">—</em></div>
-            <div class="erub-cost-option" data-cost-option="site-rub"><span>Сайт eRub · RUB</span><strong id="erubCompareSiteRub">— RUB</strong><small>Bounty +10% учтён</small><em id="erubCompareSiteRubVerdict">—</em></div>
+            <div class="erub-cost-option" data-cost-option="win-rub"><span>Winance</span><strong id="erubCompareWinRub">— RUB</strong><small>Цена ASK + комиссия 0,2%</small></div>
+            <div class="erub-cost-option" data-cost-option="site-rub"><span>eRub.site</span><strong id="erubCompareSiteRub">— RUB</strong><small>С учётом Bounty +10%</small></div>
           </div>
+          <p class="erub-cost-difference" id="erubCompareDiffRub">Укажи количество ERUB для сравнения</p>
         </div>
       </div>
-      <p class="muted">Winance: комиссия 0,2% добавляется к оплате в валюте пары. eRub.site: учитывается дополнительное начисление Bounty +10%. Сравнение не смешивает USDT и RUB.</p>
+      <p class="muted">Для обеих площадок рассчитывается стоимость одного и того же количества ERUB. Комиссия Winance 0,2% включена в итог; Bounty eRub.site +10% учтён в эффективном курсе. USDT и RUB сравниваются отдельно.</p>
     </section>
     <section class="erub-purchase-section erub-calculator-panel erub-platform-converter"
       data-win-usdt-ask="${winUsdtAsk??""}" data-erub-usdt-rate="${usdtErub?.rate??""}">
@@ -1218,40 +1220,29 @@ function updateErubPurchaseCostComparison(){
     : "— "+unit;
   const compare=(currency,ask,siteRate,ids)=>{
     const decimals=currency==="USDT"?8:2;
-    const base=ask>0?amount*ask:null;
-    const fee=base!==null?base*feeRate:null;
-    const winTotal=base!==null?base+fee:null;
-    const siteTotal=siteRate>0?amount/siteRate:null;
-    const winValue=$(ids.win),siteValue=$(ids.site),winFee=$(ids.fee);
-    const winVerdict=$(ids.winVerdict),siteVerdict=$(ids.siteVerdict);
-    const winCard=box.querySelector(`[data-cost-option="${ids.winKey}"]`);
-    const siteCard=box.querySelector(`[data-cost-option="${ids.siteKey}"]`);
-    if(winValue) winValue.textContent=winTotal===null?"Нет ASK":fmtCost(winTotal,decimals,currency);
-    if(siteValue) siteValue.textContent=siteTotal===null?"Нет курса":fmtCost(siteTotal,decimals,currency);
-    if(winFee) winFee.textContent=fee===null?"Нет актуального стакана":`Комиссия: ${fmtCost(fee,decimals,currency)}`;
-    [winCard,siteCard].forEach(card=>card?.classList.remove("is-best-cost","is-worse-cost"));
-    if(winVerdict) winVerdict.textContent="—";
-    if(siteVerdict) siteVerdict.textContent="—";
-    if(winTotal!==null&&siteTotal!==null){
-      if(Math.abs(winTotal-siteTotal)<(currency==="USDT"?1e-8:0.01)){
-        if(winVerdict) winVerdict.textContent="Одинаково выгодно";
-        if(siteVerdict) siteVerdict.textContent="Одинаково выгодно";
-      }else if(winTotal<siteTotal){
-        winCard?.classList.add("is-best-cost");siteCard?.classList.add("is-worse-cost");
-        if(winVerdict) winVerdict.textContent="ВЫГОДНЕЕ";
-        if(siteVerdict) siteVerdict.textContent="Дороже";
+    const winTotal=ask>0&&amount>0?amount*ask*(1+feeRate):null;
+    const siteTotal=siteRate>0&&amount>0?amount/siteRate:null;
+    const winValue=$(ids.win),siteValue=$(ids.site);
+    [winValue,siteValue].forEach(el=>el?.classList.remove("is-better","is-worse"));
+    if(winValue) winValue.textContent=amount===0?fmtCost(0,decimals,currency):winTotal===null?"Нет данных":fmtCost(winTotal,decimals,currency);
+    if(siteValue) siteValue.textContent=amount===0?fmtCost(0,decimals,currency):siteTotal===null?"Нет данных":fmtCost(siteTotal,decimals,currency);
+    const diffId=ids.diff, diffEl=$(diffId);
+    if(diffEl){
+      diffEl.classList.remove("is-better","is-worse");
+      if(winTotal!==null&&siteTotal!==null){
+        const diff=Math.abs(winTotal-siteTotal);
+        const winner=winTotal<siteTotal?"Winance":"eRub.site";
+        diffEl.textContent=`Экономия: ${fmtCost(diff,decimals,currency)} · выгоднее ${winner}`;
+        diffEl.classList.add("is-better");
+        (winTotal<siteTotal?winValue:siteValue)?.classList.add("is-better");
+        (winTotal<siteTotal?siteValue:winValue)?.classList.add("is-worse");
       }else{
-        siteCard?.classList.add("is-best-cost");winCard?.classList.add("is-worse-cost");
-        if(siteVerdict) siteVerdict.textContent="ВЫГОДНЕЕ";
-        if(winVerdict) winVerdict.textContent="Дороже";
+        diffEl.textContent=amount===0?"Укажи количество ERUB для сравнения":"Недостаточно данных для сравнения";
       }
-    }else{
-      if(winTotal===null&&winVerdict) winVerdict.textContent="Нет данных";
-      if(siteTotal===null&&siteVerdict) siteVerdict.textContent="Нет данных";
     }
   };
-  compare("USDT",winUsdt,siteUsdt,{win:"erubCompareWinUsdt",site:"erubCompareSiteUsdt",fee:"erubCompareWinUsdtFee",winVerdict:"erubCompareWinUsdtVerdict",siteVerdict:"erubCompareSiteUsdtVerdict",winKey:"win-usdt",siteKey:"site-usdt"});
-  compare("RUB",winRub,siteRub,{win:"erubCompareWinRub",site:"erubCompareSiteRub",fee:"erubCompareWinRubFee",winVerdict:"erubCompareWinRubVerdict",siteVerdict:"erubCompareSiteRubVerdict",winKey:"win-rub",siteKey:"site-rub"});
+  compare("USDT",winUsdt,siteUsdt,{win:"erubCompareWinUsdt",site:"erubCompareSiteUsdt",diff:"erubCompareDiffUsdt"});
+  compare("RUB",winRub,siteRub,{win:"erubCompareWinRub",site:"erubCompareSiteRub",diff:"erubCompareDiffRub"});
 }
 
 function updateErubPlatformConverter(){
