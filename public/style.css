@@ -6167,3 +6167,12 @@ footer{
 :root[data-theme="dark"] .erub-rate-item strong.is-better{color:#65d6a5!important}
 :root[data-theme="dark"] .erub-rate-item strong.is-worse{color:#f07883!important}
 @media(max-width:680px){.erub-rates-grid{grid-template-columns:1fr}}
+
+/* ERUB rates: percentage difference between effective eRub.site and Winance rates */
+.erub-rate-difference{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:rgba(127,127,127,.035);font-size:12px}
+.erub-rate-difference span{color:var(--muted)}
+.erub-rate-difference strong{font-size:13px;text-align:right}
+.erub-rate-difference.is-better strong{color:var(--green,#26a269)!important}
+.erub-rate-difference.is-worse strong{color:var(--red,#d84b58)!important}
+.erub-rate-difference.is-equal strong{color:var(--muted)}
+@media(max-width:420px){.erub-rate-difference{align-items:flex-start;flex-direction:column;gap:4px}.erub-rate-difference strong{text-align:left}}

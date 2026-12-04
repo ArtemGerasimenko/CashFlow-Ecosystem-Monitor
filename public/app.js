@@ -634,12 +634,16 @@ function erubView(source, winanceSource){
     const eEff=effective(baseRate);
     const siteBetter=Number(eEff)>0&&Number(winanceBase)>0&&Number(eEff)>Number(winanceBase);
     const winBetter=Number(eEff)>0&&Number(winanceBase)>0&&Number(winanceBase)>Number(eEff);
+    const validRates=Number(eEff)>0&&Number(winanceBase)>0;
+    const difference=validRates?(Math.abs(Number(eEff)-Number(winanceBase))/Math.min(Number(eEff),Number(winanceBase))*100):null;
+    const differenceMarkup=validRates?`<div class="erub-rate-difference ${siteBetter?'is-better':winBetter?'is-worse':'is-equal'}"><span>Разница эффективных курсов</span><strong>${difference.toLocaleString("ru-RU",{minimumFractionDigits:2,maximumFractionDigits:2})}%${siteBetter?' · в пользу eRub.site':winBetter?' · в пользу Winance':' · одинаково'}</strong></div>`:`<div class="erub-rate-difference is-equal"><span>Разница эффективных курсов</span><strong>Нет данных для сравнения</strong></div>`;
     return `<div class="erub-compare-card">
       <div class="erub-compare-columns erub-rate-columns">
         <div class="erub-rate-item"><span>еРубль · базовый курс</span><strong>${fmtRate(baseRate?.rate)} ERUB</strong><small>за 1 ${unit}</small></div>
         <div class="erub-rate-item"><span>еРубль · Bounty +10%</span><strong class="bonus-value ${siteBetter?'is-better':winBetter?'is-worse':''}">${fmtRate(eEff)} ERUB</strong><small>эффективный курс за 1 ${unit}</small></div>
         <div class="erub-rate-item"><span>Winance · ASK</span><strong class="${winBetter?'is-better':siteBetter?'is-worse':''}">${fmtRate(winanceBase)} ERUB</strong><small>за 1 ${unit}</small></div>
       </div>
+      ${differenceMarkup}
     </div>`;
   };
 
