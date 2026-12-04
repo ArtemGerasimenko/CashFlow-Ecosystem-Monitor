@@ -6246,24 +6246,23 @@ footer{
 }
 
 
-/* ERUB purchase converter: clearer separation of the two calculation directions. */
+/* ERUB point 02: single budget-to-ERUB calculator; target-quantity cost is compared above. */
 #erubData .erub-platform-converter .erub-platform-directions{
-  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important;align-items:stretch!important;
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important;align-items:stretch!important;
 }
 #erubData .erub-platform-converter .erub-platform-direction{
-  display:flex!important;flex-direction:column!important;gap:12px!important;min-width:0!important;padding:16px!important;border:1px solid var(--line)!important;border-radius:16px!important;background:var(--card,transparent)!important;
+  display:grid!important;grid-template-columns:minmax(220px,.8fr) minmax(0,1.2fr)!important;align-items:end!important;gap:16px!important;min-width:0!important;padding:16px!important;border:1px solid var(--line)!important;border-radius:16px!important;background:var(--card,transparent)!important;
 }
-#erubData .erub-platform-converter .erub-platform-direction-heading{display:flex!important;align-items:center!important;gap:10px!important;min-height:38px!important}
-#erubData .erub-platform-converter .erub-platform-step{display:grid!important;place-items:center!important;flex:0 0 30px!important;width:30px!important;height:30px!important;border-radius:9px!important;background:var(--surface-2,var(--line))!important;color:var(--muted)!important;font-size:12px!important;font-weight:800!important;font-variant-numeric:tabular-nums!important}
-#erubData .erub-platform-converter .erub-platform-direction-heading h4{margin:0!important;font-size:15px!important;line-height:1.3!important;font-weight:800!important}
-#erubData .erub-platform-converter .erub-platform-direction-heading p{margin:3px 0 0!important;color:var(--muted)!important;font-size:12px!important;line-height:1.35!important}
 #erubData .erub-platform-converter .erub-platform-direction>label{display:grid!important;gap:7px!important;margin:0!important;font-size:13px!important;font-weight:700!important}
 #erubData .erub-platform-converter .erub-platform-direction>label input{width:100%!important;min-width:0!important}
-#erubData .erub-platform-converter .erub-platform-result{margin-top:auto!important;border-radius:12px!important}
+#erubData .erub-platform-converter .erub-platform-result{margin:0!important;border-radius:12px!important;min-width:0!important}
+#erubData .erub-platform-converter .erub-platform-line{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,auto)!important;align-items:center!important;gap:10px!important}
+#erubData .erub-platform-converter .erub-platform-line strong{white-space:nowrap!important;font-variant-numeric:tabular-nums!important}
 #erubData .erub-platform-converter .erub-platform-note{margin-top:12px!important}
-@media(max-width:620px){
- #erubData .erub-platform-converter .erub-platform-directions{grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
- #erubData .erub-platform-converter .erub-platform-direction{padding:13px!important;gap:10px!important}
+@media(max-width:680px){
+ #erubData .erub-platform-converter .erub-platform-direction{grid-template-columns:minmax(0,1fr)!important;gap:12px!important;padding:13px!important}
+ #erubData .erub-platform-converter .erub-platform-line{grid-template-columns:minmax(0,1fr) minmax(0,auto)!important}
+ #erubData .erub-platform-converter .erub-platform-line strong{white-space:normal!important;text-align:right!important}
 }
 
 
