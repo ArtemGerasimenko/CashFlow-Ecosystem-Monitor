@@ -582,13 +582,14 @@ function updateEcrComparisonAmount(input){
 }
 
 function captureErubInputsFromDom(){
-  const values=window.__erubInputValues||(window.__erubInputValues={convert:"",buyUsdt:"",buyRub:"",comparePurchase:"1000",platformBuyUsdt:""});
+  const values=window.__erubInputValues||(window.__erubInputValues={convert:"",buyUsdt:"",buyRub:"",comparePurchase:"1000",platformBuyUsdt:"",platformBuyRub:""});
   const fields=[
     ["erubConvertAmount","convert"],
     ["erubBuyUsdt","buyUsdt"],
     ["erubBuyRub","buyRub"],
     ["erubComparePurchaseAmount","comparePurchase"],
-    ["erubPlatformBuyUsdt","platformBuyUsdt"]
+    ["erubPlatformBuyUsdt","platformBuyUsdt"],
+    ["erubPlatformBuyRub","platformBuyRub"]
   ];
   for(const [id,key] of fields){
     const field=$(id);
@@ -606,7 +607,7 @@ function erubView(source, winanceSource){
   }
   const d=source.data||{};
   window.__erubLatest=source;
-  const erubInputs=window.__erubInputValues||(window.__erubInputValues={convert:"",buyUsdt:"",buyRub:"",comparePurchase:"1000",platformBuyUsdt:""});
+  const erubInputs=window.__erubInputValues||(window.__erubInputValues={convert:"",buyUsdt:"",buyRub:"",comparePurchase:"1000",platformBuyUsdt:"",platformBuyRub:""});
   const fmt=(v,n=8)=>v===null||v===undefined||v===""||!Number.isFinite(Number(v))?"—":Number(v).toLocaleString("ru-RU",{maximumFractionDigits:n});
   const fmtRate=v=>v===null||v===undefined||v===""||!Number.isFinite(Number(v))?"—":Number(v).toLocaleString("ru-RU",{minimumFractionDigits:8,maximumFractionDigits:8});
   const rate=(from,to)=> (d.rates||[]).find(x=>x.from===from&&x.to===to&&Number(x.rate)>0);
@@ -683,7 +684,7 @@ function erubView(source, winanceSource){
       <p class="muted">Для обеих площадок рассчитывается стоимость одного и того же количества ERUB. Комиссия Winance 0,2% включена в итог; Bounty eRub.site +10% учтён в эффективном курсе. USDT и RUB сравниваются отдельно.</p>
       </section>
       <section class="erub-purchase-section erub-calculator-panel erub-platform-converter erub-merged-module"
-      data-win-usdt-ask="${winUsdtAsk??""}" data-erub-usdt-rate="${usdtErub?.rate??""}">
+      data-win-usdt-ask="${winUsdtAsk??""}" data-erub-usdt-rate="${usdtErub?.rate??""}" data-win-rub-ask="${winRubAsk??""}" data-erub-rub-rate="${rubErub?.rate??""}">
       <div class="erub-subsection-heading"><h4>Сколько ERUB получу?</h4><p>Введи бюджет в USDT — сравним количество ERUB, которое можно получить на каждой площадке.</p></div>
       <div class="erub-platform-directions">
         <div class="erub-platform-direction">
@@ -695,8 +696,17 @@ function erubView(source, winanceSource){
             <div class="erub-platform-line"><span>eRub.site · Bounty +10%</span><strong id="erubPlatformSiteUsdt">— ERUB</strong></div>
           </div>
         </div>
+        <div class="erub-platform-direction">
+          <label>Бюджет покупки в RUB
+            <input id="erubPlatformBuyRub" type="number" min="0" step="any" inputmode="decimal" value="${esc(erubInputs.platformBuyRub||"")}" placeholder="Например, 10000">
+          </label>
+          <div class="erub-calc-result erub-platform-result">
+            <div class="erub-platform-line"><span>Winance · комиссия 0,2%</span><strong id="erubPlatformWinRub">— ERUB</strong></div>
+            <div class="erub-platform-line"><span>eRub.site · Bounty +10%</span><strong id="erubPlatformSiteRub">— ERUB</strong></div>
+          </div>
+        </div>
       </div>
-      <p class="muted erub-platform-note">Winance: комиссия 0,2% учитывается в расходах. eRub.site: Bounty +10% добавляется к количеству начисляемых ERUB. Для расчёта стоимости заданного количества используй блок сравнения выше.</p>
+      <p class="muted erub-platform-note">Введи бюджет в USDT или RUB — сравнение покажет количество ERUB на обеих площадках. Winance: комиссия 0,2% учитывается внутри бюджета. eRub.site: Bounty +10% добавляется к количеству начисляемых ERUB. Для расчёта стоимости заданного количества используй блок сравнения выше.</p>
       </section>
     </div>
     <div class="erub-merged-group erub-merged-convert">
@@ -1243,8 +1253,10 @@ function updateErubPurchaseCostComparison(){
 function updateErubPlatformConverter(){
   const box=$("erubData")?.querySelector(".erub-platform-converter");
   if(!box) return;
-  const ask=Number(box.dataset.winUsdtAsk), siteRate=Number(box.dataset.erubUsdtRate);
+  const askUsdt=Number(box.dataset.winUsdtAsk), siteRateUsdt=Number(box.dataset.erubUsdtRate);
+  const askRub=Number(box.dataset.winRubAsk), siteRateRub=Number(box.dataset.erubRubRate);
   const usdt=Math.max(0,Number($("erubPlatformBuyUsdt")?.value)||0);
+  const rub=Math.max(0,Number($("erubPlatformBuyRub")?.value)||0);
   const feeRate=0.002, set=(id,value)=>{const el=$(id);if(el)el.textContent=value;};
   const fmt=(value,unit)=>Number.isFinite(value)?value.toLocaleString("ru-RU",{minimumFractionDigits:8,maximumFractionDigits:8})+" "+unit:"— "+unit;
   const mark=(winId,siteId,winBetter,valid)=>{
@@ -1254,11 +1266,16 @@ function updateErubPlatformConverter(){
     (winBetter?w:s)?.classList.add("is-better");
     (winBetter?s:w)?.classList.add("is-worse");
   };
-  const winQty=usdt>0&&ask>0?usdt/(1+feeRate)/ask:null;
-  const siteQty=usdt>0&&siteRate>0?usdt*siteRate*1.10:null;
-  set("erubPlatformWinUsdt",usdt<=0?fmt(0,"ERUB"):winQty===null?"— ERUB":fmt(winQty,"ERUB"));
-  set("erubPlatformSiteUsdt",usdt<=0?fmt(0,"ERUB"):siteQty===null?"— ERUB":fmt(siteQty,"ERUB"));
-  mark("erubPlatformWinUsdt","erubPlatformSiteUsdt",winQty!==null&&siteQty!==null?winQty>siteQty:false,winQty!==null&&siteQty!==null);
+  const winUsdtQty=usdt>0&&askUsdt>0?usdt/(1+feeRate)/askUsdt:null;
+  const siteUsdtQty=usdt>0&&siteRateUsdt>0?usdt*siteRateUsdt*1.10:null;
+  const winRubQty=rub>0&&askRub>0?rub/(1+feeRate)/askRub:null;
+  const siteRubQty=rub>0&&siteRateRub>0?rub*siteRateRub*1.10:null;
+  set("erubPlatformWinUsdt",usdt<=0?fmt(0,"ERUB"):winUsdtQty===null?"— ERUB":fmt(winUsdtQty,"ERUB"));
+  set("erubPlatformSiteUsdt",usdt<=0?fmt(0,"ERUB"):siteUsdtQty===null?"— ERUB":fmt(siteUsdtQty,"ERUB"));
+  set("erubPlatformWinRub",rub<=0?fmt(0,"ERUB"):winRubQty===null?"— ERUB":fmt(winRubQty,"ERUB"));
+  set("erubPlatformSiteRub",rub<=0?fmt(0,"ERUB"):siteRubQty===null?"— ERUB":fmt(siteRubQty,"ERUB"));
+  mark("erubPlatformWinUsdt","erubPlatformSiteUsdt",winUsdtQty!==null&&siteUsdtQty!==null?winUsdtQty>siteUsdtQty:false,winUsdtQty!==null&&siteUsdtQty!==null);
+  mark("erubPlatformWinRub","erubPlatformSiteRub",winRubQty!==null&&siteRubQty!==null?winRubQty>siteRubQty:false,winRubQty!==null&&siteRubQty!==null);
 }
 function bindErubCalculator(){
   const erubSource=window.__erubLatest;
@@ -1295,12 +1312,13 @@ function updateErubConverter(usdtRate,rubRate){
 }
 function saveErubInputValue(target){
   if(!target?.id) return;
-  const values=window.__erubInputValues||(window.__erubInputValues={convert:"",buyUsdt:"",buyRub:"",comparePurchase:"1000",platformBuyUsdt:""});
+  const values=window.__erubInputValues||(window.__erubInputValues={convert:"",buyUsdt:"",buyRub:"",comparePurchase:"1000",platformBuyUsdt:"",platformBuyRub:""});
   if(target.id==="erubConvertAmount") values.convert=target.value;
   if(target.id==="erubBuyUsdt") values.buyUsdt=target.value;
   if(target.id==="erubBuyRub") values.buyRub=target.value;
   if(target.id==="erubComparePurchaseAmount") values.comparePurchase=target.value;
   if(target.id==="erubPlatformBuyUsdt") values.platformBuyUsdt=target.value;
+  if(target.id==="erubPlatformBuyRub") values.platformBuyRub=target.value;
 }
 document.addEventListener("input",event=>{
   saveErubInputValue(event.target);
@@ -1310,7 +1328,7 @@ document.addEventListener("input",event=>{
   if(event.target?.id==="erubBuyRub") bindErubCalculator();
   if(event.target?.id==="erubConvertAmount") bindErubCalculator();
   if(event.target?.id==="erubComparePurchaseAmount") updateErubPurchaseCostComparison();
-  if(event.target?.id==="erubPlatformBuyUsdt") updateErubPlatformConverter();
+  if(event.target?.id==="erubPlatformBuyUsdt"||event.target?.id==="erubPlatformBuyRub") updateErubPlatformConverter();
 });
 document.addEventListener("change",event=>saveErubInputValue(event.target));
 document.addEventListener("focusout",event=>saveErubInputValue(event.target),true);
