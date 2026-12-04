@@ -6441,15 +6441,20 @@ footer{
 #erubData .erub-source-state{font-size:10px;letter-spacing:.04em;color:var(--muted)}
 #erubData .erub-source-state.is-live{color:var(--green)}
 #erubData .erub-source-state.is-error{color:var(--red)}
-#erubData .erub-history-overview{margin:14px 0;padding:15px;border:1px solid var(--line);border-radius:15px;background:var(--surface,var(--card));min-width:0}
-#erubData .erub-history-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-#erubData .erub-history-card,#erubData .erub-history-empty{display:grid;gap:8px;min-width:0;padding:12px;border:1px solid var(--line);border-radius:11px;background:var(--surface-2,var(--surface))}
-#erubData .erub-history-card>div{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
-#erubData .erub-history-card>div strong,#erubData .erub-history-empty strong{font-size:13px;color:var(--text)}
-#erubData .erub-history-card>div span,#erubData .erub-history-card small,#erubData .erub-history-empty span{font-size:11px;color:var(--muted)}
-#erubData .erub-history-card svg{display:block;width:100%;height:54px;color:var(--green);overflow:visible}
-@media(max-width:620px){#erubData .erub-source-status-grid,#erubData .erub-history-grid{grid-template-columns:minmax(0,1fr)}#erubData .erub-history-overview{padding:12px}}
 
 /* ERUB point 01 history date labels */
-#erubData .erub-history-dates{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:11px}
 #erubData .erub-source-status .erub-source-state.is-error{white-space:nowrap}
+
+/* ERUB point 01: clearer rate emphasis and winner percentage */
+#erubData .erub-rate-winner{padding:12px 14px;border-width:1px;font-size:13px}
+#erubData .erub-rate-winner strong{font-size:14px;font-weight:850}
+#erubData .erub-rate-winner.is-site{border-color:rgba(38,162,105,.42);background:rgba(38,162,105,.10)}
+#erubData .erub-rate-winner.is-winance{border-color:rgba(38,162,105,.42);background:rgba(38,162,105,.10)}
+#erubData .erub-rate-item.is-loser{border-color:rgba(216,75,88,.35);background:rgba(216,75,88,.055)}
+#erubData .erub-rate-item.is-best{border-width:2px}
+#erubData .erub-rate-item small{margin-top:5px;font-weight:700;letter-spacing:.015em}
+#erubData .erub-rate-difference{align-items:flex-start;flex-direction:column;gap:5px}
+#erubData .erub-rate-difference strong{font-size:14px;line-height:1.4;text-align:left}
+#erubData .erub-rate-difference.is-better{border-color:rgba(38,162,105,.38);background:rgba(38,162,105,.08)}
+#erubData .erub-rate-difference.is-worse{border-color:rgba(216,75,88,.35);background:rgba(216,75,88,.06)}
+@media(max-width:680px){#erubData .erub-rate-winner{align-items:flex-start;flex-direction:column;gap:4px}#erubData .erub-rate-difference strong{overflow-wrap:anywhere}}

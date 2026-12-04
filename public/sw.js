@@ -1,9 +1,9 @@
-const CACHE_NAME = "cashflow-20261204-erub-point01-all-fixes-v3";
+const CACHE_NAME = "cashflow-20261204-erub-point01-rates-clarity-v5";
 const APP_SHELL = [
   '/',
   '/index.html',
-  '/style.css?v=20261204-erub-point01-all-fixes-v3',
-  '/app.js?v=20261204-erub-point01-all-fixes-v3'
+  '/style.css?v=20261204-erub-point01-no-history-v4',
+  '/app.js?v=20261204-erub-point01-no-history-v4'
 ];
 
 self.addEventListener('install', event => {
