@@ -6861,25 +6861,3 @@ footer{
   background:var(--red);
   box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 14%,transparent);
 }
-
-/* ECR comparison: clearer hierarchy for the best-buy verdict. */
-#ecrCompareData .ecr-winner{
-  padding:clamp(16px,2.4vw,24px)!important;
-  border:1px solid color-mix(in srgb,var(--green) 48%,var(--line))!important;
-  background:linear-gradient(145deg,color-mix(in srgb,var(--green) 11%,var(--surface)),var(--surface))!important;
-  box-shadow:0 8px 24px color-mix(in srgb,var(--green) 7%,transparent);
-}
-#ecrCompareData .ecr-winner-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-#ecrCompareData .ecr-winner-check{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:999px;background:color-mix(in srgb,var(--green) 13%,var(--surface));color:var(--green);font-size:12px;font-weight:750}
-#ecrCompareData .ecr-winner>strong{margin:8px 0 14px;font-size:clamp(25px,4vw,34px)!important;letter-spacing:-.4px}
-#ecrCompareData .ecr-winner-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
-#ecrCompareData .ecr-winner-metric{min-width:0;padding:11px 12px;border:1px solid color-mix(in srgb,var(--green) 20%,var(--line));border-radius:12px;background:color-mix(in srgb,var(--surface) 78%,transparent)}
-#ecrCompareData .ecr-winner-metric span,#ecrCompareData .ecr-saving>span{display:block;color:var(--muted);font-size:12px;font-weight:650;line-height:1.35}
-#ecrCompareData .ecr-winner-metric b{display:block;margin-top:5px;color:var(--green);font-size:clamp(16px,2.2vw,20px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-#ecrCompareData .ecr-saving{display:flex;flex-wrap:wrap;align-items:baseline;gap:5px 10px;padding:13px 14px;border:1px solid color-mix(in srgb,var(--green) 25%,var(--line));border-radius:12px;background:color-mix(in srgb,var(--green) 7%,var(--surface))}
-#ecrCompareData .ecr-saving>span{flex-basis:100%}
-#ecrCompareData .ecr-saving>b{color:var(--green);font-size:clamp(20px,3vw,25px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-#ecrCompareData .ecr-saving>small{color:var(--muted);font-size:12px}
-#ecrCompareData .ecr-winner.neutral{box-shadow:none;background:var(--surface)!important;border-color:var(--line)!important}
-#ecrCompareData .ecr-winner.neutral .ecr-winner-check{display:none}
-@media(max-width:420px){#ecrCompareData .ecr-winner-metrics{gap:7px}#ecrCompareData .ecr-winner-metric{padding:9px}#ecrCompareData .ecr-saving{align-items:flex-start;flex-direction:column}}
