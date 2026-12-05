@@ -1,9 +1,9 @@
-const CACHE_NAME = "cashflow-20261205-ecr-point-02-v2";
+const CACHE_NAME = "cashflow-20261205-ecr-point-02-v1";
 const APP_SHELL = [
   '/',
   '/index.html',
-  '/style.css?v=20261205-ecr-point-02-v2',
-  '/app.js?v=20261205-ecr-point-02-v2'
+  '/style.css?v=20261205-ecr-point-02-v1',
+  '/app.js?v=20261205-ecr-point-02-v1'
 ];
 
 self.addEventListener('install', event => {
