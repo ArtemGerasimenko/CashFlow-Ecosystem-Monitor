@@ -1,27 +1,4 @@
 const $ = id => document.getElementById(id);
-
-// Theme preference: Premium Dark is the default; the user may switch to Light.
-const themeButton = $("themeToggle");
-let savedTheme = "dark";
-try { savedTheme = localStorage.getItem("cashflow-monitor-theme") || "dark"; } catch (_) {}
-function applyTheme(theme) {
-  const selected = theme === "light" ? "light" : "dark";
-  document.documentElement.dataset.theme = selected;
-  document.documentElement.style.colorScheme = selected;
-  const meta = document.getElementById("themeColorMeta");
-  if (meta) meta.content = selected === "dark" ? "#0b1016" : "#f1f5f3";
-  if (themeButton) {
-    themeButton.textContent = selected === "dark" ? "☼" : "◐";
-    themeButton.title = selected === "dark" ? "Включить светлую тему" : "Включить тёмную тему";
-    themeButton.setAttribute("aria-label", themeButton.title);
-  }
-}
-applyTheme(savedTheme);
-themeButton?.addEventListener("click", () => {
-  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-  applyTheme(next);
-  try { localStorage.setItem("cashflow-monitor-theme", next); } catch (_) {}
-});
 const API_BASE = "/api";
 const esc = value => String(value ?? "—").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 const formatUpdatedAt = value => {
