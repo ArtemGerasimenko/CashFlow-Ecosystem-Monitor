@@ -4,9 +4,6 @@ const API_BASES = [
   "https://api.lbank.info"
 ];
 const SYMBOL = "ecr_usdt";
-// LBank V3 tickers use compact symbols (e.g. BTCUSDT), while depth and V2
-// endpoints use the underscored market symbol (e.g. btc_usdt).
-const V3_TICKER_SYMBOL = "ECRUSDT";
 
 async function get(path) {
   let lastError;
@@ -74,14 +71,14 @@ function payload(json) {
   return json?.data ?? json;
 }
 function findTicker(value, depth = 0) {
-  if (!value || depth > 7) return null;
+  if (!value || depth > 5) return null;
   if (Array.isArray(value)) {
     for (const item of value) { const found = findTicker(item, depth + 1); if (found) return found; }
     return null;
   }
   if (typeof value !== "object") return null;
   if (value.ticker && typeof value.ticker === "object") return { ...value.ticker, timestamp: value.timestamp ?? value.ts ?? value.ticker.timestamp };
-  if (value.latest != null || value.last != null || value.price != null || value.lastPrice != null) return value;
+  if (value.latest != null || value.last != null || value.price != null) return value;
   for (const key of ["data", "result", "ticker", "list", "rows", "items"]) {
     const found = findTicker(value[key], depth + 1);
     if (found) return found;
@@ -129,71 +126,24 @@ function normalizeCandles(rows) {
 function unwrapTicker(raw) {
   return findTicker(raw);
 }
-async function postV3(path, body) {
-  const response = await fetch(`https://openapi.lbank.com${path}`, {
-    method: "POST",
-    headers: {
-      accept: "application/json",
-      "content-type": "application/json",
-      "ex-timestamp": String(Date.now() * 1_000_000)
-    },
-    body: JSON.stringify(body),
-    signal: AbortSignal.timeout(12000),
-    cache: "no-store"
-  });
-  if (!response.ok) throw new Error(`LBank V3 ${path}: HTTP ${response.status}`);
-  const json = await response.json();
-  if (Number(json?.code) !== 200) throw new Error(json?.message || `LBank V3 ${path}: API code ${json?.code ?? "unknown"}`);
-  return json?.data ?? json;
-}
-
-async function fetchTickerV3() {
-  const data = await postV3("/api/v3/market/tickers", { category: "spot", symbols: [V3_TICKER_SYMBOL] });
-  const ticker = findTicker(data);
-  if (!ticker) throw new Error("LBank V3: тикер ECR/USDT не найден");
-  return {
-    ...ticker,
-    latest: ticker.lastPrice ?? ticker.latest ?? ticker.price,
-    high: ticker.highestPrice24 ?? ticker.high,
-    low: ticker.lowestPrice24 ?? ticker.low,
-    vol: ticker.volume24 ?? ticker.vol,
-    turnover: ticker.turnover24 ?? ticker.turnover,
-    change: ticker.price24hPcnt != null ? Number(ticker.price24hPcnt) * 100 : ticker.change,
-    timestamp: ticker.ts ?? ticker.timestamp
-  };
-}
-
-async function fetchDepthV3() {
-  return postV3("/api/v3/market/depth", { category: "spot", symbol: SYMBOL, depth: 100 });
-}
-
 export async function fetchLBankMarket() {
-  let ticker, book, tickerSource = "LBank V3", bookSource = "LBank V3";
-  const failures = [];
-  try { ticker = await fetchTickerV3(); }
-  catch (error) {
-    failures.push(`V3 ticker: ${error?.message || error}`);
-    try {
-      ticker = unwrapTicker(payload(await get(`/v2/ticker/24hr.do?symbol=${SYMBOL}`)));
-      tickerSource = "LBank V2 fallback";
-    } catch (fallbackError) { failures.push(`V2 ticker: ${fallbackError?.message || fallbackError}`); }
-  }
-  try { book = await fetchDepthV3(); }
-  catch (error) {
-    failures.push(`V3 depth: ${error?.message || error}`);
-    try {
-      book = payload(await get(`/v2/depth.do?symbol=${SYMBOL}&size=100`));
-      bookSource = "LBank V2 fallback";
-    } catch (fallbackError) { failures.push(`V2 depth: ${fallbackError?.message || fallbackError}`); }
-  }
-  if (!ticker) throw new Error(`LBank: не удалось получить актуальный тикер ECR/USDT. ${failures.join("; ")}`);
-  const lastRate = numeric(ticker.latest ?? ticker.last ?? ticker.price ?? ticker.lastPrice);
-  if (!(lastRate > 0)) throw new Error("LBank: API вернул некорректную текущую цену ECR/USDT");
+  const [tickerResponse, bookResponse] = await Promise.all([
+    get(`/v2/ticker/24hr.do?symbol=${SYMBOL}`),
+    get(`/v2/depth.do?symbol=${SYMBOL}&size=100`)
+  ]);
+  const ticker = unwrapTicker(payload(tickerResponse));
+  if (!ticker) throw new Error("LBank: ECR/USDT не найден в 24h ticker");
+  const book = payload(bookResponse);
   const bids = normalizeLevels(book?.bids).sort((a,b) => b.rate-a.rate);
   const asks = normalizeLevels(book?.asks).sort((a,b) => a.rate-b.rate);
-  const bestBid = bids[0]?.rate ?? numeric(ticker.bid1Price) ?? null;
-  const bestAsk = asks[0]?.rate ?? numeric(ticker.ask1Price) ?? null;
+  const lastRate = numeric(ticker.latest ?? ticker.last ?? ticker.price);
+  if (!(lastRate > 0)) throw new Error("LBank: текущая цена ECR/USDT недоступна");
+  const bestBid = bids[0]?.rate ?? null;
+  const bestAsk = asks[0]?.rate ?? null;
   const spread = bestBid > 0 && bestAsk > 0 ? bestAsk-bestBid : null;
+  // LBank V2's documented 24h ticker returns `change` as a percentage.
+  // The ticker may be nested differently between API gateways, so unwrapTicker
+  // searches the full response rather than assuming a single response shape.
   let change24h = percent(ticker.changePercent ?? ticker.change_percent ?? ticker.priceChangePercent ??
     ticker.price_change_percent ?? ticker.change24h ?? ticker.change_24h ?? ticker.cr ?? ticker.change);
   if (change24h === null) {
@@ -201,7 +151,7 @@ export async function fetchLBankMarket() {
     catch (error) { console.warn("LBank 24h candle fallback unavailable:", error?.message || error); }
   }
   return {
-    source: `${tickerSource} public spot market API${book ? ` + ${bookSource} order book` : ""}`,
+    source: "LBank public spot market API",
     symbol: "ECR/USDT",
     lastRate,
     bestBid,
@@ -209,17 +159,16 @@ export async function fetchLBankMarket() {
     spread,
     change24h,
     stats24h: { change24h, source: change24h !== null ? "LBank 24h ticker or 15m candles" : "24h statistic unavailable" },
-    high24h: numeric(ticker.highestPrice24 ?? ticker.high),
-    low24h: numeric(ticker.lowestPrice24 ?? ticker.low),
-    volumeBase24h: numeric(ticker.volume24 ?? ticker.vol),
-    volumeQuote24h: numeric(ticker.turnover24 ?? ticker.turnover),
+    high24h: numeric(ticker.high),
+    low24h: numeric(ticker.low),
+    volumeBase24h: numeric(ticker.vol),
+    volumeQuote24h: numeric(ticker.turnover),
     bids,
     asks,
     receivedAt: new Date().toISOString(),
-    apiTimestamp: numeric(ticker.ts ?? ticker.timestamp ?? book?.snapshotTime ?? book?.timestamp)
+    apiTimestamp: numeric(ticker.timestamp ?? book?.timestamp)
   };
 }
-
 const INTERVALS = new Map([
   // Official LBank V3 identifiers.
   [60,"1m"],[300,"5m"],[900,"15m"],[1800,"30m"],

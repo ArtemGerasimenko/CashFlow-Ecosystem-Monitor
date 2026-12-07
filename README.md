@@ -129,3 +129,12 @@ Restored the previous ECR comparison layout with separate BlackBit and LBank mar
 - eRub website reference rates: every 10 seconds.
 - 24-hour statistics: every 30 seconds using the existing adapter caches.
 - Historical candles remain on-demand.
+
+
+## CashFlow Monitor 3.0 — Premium Dark UI update
+- Refreshed the visual system with graphite surfaces and emerald accents.
+- Improved desktop navigation, responsive spacing, cards, buttons, tables, and focus states.
+- Added a working persistent Dark/Light theme switch; Premium Dark is the default.
+- Updated frontend asset and service-worker cache versions.
+- Existing exchange adapters, calculations, fees, Bounty logic, polling cadence, and history behavior are retained.
+- No CashFlow regional platform-rate or Money Storage exchange-rate integration is included.
