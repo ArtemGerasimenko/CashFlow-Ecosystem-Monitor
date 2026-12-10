@@ -172,7 +172,7 @@ export async function fetchBlackBitMarket() {
     : null;
   const change24h = Number.isFinite(pairChange24h) ? pairChange24h : candleChange24h;
 
-  // Match LBank's 24-hour market statistics using BlackBit's own 15-minute
+  // Build 24-hour market statistics using BlackBit's own 15-minute
   // candles. Volume is expressed in base currency (ECR); quote volume is
   // estimated candle-by-candle as base volume multiplied by candle close.
   const candles24h = candles.filter(candle => {
