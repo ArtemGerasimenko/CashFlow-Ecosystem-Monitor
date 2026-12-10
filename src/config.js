@@ -13,5 +13,4 @@ export const config = {
   retentionDays: Math.max(0, Number(process.env.HISTORY_RETENTION_DAYS || 0)),
   winanceBaseUrl: process.env.WINANCE_BASE_URL || "https://winance.exchange",
   blackbitBaseUrl: process.env.BLACKBIT_BASE_URL || "https://blackbit.exchange",
-  lbankApiBase: process.env.LBANK_API_BASE || "https://api.lbkex.com",
 };
