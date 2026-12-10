@@ -1319,7 +1319,7 @@ footer { background:var(--panel); color:var(--muted) !important; border-color:va
 }
 
 
-/* LBank candle history: use the documented V3 response with a compact mobile list. */
+
 .candle-history-caption {
   margin: 0 0 8px;
   color: var(--muted);
@@ -2110,8 +2110,8 @@ footer{line-height:1.5}
 .rate-error-message{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
 
 /* Market sections: consistent spacing and avoid cramped headings. */
-#blackbitData,#lbankData,#winanceData,#erubData,#historyData{min-width:0}
-#blackbitData h2,#lbankData h2,#winanceData h2,#erubData h2{line-height:1.25}
+#blackbitData,#winanceData,#erubData,#historyData{min-width:0}
+#blackbitData h2,#winanceData h2,#erubData h2{line-height:1.25}
 .market-head,.market-head>*{min-width:0}
 .market-head{gap:12px}
 .market-metrics,.bb-summary,.withdraw-metrics-grid{gap:10px}
@@ -2160,7 +2160,7 @@ button,.btn{touch-action:manipulation}
 }
 
 
-/* LBank and Winance rates follow the same quote layout as BlackBit */
+/* Winance rates follow the same quote layout as BlackBit */
 #ratesSources .rate-source-card .rate-row strong{
   font-variant-numeric:tabular-nums;
   white-space:normal;
@@ -4141,7 +4141,7 @@ pre,code{max-width:100%;overflow-x:auto}
 }
 
 
-/* Withdrawal section only: ECR venue selection and LBank spot-only route */
+/* Withdrawal section: ECR venue selection */
 #withdraw .withdraw-shell{width:100%;max-width:1180px;margin:0 auto;padding:16px 0 24px}
 #withdraw .withdraw-workspace{display:flex;flex-direction:column;gap:16px}
 #withdraw .withdraw-mode-switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:5px;border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:var(--shadow)}
@@ -4339,8 +4339,8 @@ small,.muted{line-height:1.45}
 .notice{line-height:1.5}
 
 /* Market cards and order books */
-#blackbitData,#lbankData,#winanceData{width:100%;min-width:0}
-#blackbitData>.card,#lbankData>.card{margin:0 0 var(--cf-gap)}
+#blackbitData,#winanceData{width:100%;min-width:0}
+#blackbitData>.card{margin:0 0 var(--cf-gap)}
 .market-head{margin:0 0 12px}
 .market-head h2{margin:0;font-size:clamp(19px,1.7vw,22px)}
 .bb-summary{
@@ -4717,116 +4717,29 @@ footer{
 }
 
 
-/* LBank order book: same row composition as BlackBit, without order-count field.
+/* Exchange order book layout.
    Desktop uses the three real data columns; mobile keeps price above the two values. */
-.lbank-book-layout .ub-head,
-.lbank-book-layout .ub-row {
-  grid-template-columns: minmax(0, .9fr) minmax(0, 1.15fr) minmax(0, 1fr);
-  column-gap: 8px;
-}
-.lbank-book-layout .ub-row > .ub-price { min-width: 0; }
-.lbank-book-layout .ub-row > .ub-quantity,
-.lbank-book-layout .ub-row > .ub-total { min-width: 0; }
-@media (max-width: 600px) {
-  .lbank-book-layout .ub-row {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
-    column-gap: 12px !important;
-    row-gap: 7px !important;
-  }
-  .lbank-book-layout .ub-row > .ub-price {
-    grid-column: 1 / -1 !important;
-    grid-row: 1 !important;
-  }
-  .lbank-book-layout .ub-row > .ub-quantity {
-    grid-column: 1 !important;
-    grid-row: 2 !important;
-    align-items: flex-start !important;
-    text-align: left !important;
-  }
-  .lbank-book-layout .ub-row > .ub-total {
-    grid-column: 2 !important;
-    grid-row: 2 !important;
-    align-items: flex-end !important;
-    text-align: right !important;
-  }
-  .lbank-book-layout .ub-row > .ub-total::before {
-    align-self: flex-end;
-    text-align: right;
-  }
-}
 
 
-/* LBank: reserve the same fourth grid track used by BlackBit/Winance.
+
+
+
+/* Reserve the same fourth grid track used by BlackBit/Winance.
    The order-count value is omitted, but the first three columns keep
    identical start positions and widths across every screen size. */
-.lbank-book-layout .ub-head,
-.lbank-book-layout .ub-row {
-  grid-template-columns: minmax(112px,1fr) minmax(160px,1.35fr) minmax(150px,1.25fr) minmax(66px,.55fr) !important;
-  gap: 8px !important;
-}
+
 @media (max-width: 720px) {
-  .lbank-book-layout .ub-head,
-  .lbank-book-layout .ub-row {
-    grid-template-columns: repeat(4,minmax(0,1fr)) !important;
-    gap: 6px !important;
-  }
+
 }
 @media (max-width: 380px) {
-  .lbank-book-layout .ub-head,
-  .lbank-book-layout .ub-row {
-    grid-template-columns: repeat(4,minmax(0,1fr)) !important;
-    gap: 2px !important;
-  }
+
 }
 /* Keep the unused fourth slot empty; do not render a fake order-count label. */
 
 
-/* LBank mobile: match BlackBit's two-row card exactly, omitting only Orders.
+/* Mobile order book: match BlackBit's two-row card exactly.
    Row 1: price in the left column. Row 2: quantity left, total right.
    Both values stay on one line and their labels align to the same left edge. */
-@media (max-width: 600px) {
-  .lbank-book-layout .ub-row {
-    display: grid !important;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
-    grid-auto-flow: row !important;
-    column-gap: 14px !important;
-    row-gap: 7px !important;
-    align-items: start !important;
-  }
-  .lbank-book-layout .ub-row > .ub-price {
-    grid-column: 1 !important;
-    grid-row: 1 !important;
-    white-space: nowrap !important;
-  }
-  .lbank-book-layout .ub-row > .ub-quantity {
-    grid-column: 1 !important;
-    grid-row: 2 !important;
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: flex-start !important;
-    text-align: left !important;
-    white-space: nowrap !important;
-    overflow-wrap: normal !important;
-    word-break: keep-all !important;
-  }
-  .lbank-book-layout .ub-row > .ub-total {
-    grid-column: 2 !important;
-    grid-row: 2 !important;
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: flex-start !important;
-    justify-self: start !important;
-    text-align: left !important;
-    white-space: nowrap !important;
-    overflow-wrap: normal !important;
-    word-break: keep-all !important;
-  }
-  .lbank-book-layout .ub-row > .ub-quantity::before,
-  .lbank-book-layout .ub-row > .ub-total::before {
-    align-self: flex-start !important;
-    text-align: left !important;
-  }
-}
 
 
 /* Winance shared layout: order-book rows use the same common styles as BlackBit.
@@ -4907,120 +4820,120 @@ footer{
 
 
 /* FINAL MARKET TYPOGRAPHY BASELINE
-   Keep every exchange pair on the same LBank-approved type scale. */
-:is(#blackbitData,#lbankData,#winanceData) .market-head .eyebrow{
+   Keep every exchange pair on the same type scale. */
+:is(#blackbitData,#winanceData) .market-head .eyebrow{
   font-size:11px!important;
   line-height:1.35!important;
   letter-spacing:.075em!important;
 }
-:is(#blackbitData,#lbankData,#winanceData) .market-head h2{
+:is(#blackbitData,#winanceData) .market-head h2{
   font-size:clamp(19px,1.7vw,22px)!important;
   line-height:1.22!important;
   font-weight:780!important;
 }
-:is(#blackbitData,#lbankData,#winanceData) .live-pill{
+:is(#blackbitData,#winanceData) .live-pill{
   font-size:11px!important;
   line-height:1.2!important;
 }
-:is(#blackbitData,#lbankData,#winanceData) .bb-summary{
+:is(#blackbitData,#winanceData) .bb-summary{
   gap:9px!important;
 }
-:is(#blackbitData,#lbankData,#winanceData) .bb-summary>div{
+:is(#blackbitData,#winanceData) .bb-summary>div{
   padding:11px 12px!important;
 }
-:is(#blackbitData,#lbankData,#winanceData) .bb-summary span,
-:is(#blackbitData,#lbankData,#winanceData) .bb-summary small{
+:is(#blackbitData,#winanceData) .bb-summary span,
+:is(#blackbitData,#winanceData) .bb-summary small{
   font-size:11px!important;
   line-height:1.4!important;
 }
-:is(#blackbitData,#lbankData,#winanceData) .bb-summary strong{
+:is(#blackbitData,#winanceData) .bb-summary strong{
   font-size:clamp(15px,1.5vw,19px)!important;
   line-height:1.3!important;
   font-weight:780!important;
 }
-:is(#blackbitData,#lbankData,#winanceData) .market-meta{
+:is(#blackbitData,#winanceData) .market-meta{
   font-size:12px!important;
   line-height:1.45!important;
 }
-:is(#blackbitData,#lbankData,#winanceData) .ub-toolbar strong{
+:is(#blackbitData,#winanceData) .ub-toolbar strong{
   font-size:16px!important;
   line-height:1.3!important;
 }
-:is(#blackbitData,#lbankData,#winanceData) .ub-count,
-:is(#blackbitData,#lbankData,#winanceData) .ub-head{
+:is(#blackbitData,#winanceData) .ub-count,
+:is(#blackbitData,#winanceData) .ub-head{
   font-size:11px!important;
   line-height:1.35!important;
 }
-:is(#blackbitData,#lbankData,#winanceData) .ub-row{
+:is(#blackbitData,#winanceData) .ub-row{
   font-size:12px!important;
   line-height:1.35!important;
 }
-:is(#blackbitData,#lbankData,#winanceData) .ub-row strong{
+:is(#blackbitData,#winanceData) .ub-row strong{
   font-size:12px!important;
   line-height:1.3!important;
 }
-:is(#blackbitData,#lbankData,#winanceData) .ub-row span{
+:is(#blackbitData,#winanceData) .ub-row span{
   font-size:11px!important;
   line-height:1.35!important;
 }
-:is(#blackbitData,#lbankData,#winanceData) .ub-row small{
+:is(#blackbitData,#winanceData) .ub-row small{
   font-size:10px!important;
   line-height:1.3!important;
 }
-:is(#blackbitData,#lbankData,#winanceData) .market-updated{
+:is(#blackbitData,#winanceData) .market-updated{
   font-size:11px!important;
   line-height:1.4!important;
 }
-:is(#blackbitData,#lbankData,#winanceData) .market-updated b{
+:is(#blackbitData,#winanceData) .market-updated b{
   font-size:11px!important;
 }
-:is(#blackbitData,#lbankData,#winanceData) .market-updated strong{
+:is(#blackbitData,#winanceData) .market-updated strong{
   font-size:12px!important;
   line-height:1.35!important;
 }
 @media(max-width:650px){
-  :is(#blackbitData,#lbankData,#winanceData) .bb-summary{
+  :is(#blackbitData,#winanceData) .bb-summary{
     grid-template-columns:repeat(2,minmax(0,1fr))!important;
     gap:8px!important;
   }
-  :is(#blackbitData,#lbankData,#winanceData) .bb-summary>div{
+  :is(#blackbitData,#winanceData) .bb-summary>div{
     padding:10px!important;
   }
-  :is(#blackbitData,#lbankData,#winanceData) .bb-summary span,
-  :is(#blackbitData,#lbankData,#winanceData) .bb-summary small{
+  :is(#blackbitData,#winanceData) .bb-summary span,
+  :is(#blackbitData,#winanceData) .bb-summary small{
     font-size:10px!important;
   }
-  :is(#blackbitData,#lbankData,#winanceData) .bb-summary strong{
+  :is(#blackbitData,#winanceData) .bb-summary strong{
     font-size:15px!important;
     line-height:1.3!important;
   }
-  :is(#blackbitData,#lbankData,#winanceData) .market-head h2{
+  :is(#blackbitData,#winanceData) .market-head h2{
     font-size:22px!important;
   }
-  :is(#blackbitData,#lbankData,#winanceData) .ub-toolbar strong{
+  :is(#blackbitData,#winanceData) .ub-toolbar strong{
     font-size:16px!important;
   }
-  :is(#blackbitData,#lbankData,#winanceData) .ub-row{
+  :is(#blackbitData,#winanceData) .ub-row{
     font-size:12px!important;
   }
-  :is(#blackbitData,#lbankData,#winanceData) .ub-row strong{
+  :is(#blackbitData,#winanceData) .ub-row strong{
     font-size:14px!important;
   }
-  :is(#blackbitData,#lbankData,#winanceData) .ub-row span{
+  :is(#blackbitData,#winanceData) .ub-row span{
     font-size:11px!important;
   }
-  :is(#blackbitData,#lbankData,#winanceData) .ub-row small{
+  :is(#blackbitData,#winanceData) .ub-row small{
     font-size:10px!important;
   }
 }
 @media(max-width:380px){
-  :is(#blackbitData,#lbankData,#winanceData) .bb-summary strong{
+  :is(#blackbitData,#winanceData) .bb-summary strong{
     font-size:14px!important;
   }
-  :is(#blackbitData,#lbankData,#winanceData) .ub-row strong{
+  :is(#blackbitData,#winanceData) .ub-row strong{
     font-size:13px!important;
   }
-  :is(#blackbitData,#lbankData,#winanceData) .ub-row span{
+  :is(#blackbitData,#winanceData) .ub-row span{
     font-size:10px!important;
   }
 }
