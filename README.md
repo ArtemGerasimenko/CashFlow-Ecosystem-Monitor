@@ -21,7 +21,6 @@ Open `http://localhost:8080`.
 - Best bid is the maximum BUY price; best ask is the minimum SELL price, independent of display order.
 - Candle intervals exposed by the API: 1m, 5m, 15m, 1h, 4h, 1d. 30m and 12h are disabled.
 - Candle tables display local date and time for every interval, including daily candles.
-- Fast exchange market data (BlackBit and LBank price/order book): every 5 seconds.
 - Standard market data (Winance ERUB/USDT, Winance ERUB/RUB, and eRub): every 10 seconds.
 - 24-hour candle-derived statistics: refreshed every 30 seconds; Winance daily summary candles are cached for 5 minutes.
 - Browser clients read the central server snapshot every 5 seconds; they do not independently poll exchange APIs.
@@ -36,18 +35,13 @@ Open `http://localhost:8080`.
 
 
 
-## LBank ECR/USDT market monitoring
 
-The monitor includes the LBank spot pair `ecr_usdt` using public market-data endpoints:
 - 24-hour ticker (`/v2/ticker/24hr.do`)
 - Order book (`/v2/depth.do`)
 - K-lines (`/v2/kline.do`)
 
-The default API host is `https://api.lbkex.com`. Set `LBANK_API_BASE` to override it. The adapter also retries against `https://api.lbank.info` if the primary host is unavailable. No API key or private trading permission is used. Market price/order-book snapshots refresh every 5 seconds; 24-hour ticker summary fields are presented on a 30-second cadence. Candle history is loaded separately on demand.
-The trading-page link shown in the UI is https://www.lbkpro.net/ru/trade/ecr_usdt.
 
 
-### LBank candle-history fix
 
 Candle history now uses the documented public V3 spot Kline endpoint (`POST /api/v3/market/kline`) with `category=spot`, `symbol=ECRUSDT`, the selected interval, and `limit=500`. The request intentionally omits time bounds to retrieve the latest candles. V2 remains as a compatibility fallback. The UI displays the newest 30 candles and switches to stacked, readable candle cards on narrow mobile screens.
 
@@ -64,13 +58,11 @@ Candle history now uses the documented public V3 spot Kline endpoint (`POST /api
 
 ## ECR exchange comparison
 
-A dedicated `Сравнение курсов ECR` page compares the live ECR/USDT best ASK (lowest current sell offer) from BlackBit and LBank. The lower ASK is marked as the cheaper venue to buy ECR. The page also shows last traded price and best BID, and calculates estimated savings for a user-entered ECR quantity. The comparison refreshes with the existing 10-second market snapshot. Fees, slippage and order-book impact are explicitly excluded from the estimate.
 
 
 ## Order book and BlackBit 24-hour change fixes
 
 - Reworked mobile order-book levels into labelled cards with explicit price, quantity and total fields.
-- Fixed the LBank mobile order book so the total USDT column is not hidden when the exchange does not provide per-level order counts.
 - Aligned the desktop order-book grid to the actual number of columns and kept all 10 levels visible.
 - Reduced the depth overlay intensity on mobile and prevented quantity/total values from being clipped.
 - Added BlackBit 24-hour price change calculated from the historical 15-minute candle nearest to 24 hours ago. The value remains unavailable rather than fabricated if a matching reference candle is missing.
@@ -79,7 +71,6 @@ A dedicated `Сравнение курсов ECR` page compares the live ECR/USD
 
 ## BlackBit 24-hour market statistics
 
-BlackBit's ECR/USDT market card now mirrors the LBank market-stat fields: last price, best bid/ask, spread, 24-hour change, 24-hour base/quote volume, and 24-hour high/low. Since the current BlackBit public adapter does not provide a dedicated 24-hour ticker in this integration, these statistics are derived from the latest 15-minute candles. Base volume is summed from candle volume; quote volume is estimated as each candle's base volume multiplied by its close. The UI labels this methodology so estimated values are not mistaken for an exchange-reported ticker.
 
 
 ## Winance ERUB 24-hour market statistics
@@ -89,13 +80,11 @@ Both Winance spot pairs (ERUB/USDT and ERUB/RUB) now show the same core market-s
 
 ## Collapsible market candle history
 
-Historical candle panels for all four pairs (BlackBit ECR/USDT, LBank ECR/USDT, Winance ERUB/USDT and Winance ERUB/RUB) are collapsed by default. Users can expand or collapse each pair independently. Candle data is requested only when the user opens a history panel and selects an interval; live tickers and order books continue refreshing independently. Expanded/collapsed state is preserved across the monitor's 10-second re-render cycle for the current page session.
 
 
 ## ECR comparison page — clearer ERUB-style layout (2026-12-02)
 
 - Reorganized ECR/USDT comparison into a numbered purchase section matching the ERUB comparison layout.
-- Compares BlackBit and LBank by the live best ASK and shows how much ECR one USDT buys at each exchange.
 - Highlights the more favorable venue and the ECR advantage for the same USDT amount.
 - Added a USDT-denominated purchase calculator with live recalculation.
 - Kept detailed market metrics for both exchanges in a separate section below the main comparison.
@@ -104,12 +93,10 @@ Historical candle panels for all four pairs (BlackBit ECR/USDT, LBank ECR/USDT, 
 
 ## ECR comparison layout rollback
 
-Restored the previous ECR comparison layout with separate BlackBit and LBank market cards, the live best-ASK winner panel, and the ECR quantity-based savings field. This rollback applies only to the ECR comparison section; other monitor features remain unchanged.
 
 
 ## Tiered market refresh (2026-12-02)
 
-- BlackBit ECR/USDT and LBank ECR/USDT live prices and order books refresh every 5 seconds.
 - Winance ERUB/USDT, Winance ERUB/RUB, and eRub reference rates refresh every 10 seconds.
 - Candle-derived 24-hour statistics refresh every 30 seconds; Winance daily summary history is cached for 5 minutes.
 - Browser clients poll the central `/api/status` snapshot every 5 seconds; upstream exchange polling remains centralized on the server.
@@ -119,12 +106,10 @@ Restored the previous ECR comparison layout with separate BlackBit and LBank mar
 
 ## Unified exchange refresh cadence (2026-12-02)
 - Winance ERUB/USDT and ERUB/RUB live prices and order books refresh every 10 seconds, in sync with the eRub website rates.
-- BlackBit and LBank remain on the 5-second cadence.
 - 24-hour candle-derived statistics remain cached/refreshed on a 30-second cadence.
 
 
 ## Market refresh policy (2026-12-02)
-- BlackBit and LBank quotes/order books: every 5 seconds.
 - Winance ERUB/USDT and ERUB/RUB quotes/order books: every 5 seconds.
 - eRub website reference rates: every 10 seconds.
 - 24-hour statistics: every 30 seconds using the existing adapter caches.

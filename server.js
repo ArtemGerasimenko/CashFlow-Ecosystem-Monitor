@@ -9,7 +9,6 @@ import { config } from "./src/config.js";
 import { startScheduler, getSnapshot, refreshAll } from "./src/monitor.js";
 import { fetchBlackBitCandles } from "./src/adapters/blackbit.js";
 import { fetchWinanceCandles } from "./src/adapters/winance.js";
-import { fetchLBankCandles } from "./src/adapters/lbank.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const publicDir = path.join(__dirname, "public");
@@ -49,9 +48,9 @@ async function handler(req,res) {
       const pair = url.searchParams.get("pair") || "erubUsdt";
       const interval = Number(url.searchParams.get("interval"));
       const allowed = new Set([60,300,900,3600,14400,86400]);
-      if (!allowed.has(interval) || !["blackbit","winance","lbank"].includes(source) || (source === "winance" && !["erubUsdt","erubRub"].includes(pair)) || (source === "lbank" && pair !== "ecrUsdt")) return send(res,400,{error:"Invalid candle query"});
+      if (!allowed.has(interval) || ! ["blackbit","winance"].includes(source) || (source === "winance" && !["erubUsdt","erubRub"].includes(pair))) return send(res,400,{error:"Invalid candle query"});
       try {
-        const candles = source === "blackbit" ? await fetchBlackBitCandles(interval) : source === "lbank" ? await fetchLBankCandles(interval) : await fetchWinanceCandles(pair,interval);
+        const candles = source === "blackbit" ? await fetchBlackBitCandles(interval) : await fetchWinanceCandles(pair,interval);
         return send(res,200,{source,pair,interval,candles,receivedAt:new Date().toISOString()});
       } catch (error) { return send(res,502,{error:"Candle history unavailable",message:error.message}); }
     }
