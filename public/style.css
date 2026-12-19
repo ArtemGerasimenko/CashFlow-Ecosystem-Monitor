@@ -7036,3 +7036,30 @@ footer{
     touch-action: pan-y !important;
   }
 }
+
+
+/* v6: Mobile Overview source cards must size to their content.
+   The shared grid rule assigns height:100% to grid cards; override that
+   specifically here so a source card cannot become a nested scroll area. */
+@media (max-width: 700px) {
+  #dashboard #sources.grid {
+    grid-auto-rows: max-content !important;
+    align-content: start !important;
+    align-items: start !important;
+  }
+  #dashboard #sources.grid > article.card,
+  #dashboard #sources.grid > .card {
+    display: block !important;
+    box-sizing: border-box !important;
+    height: max-content !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    overflow-x: visible !important;
+    overflow-y: visible !important;
+    contain: none !important;
+    position: static !important;
+    align-self: start !important;
+    touch-action: pan-y !important;
+  }
+}
