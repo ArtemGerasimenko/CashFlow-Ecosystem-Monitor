@@ -6960,3 +6960,37 @@ footer{
   touch-action: pan-y !important;
   -webkit-overflow-scrolling: auto !important;
 }
+
+
+/* v4: Overview has one vertical scroller only — the document.
+   Clear both overflow axes on every nested card descendant; setting only
+   overflow-y:visible is insufficient when overflow-x is hidden/auto. */
+#dashboard,
+#dashboard *,
+#dashboard *::before,
+#dashboard *::after {
+  max-height: none !important;
+  overflow: visible !important;
+  overscroll-behavior: auto !important;
+  -webkit-overflow-scrolling: auto !important;
+}
+#dashboard #sources,
+#dashboard #sources.grid,
+#dashboard #sources > .card,
+#dashboard #sources > .card * {
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
+  contain: none !important;
+  touch-action: pan-y !important;
+}
+#dashboard #sources.grid {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  align-content: start !important;
+}
+#dashboard #sources > .card {
+  display: block !important;
+  position: static !important;
+}
