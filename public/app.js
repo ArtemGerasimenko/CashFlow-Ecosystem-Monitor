@@ -140,7 +140,7 @@ window.addEventListener("hashchange",()=>{
   if(page) activatePage(page,false);
 });
 async function api(path) {
-  const response = await fetch(`${API_BASE}${path}`,{headers:{accept:"application/json"},cache:"no-store"});
+  const response = await fetch(`${API_BASE}${path}`,{headers:{accept:"application/json"},cache:"no-store",signal:AbortSignal.timeout(45000)});
   const payload = await response.json().catch(()=>({}));
   if (!response.ok) throw new Error(payload.message||payload.error||`HTTP ${response.status}`);
   return payload;
@@ -985,7 +985,23 @@ async function load() {
     $("sources").innerHTML=`<div class="card"><strong>Не удалось получить данные API</strong><p>${esc(e.message)}</p><p class="muted">Откройте приложение через запущенный Node.js сервер.</p></div>`;
   } finally { loadInProgress = false; }
 }
-$("refresh").addEventListener("click",async()=>{const b=$("refresh");b.disabled=true;b.textContent="Обновление…";try{await api("/refresh");await load();}catch(e){alert(e.message);}finally{b.disabled=false;b.textContent="Обновить сейчас";}});
+$("refresh").addEventListener("click",async()=>{
+  const b=$("refresh");
+  if(b.disabled) return;
+  b.disabled=true;
+  b.textContent="Обновление…";
+  try {
+    await api("/refresh");
+    // Fetch the finished snapshot after the server refresh. If a background
+    // poll is already rendering, its next poll will pick up the same snapshot.
+    await load();
+  } catch(error) {
+    alert(error?.name==="TimeoutError" ? "Обновление заняло слишком много времени. Проверьте статусы источников и повторите попытку." : error.message);
+  } finally {
+    b.disabled=false;
+    b.textContent="Обновить сейчас";
+  }
+});
 
 
 load();
