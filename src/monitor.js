@@ -69,11 +69,16 @@ async function refreshSource(name, { forceHistory = false } = {}) {
       }, { recordHistory });
       if (recordHistory) lastHistoryRecordAt.set(name, now);
     } catch (error) {
+      const previous = readState().sources?.[name];
       await updateSource(name, {
         ok: false,
         source: name,
         status: "error",
         message: error?.message || String(error),
+        // Retain the last successful payload for diagnostics; the UI still
+        // marks this check as failed and displays its original receivedAt.
+        ...(previous?.data ? { data: previous.data } : {}),
+        lastSuccessfulAt: previous?.data?.receivedAt || previous?.lastSuccessfulAt || null,
         checkedAt: new Date().toISOString()
       }, { recordHistory: false });
     }
