@@ -6996,35 +6996,43 @@ footer{
 }
 
 
-/* MOBILE ONLY — Overview must use the document's vertical scroll.
-   No card, card child, or Overview wrapper may create its own scrollport. */
-@media (max-width: 750px) {
+/* v5: Mobile Overview must use the document as its only vertical scroller. */
+@media (max-width: 700px) {
+  html, body {
+    height: auto !important;
+    min-height: 100% !important;
+    max-height: none !important;
+  }
+  body {
+    overflow-y: auto !important;
+    overscroll-behavior-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+  .layout,
+  .layout > main,
+  #mainContent,
   #dashboard,
+  #dashboard.page,
   #dashboard #sources,
   #dashboard #sources.grid,
-  #dashboard #sources > .card,
-  #dashboard #sources > .card * {
+  #dashboard #sources > .card {
     height: auto !important;
     min-height: 0 !important;
     max-height: none !important;
     overflow: visible !important;
-    overflow-x: visible !important;
     overflow-y: visible !important;
-    overscroll-behavior: auto !important;
+    overscroll-behavior-y: auto !important;
     -webkit-overflow-scrolling: auto !important;
     contain: none !important;
   }
-
   #dashboard #sources.grid {
     display: grid !important;
     grid-template-columns: minmax(0, 1fr) !important;
     align-content: start !important;
-    gap: 10px !important;
   }
-
   #dashboard #sources > .card {
     position: static !important;
-    display: block !important;
+    align-self: start !important;
     touch-action: pan-y !important;
   }
 }

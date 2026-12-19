@@ -1,4 +1,4 @@
-const CACHE_NAME = "cashflow-20261219-overview-single-scroll-v4-mobile-single-scroll";
+const CACHE_NAME = "cashflow-20261219-overview-single-scroll-v4";
 const APP_SHELL = [
   '/',
   '/index.html',
