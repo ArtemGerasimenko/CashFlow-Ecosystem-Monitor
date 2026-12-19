@@ -6903,3 +6903,35 @@ footer{
     min-height: 48px !important;
   }
 }
+
+
+/* Overview cards: use the same natural page-scroll behavior as the Rates section.
+   Cards themselves never become nested vertical scroll containers. */
+#dashboard #sources.grid {
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+  align-items: start !important;
+}
+#dashboard #sources > .card {
+  position: static !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
+  overflow-y: visible !important;
+  overscroll-behavior: auto !important;
+  touch-action: pan-y !important;
+  align-self: start !important;
+}
+#dashboard,
+#dashboard .actions {
+  overflow: visible !important;
+  overscroll-behavior: auto !important;
+}
+@media (max-width: 700px) {
+  #dashboard #sources.grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 10px !important;
+  }
+}
