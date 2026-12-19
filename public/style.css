@@ -6883,3 +6883,23 @@ footer{
   #ecrCompareData .ecr-saving{text-align:left;padding:10px 12px!important}
   #ecrCompareData .ecr-saving>b{font-size:25px!important}
 }
+
+
+/* Overview mobile: keep refresh action after all source cards and fully scrollable. */
+@media (max-width: 700px) {
+  #dashboard {
+    padding-bottom: max(24px, env(safe-area-inset-bottom)) !important;
+  }
+  #dashboard .actions {
+    position: static !important;
+    display: flex !important;
+    width: 100% !important;
+    margin: 16px 0 0 !important;
+    padding: 0 0 max(12px, env(safe-area-inset-bottom)) !important;
+  }
+  #dashboard .actions #refresh {
+    display: block !important;
+    width: 100% !important;
+    min-height: 48px !important;
+  }
+}
