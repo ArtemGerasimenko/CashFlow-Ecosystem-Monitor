@@ -1,9 +1,9 @@
-const CACHE_NAME = "cashflow-20261219-overview-natural-scroll-v2";
+const CACHE_NAME = "cashflow-20261219-overview-no-inner-scroll-v3";
 const APP_SHELL = [
   '/',
   '/index.html',
-  '/style.css?v=20261219-overview-natural-scroll-v2',
-  '/app.js?v=20261219-overview-natural-scroll-v2'
+  '/style.css?v=20261219-overview-no-inner-scroll-v3',
+  '/app.js?v=20261219-overview-no-inner-scroll-v3'
 ];
 
 self.addEventListener('install', event => {

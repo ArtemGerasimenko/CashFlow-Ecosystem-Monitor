@@ -6935,3 +6935,28 @@ footer{
     gap: 10px !important;
   }
 }
+
+
+/* Overview: remove every nested vertical scroll area.
+   The document itself is the only vertical scroller on this section. */
+#dashboard,
+#dashboard.page,
+#dashboard.page.active,
+#dashboard #sources,
+#dashboard #sources.grid,
+#dashboard #sources > .card,
+#dashboard #sources > .card * {
+  height: auto !important;
+  max-height: none !important;
+  overflow-y: visible !important;
+  overscroll-behavior-y: auto !important;
+}
+#dashboard {
+  min-height: 0 !important;
+  overflow: visible !important;
+}
+#dashboard #sources > .card {
+  overflow-x: visible !important;
+  touch-action: pan-y !important;
+  -webkit-overflow-scrolling: auto !important;
+}
