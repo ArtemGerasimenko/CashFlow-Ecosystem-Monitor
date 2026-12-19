@@ -9,7 +9,7 @@ async function get(path) {
     try {
       const response = await fetch(base + path, {
         headers: { accept: "application/json" },
-        signal: AbortSignal.timeout(18000),
+        signal: AbortSignal.timeout(8000),
         cache: "no-store"
       });
       if (!response.ok) {
