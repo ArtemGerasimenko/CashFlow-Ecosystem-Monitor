@@ -293,6 +293,19 @@ pre, code { max-width:100%; overflow-x:auto; }
 }
 
 
+/* BUY / SELL order-book balance, calculated from all API levels */
+.ub-balance{margin:0 0 14px;padding:2px 2px 4px}
+.ub-balance-labels{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;font-variant-numeric:tabular-nums;font-weight:800;font-size:clamp(17px,2.4vw,23px)}
+.ub-buy-label,.ub-sell-label{display:inline-flex;align-items:center;gap:8px}
+.ub-buy-label{color:#39b979}.ub-sell-label{color:#e65b70}
+.ub-buy-label b,.ub-sell-label b{display:inline-flex;align-items:center;justify-content:center;width:29px;height:29px;border:2px solid currentColor;border-radius:6px;font-size:20px;line-height:1}
+.ub-balance-track{display:flex;width:100%;height:13px;overflow:hidden;border-radius:4px;background:rgba(230,91,112,.13)}
+.ub-balance-buy{display:block;flex:0 0 auto;min-width:0;background:#269b62;transition:width .25s ease}
+.ub-balance-sell{display:block;flex:1 1 auto;min-width:0;background:#c94c60;transition:width .25s ease}
+.ub-balance-empty{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--muted);font-size:12px;font-weight:700}
+.ub-balance-empty span:first-child{color:#39b979}.ub-balance-empty span:last-child{color:#e65b70}
+@media(max-width:380px){.ub-balance-labels{font-size:17px}.ub-buy-label b,.ub-sell-label b{width:25px;height:25px;font-size:17px}}
+
 /* Unified order book — CashFlow dark theme */
 .unified-book{margin:16px 0 24px;padding:14px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,#14213b,#10192c);color:var(--text);box-shadow:0 8px 24px rgba(0,0,0,.18);overflow:hidden}
 .ub-toolbar{display:flex;align-items:center;gap:16px;min-height:42px;margin-bottom:12px}

@@ -1,9 +1,9 @@
-const CACHE_NAME = "cashflow-20261219-refresh-fix-v1";
+const CACHE_NAME = "cashflow-20261219-buy-sell-balance-v1";
 const APP_SHELL = [
   '/',
   '/index.html',
-  '/style.css?v=20261219-refresh-fix-v1',
-  '/app.js?v=20261219-refresh-fix-v1'
+  '/style.css?v=20261219-buy-sell-balance-v1',
+  '/app.js?v=20261219-buy-sell-balance-v1'
 ];
 
 self.addEventListener('install', event => {

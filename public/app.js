@@ -218,6 +218,23 @@ function unifiedBook(bids,asks,unit,baseLabel,format=(v)=>num(v),orders=false,mi
     orders:r.orders??r.orderCount??r.count??null
   })).filter(r=>Number.isFinite(Number(r.price))&&Number(r.price)>0);
   const allSell=normalize(asks), allBuy=normalize(bids);
+  // The balance uses every level returned by the exchange API, not only the 10 displayed rows.
+  const sumQuote=(levels)=>levels.reduce((sum,r)=>{
+    const total=Number(r.total);
+    return sum+(Number.isFinite(total)&&total>0?total:0);
+  },0);
+  const buyQuote=sumQuote(allBuy), sellQuote=sumQuote(allSell);
+  const combinedQuote=buyQuote+sellQuote;
+  const hasBalance=Number.isFinite(combinedQuote)&&combinedQuote>0;
+  const buyPercent=hasBalance?buyQuote/combinedQuote*100:0;
+  const sellPercent=hasBalance?100-buyPercent:0;
+  const buyLabel=hasBalance?`${Math.round(buyPercent)}%`:'—';
+  const sellLabel=hasBalance?`${Math.round(sellPercent)}%`:'—';
+  const balanceMarkup=hasBalance?`
+    <div class="ub-balance" role="img" aria-label="Покупка ${buyLabel}, продажа ${sellLabel}">
+      <div class="ub-balance-labels"><span class="ub-buy-label"><b>B</b>${buyLabel}</span><span class="ub-sell-label">${sellLabel}<b>S</b></span></div>
+      <div class="ub-balance-track" aria-hidden="true"><span class="ub-balance-buy" style="width:${buyPercent}%"></span><span class="ub-balance-sell" style="width:${sellPercent}%"></span></div>
+    </div>`:`<div class="ub-balance ub-balance-empty"><span>BUY —</span><span>Нет данных для баланса BUY / SELL</span><span>— SELL</span></div>`;
   const sell=allSell.slice().sort((a,b)=>Number(a.price)-Number(b.price)).slice(0,10).sort((a,b)=>Number(b.price)-Number(a.price));
   const buy=allBuy.slice().sort((a,b)=>Number(b.price)-Number(a.price)).slice(0,10);
   const max=Math.max(1,...sell.map(r=>Number(r.total)||0),...buy.map(r=>Number(r.total)||0));
@@ -227,6 +244,7 @@ function unifiedBook(bids,asks,unit,baseLabel,format=(v)=>num(v),orders=false,mi
     return `<div class="ub-row ${side}" style="--depth:${depth}%"><strong class="ub-price" data-label="Цена">${fixed(r.price,6)} ${unit}</strong><span class="ub-quantity" data-label="Количество">${fixed(r.quantity,8)} ${baseLabel}</span><span class="ub-total" data-label="Всего">${fixed(r.total,6)} ${unit}</span>${orders?`<small class="ub-orders" data-label="Ордеры">${orderCount} орд.</small>`:""}</div>`;
   }).join("");
   return `<section class="unified-book ${orders?"has-orders":"no-orders"} ${extraClass}">
+    ${balanceMarkup}
     <div class="ub-toolbar"><strong>Стакан заявок</strong><span class="ub-count">10 лучших уровней · BUY / SELL</span></div>
     <div class="ub-head"><span>Цена (${unit})</span><span>Количество ${baseLabel}</span><span>Всего ${unit}</span>${orders?`<span>Ордеры</span>`:""}</div>
     <div class="ub-side ub-asks">${sell.length?rows(sell,"ask"):'<p class="muted">Нет заявок на продажу</p>'}</div>
@@ -992,8 +1010,6 @@ $("refresh").addEventListener("click",async()=>{
   b.textContent="Обновление…";
   try {
     await api("/refresh");
-    // Fetch the finished snapshot after the server refresh. If a background
-    // poll is already rendering, its next poll will pick up the same snapshot.
     await load();
   } catch(error) {
     alert(error?.name==="TimeoutError" ? "Обновление заняло слишком много времени. Проверьте статусы источников и повторите попытку." : error.message);
