@@ -4,21 +4,45 @@ const base = config.blackbitBaseUrl.replace(/\/$/, "");
 const PAIR_NAME = "ECR/USDT";
 const DEFAULT_PAIR_ID = "6";
 
-async function get(path) {
-  const response = await fetch(`${base}${path}`, {
-    headers: { accept: "application/json" },
-    signal: AbortSignal.timeout(12000),
-    cache: "no-store"
-  });
-  if (!response.ok) throw new Error(`BlackBit ${path}: HTTP ${response.status}`);
-  const json = await response.json();
-  if (json?.status != null && Number(json.status) !== 200) {
-    throw new Error(`BlackBit ${path}: API status ${json.status}`);
+const REQUEST_TIMEOUT_MS = 10000;
+const REQUEST_ATTEMPTS = 3;
+
+async function get(path, { attempts = REQUEST_ATTEMPTS } = {}) {
+  let lastError;
+  for (let attempt = 1; attempt <= attempts; attempt++) {
+    try {
+      const response = await fetch(`${base}${path}`, {
+        headers: { accept: "application/json", "cache-control": "no-cache" },
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+        cache: "no-store"
+      });
+      if (!response.ok) {
+        const error = new Error(`BlackBit ${path}: HTTP ${response.status}`);
+        // Retrying rate limits and temporary server failures can help; a 4xx
+        // response other than 429 is normally a bad request and will not heal.
+        if (response.status < 500 && response.status !== 429) throw error;
+        lastError = error;
+      } else {
+        const json = await response.json();
+        if (json?.status != null && Number(json.status) !== 200) {
+          throw new Error(`BlackBit ${path}: API status ${json.status}`);
+        }
+        if (json?.result != null && json.result !== "ok") {
+          throw new Error(`BlackBit ${path}: API result ${json.result}`);
+        }
+        return json;
+      }
+    } catch (error) {
+      lastError = error;
+      if (error?.name === "AbortError" || error?.name === "TimeoutError") {
+        lastError = new Error(`BlackBit ${path}: тайм-аут после ${REQUEST_TIMEOUT_MS / 1000} сек.`);
+      }
+      // Do not retry deterministic API/HTTP client errors.
+      if (/HTTP 4(?!29)\d|API status|API result/.test(lastError.message || "")) throw lastError;
+    }
+    if (attempt < attempts) await new Promise(resolve => setTimeout(resolve, 400 * attempt));
   }
-  if (json?.result != null && json.result !== "ok") {
-    throw new Error(`BlackBit ${path}: API result ${json.result}`);
-  }
-  return json;
+  throw new Error(`BlackBit ${path}: запрос не выполнен после ${attempts} попыток. ${lastError?.message || "Неизвестная ошибка"}`);
 }
 
 function collectObjects(value, out = []) {
@@ -100,14 +124,24 @@ export async function fetchBlackBitMarket() {
   if (!/^[0-9]+$/.test(pairId)) throw new Error("BlackBit: invalid ECR/USDT pair ID");
 
   const now = Math.floor(Date.now() / 1000);
-  const [bookResponse, candlesResponse] = await Promise.all([
-    get(`/site/v2/orders/book?currency_pair=${encodeURIComponent(pairId)}&depth=100`),
-    get(`/site/graph_data?currency_pair=${encodeURIComponent(pairId)}&values=500&interval=900&end_time=${now}`)
-  ]);
-
+  // The live order book is essential. Historical candles are optional and
+  // must never prevent the current price/book from refreshing.
+  const bookResponse = await get(
+    `/site/v2/orders/book?currency_pair=${encodeURIComponent(pairId)}&depth=100`
+  );
   const book = bookResponse?.data && !bookResponse.levels_buy ? bookResponse.data : bookResponse;
-  // Normalize all known graph_data response envelopes and candle formats.
-  const candles = normalizeCandles(candlesResponse);
+
+  let candles = [];
+  let candlesError = null;
+  try {
+    const candlesResponse = await get(
+      `/site/graph_data?currency_pair=${encodeURIComponent(pairId)}&values=500&interval=900&end_time=${now}`,
+      { attempts: 2 }
+    );
+    candles = normalizeCandles(candlesResponse);
+  } catch (error) {
+    candlesError = error?.message || String(error);
+  }
 
   // Display convention requested for the monitor:
   // BUY (green): minimum at top -> maximum at bottom.
@@ -224,7 +258,9 @@ export async function fetchBlackBitMarket() {
     receivedAt: new Date().toISOString(),
     apiStatus: Number(book.status ?? bookResponse.status ?? 200),
     apiResult: book.result ?? bookResponse.result ?? "ok",
-    bookVersion: book.version ?? null
+    bookVersion: book.version ?? null,
+    candlesAvailable: candles.length > 0,
+    candlesError
   };
 }
 
