@@ -114,3 +114,13 @@ Both Winance spot pairs (ERUB/USDT and ERUB/RUB) now show the same core market-s
 - eRub website reference rates: every 10 seconds.
 - 24-hour statistics: every 30 seconds using the existing adapter caches.
 - Historical candles remain on-demand.
+
+
+## Source reliability and diagnostics (2026-12-24)
+
+- Every source refresh records the attempt time, last successful refresh, consecutive failure count, last error, and request duration.
+- Failed refreshes are logged on the server and keep the last successful payload only for reference; the source is marked as an error, not LIVE.
+- Upstream refreshes have a 90-second hard guard; individual adapters also use request-level timeouts and retry policies.
+- Scheduler cycles are serialized per source group to prevent overlapping requests, and completed timer handles are released.
+- The browser reads the server snapshot every 5 seconds; this does not increase the upstream exchange request frequency.
+- Actual data availability still depends on the public exchange APIs and the hosting service. The monitor cannot guarantee a quote if an exchange is unavailable, rate-limits requests, or serves stale data.

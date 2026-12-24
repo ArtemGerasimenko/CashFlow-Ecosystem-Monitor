@@ -11,6 +11,12 @@ const adapters = {
 };
 const inFlight = new Map();
 const lastHistoryRecordAt = new Map();
+const sourceHealth = new Map();
+const SOURCE_TIMEOUT_MS = 90000;
+
+function healthFor(name) {
+  return sourceHealth.get(name) || { attempts: 0, successes: 0, consecutiveFailures: 0, lastAttemptAt: null, lastSuccessAt: null, lastError: null, durationMs: null };
+}
 
 function validate(name, data) {
   if (!data || typeof data !== "object") throw new Error("Источник вернул пустые данные");
@@ -54,32 +60,61 @@ function validate(name, data) {
 async function refreshSource(name, { forceHistory = false } = {}) {
   if (inFlight.has(name)) return inFlight.get(name);
   const task = (async () => {
+    const startedAt = Date.now();
+    const previousHealth = healthFor(name);
+    const health = { ...previousHealth, attempts: previousHealth.attempts + 1, lastAttemptAt: new Date(startedAt).toISOString() };
+    sourceHealth.set(name, health);
     try {
-      const result = await adapters[name]();
+      // A hung upstream must not block future scheduler cycles indefinitely.
+      let timeout;
+      const result = await Promise.race([
+        adapters[name](),
+        new Promise((_, reject) => { timeout = setTimeout(() => reject(new Error(`${name}: тайм-аут обновления после ${SOURCE_TIMEOUT_MS / 1000} сек.`)), SOURCE_TIMEOUT_MS); })
+      ]).finally(() => clearTimeout(timeout));
+      const validation = validate(name, result.data);
       const now = Date.now();
       const recordHistory = forceHistory || !lastHistoryRecordAt.has(name) || now - lastHistoryRecordAt.get(name) >= config.statsPollIntervalMs;
-      const validation = validate(name, result.data);
+      const successfulAt = new Date(now).toISOString();
+      const nextHealth = {
+        ...health,
+        successes: health.successes + 1,
+        consecutiveFailures: 0,
+        lastSuccessAt: successfulAt,
+        lastError: null,
+        durationMs: now - startedAt
+      };
+      sourceHealth.set(name, nextHealth);
       await updateSource(name, {
-        ok: validation.ok !== false,
+        ok: true,
         source: name,
         status: validation.status,
         message: validation.message,
         data: result.data,
-        checkedAt: new Date().toISOString()
+        checkedAt: successfulAt,
+        lastSuccessfulAt: successfulAt,
+        health: { ...nextHealth }
       }, { recordHistory });
       if (recordHistory) lastHistoryRecordAt.set(name, now);
     } catch (error) {
       const previous = readState().sources?.[name];
+      const message = error?.message || String(error);
+      const nextHealth = {
+        ...health,
+        consecutiveFailures: health.consecutiveFailures + 1,
+        lastError: message,
+        durationMs: Date.now() - startedAt
+      };
+      sourceHealth.set(name, nextHealth);
+      console.error(`[monitor:${name}] refresh failed (${nextHealth.consecutiveFailures} consecutive): ${message}`);
       await updateSource(name, {
         ok: false,
         source: name,
         status: "error",
-        message: error?.message || String(error),
-        // Retain the last successful payload for diagnostics; the UI still
-        // marks this check as failed and displays its original receivedAt.
+        message,
         ...(previous?.data ? { data: previous.data } : {}),
-        lastSuccessfulAt: previous?.data?.receivedAt || previous?.lastSuccessfulAt || null,
-        checkedAt: new Date().toISOString()
+        lastSuccessfulAt: previous?.lastSuccessfulAt || previous?.data?.receivedAt || null,
+        checkedAt: new Date().toISOString(),
+        health: { ...nextHealth }
       }, { recordHistory: false });
     }
   })();
@@ -100,26 +135,25 @@ export function getSnapshot() { return readState(); }
 export function startScheduler() {
   let stopped = false;
   const groups = [
-    // All exchange quotes and order books share the 5-second market cadence.
-    // The eRub website reference rates remain on the 10-second cadence.
     { name: "fast-market", names: ["blackbit", "winance"], interval: config.fastPollIntervalMs },
     { name: "standard-market", names: ["erub"], interval: config.standardPollIntervalMs }
   ];
   const timers = new Set();
   const schedule = (group, delay) => {
     if (stopped) return;
-    const timer = setTimeout(() => run(group), delay);
+    const timer = setTimeout(async () => {
+      timers.delete(timer);
+      if (stopped) return;
+      const startedAt = Date.now();
+      await refreshSources(group.names);
+      if (!stopped) schedule(group, Math.max(250, group.interval - (Date.now() - startedAt)));
+    }, delay);
     timers.add(timer);
     timer.unref?.();
   };
-  const run = async group => {
-    if (stopped) return;
-    const startedAt = Date.now();
-    try { await refreshSources(group.names); }
-    catch (error) { console.error(`Monitor ${group.name} refresh failed:`, error); }
-    if (!stopped) schedule(group, Math.max(0, group.interval - (Date.now() - startedAt)));
-  };
-  for (const group of groups) run(group);
+  // Start all sources immediately; subsequent cycles are scheduled only after
+  // the previous cycle finishes, preventing overlapping upstream requests.
+  for (const group of groups) schedule(group, 0);
   return () => {
     stopped = true;
     for (const timer of timers) clearTimeout(timer);
