@@ -172,28 +172,28 @@ function renderRatesSources(snapshot){
     }
     return `<article class="card rate-source-card">
       <header class="rate-source-head"><div class="source-name">${esc(title)}</div><span class="rate-status live"><i></i> LIVE</span></header>
-      <div class="rate-rows">${rows.length?rows.map(row=>`<div class="rate-row"><span>${esc(row.label)}</span><strong>${esc(format(row.value,row.unit))}</strong></div>`).join(""):'<p class="muted">Котировки не найдены в ответе источника</p>'}</div>
+      <div class="rate-rows">${rows.length?(()=>{let current="";return rows.map(row=>{const heading=row.group&&row.group!==current?(current=row.group,`<div class="rate-group-title">${esc(row.group)}</div>`):"";return `${heading}<div class="rate-row"><span>${esc(row.label)}</span><strong>${esc(format(row.value,row.unit))}</strong></div>`}).join("")})():'<p class="muted">Котировки не найдены в ответе источника</p>'}</div>
       <footer class="rate-updated market-updated">${updatedAtMarkup(checked)}</footer>
     </article>`;
   };
   const bb=sources.blackbit, win=sources.winance, erub=sources.erub;
   const bbRows=bb?.data?[
-    {label:"Последняя цена · ECR/USDT",value:bb.data.pairs?.ecrUsdt?.data?.lastRate??bb.data.lastRate??bb.data.pair?.rate,unit:"USDT"},
-    {label:"Последняя цена · ECT/USDT",value:bb.data.pairs?.ectUsdt?.data?.lastRate,unit:"USDT"},
-    {label:"Лучшая покупка · BID · ECR/USDT",value:bb.data.pairs?.ecrUsdt?.data?.bestBid??bb.data.bestBid,unit:"USDT"},
-    {label:"Лучшая продажа · ASK · ECR/USDT",value:bb.data.pairs?.ecrUsdt?.data?.bestAsk??bb.data.bestAsk,unit:"USDT"},
-    {label:"Лучшая покупка · BID · ECT/USDT",value:bb.data.pairs?.ectUsdt?.data?.bestBid,unit:"USDT"},
-    {label:"Лучшая продажа · ASK · ECT/USDT",value:bb.data.pairs?.ectUsdt?.data?.bestAsk,unit:"USDT"}
+    {group:"ECR / USDT",label:"Последняя цена",value:bb.data.pairs?.ecrUsdt?.data?.lastRate??bb.data.lastRate??bb.data.pair?.rate,unit:"USDT"},
+    {group:"ECR / USDT",label:"Лучшая покупка · BID",value:bb.data.pairs?.ecrUsdt?.data?.bestBid??bb.data.bestBid,unit:"USDT"},
+    {group:"ECR / USDT",label:"Лучшая продажа · ASK",value:bb.data.pairs?.ecrUsdt?.data?.bestAsk??bb.data.bestAsk,unit:"USDT"},
+    {group:"ECT / USDT",label:"Последняя цена",value:bb.data.pairs?.ectUsdt?.data?.lastRate,unit:"USDT"},
+    {group:"ECT / USDT",label:"Лучшая покупка · BID",value:bb.data.pairs?.ectUsdt?.data?.bestBid,unit:"USDT"},
+    {group:"ECT / USDT",label:"Лучшая продажа · ASK",value:bb.data.pairs?.ectUsdt?.data?.bestAsk,unit:"USDT"}
   ]:[];
   const pairs=win?.data?.pairs||{};
   const books=win?.data?.orderBooks||{};
   const winRows=[
-    {label:"Последняя цена · ERUB/USDT",value:pairs.erubUsdt?.rate,unit:"USDT за ERUB"},
-    {label:"Лучшая покупка · BID · ERUB/USDT",value:books.erubUsdt?.bestBid,unit:"USDT"},
-    {label:"Лучшая продажа · ASK · ERUB/USDT",value:books.erubUsdt?.bestAsk,unit:"USDT"},
-    {label:"Последняя цена · ERUB/RUB",value:pairs.erubRub?.rate,unit:"RUB за ERUB"},
-    {label:"Лучшая покупка · BID · ERUB/RUB",value:books.erubRub?.bestBid,unit:"RUB"},
-    {label:"Лучшая продажа · ASK · ERUB/RUB",value:books.erubRub?.bestAsk,unit:"RUB"}
+    {group:"ERUB / USDT",label:"Последняя цена",value:pairs.erubUsdt?.rate,unit:"USDT за ERUB"},
+    {group:"ERUB / USDT",label:"Лучшая покупка · BID",value:books.erubUsdt?.bestBid,unit:"USDT"},
+    {group:"ERUB / USDT",label:"Лучшая продажа · ASK",value:books.erubUsdt?.bestAsk,unit:"USDT"},
+    {group:"ERUB / RUB",label:"Последняя цена",value:pairs.erubRub?.rate,unit:"RUB за ERUB"},
+    {group:"ERUB / RUB",label:"Лучшая покупка · BID",value:books.erubRub?.bestBid,unit:"RUB"},
+    {group:"ERUB / RUB",label:"Лучшая продажа · ASK",value:books.erubRub?.bestAsk,unit:"RUB"}
   ];
   const erubRows=(erub?.data?.rates||[]).map(item=>({
     label:`${item.from} → ${item.to}`,

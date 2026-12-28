@@ -2104,6 +2104,13 @@ footer{line-height:1.5}
 .rate-status.live{color:var(--green);background:color-mix(in srgb,var(--green) 9%,var(--surface));border-color:color-mix(in srgb,var(--green) 30%,var(--line))}
 .rate-status.error{color:var(--red);background:color-mix(in srgb,var(--red) 8%,var(--surface));border-color:color-mix(in srgb,var(--red) 28%,var(--line))}
 .rate-rows{display:grid;gap:0;min-width:0}
+.rate-group-title{
+  display:flex;align-items:center;gap:8px;margin:9px 0 2px;padding:8px 10px;
+  border-radius:9px;background:color-mix(in srgb,var(--accent,var(--green)) 7%,var(--surface));
+  color:var(--text);font-size:12px;font-weight:800;letter-spacing:.025em;
+}
+.rate-group-title:first-child{margin-top:0}
+.rate-group-title:before{content:"";width:3px;height:13px;border-radius:3px;background:var(--accent,var(--green))}
 .rate-row{
   display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);
   align-items:center;gap:14px;padding:11px 0;
