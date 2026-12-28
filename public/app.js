@@ -363,7 +363,7 @@ function blackbitView(source){
   ];
   const renderPair=([key,name,asset,d])=>{
     const status=rootData.pairs?.[key];
-    if(!d || status?.ok===false) return `<section class="winance-market-card" data-blackbit-panel="${key}" ${activeBlackBitPair===key?"":"hidden"}><div class="market-head"><div><div class="eyebrow">ПУБЛИЧНЫЕ ДАННЫЕ BLACKBIT</div><h2>${name}</h2></div><span class="source-state error">НЕДОСТУПНО</span></div><p class="muted">${esc(status?.message||`Данные ${name} не получены от BlackBit`)}</p></section>`;
+    if(!d || status?.ok===false) return `<section class="winance-market-card" data-blackbit-panel="${key}"><div class="market-head"><div><div class="eyebrow">ПУБЛИЧНЫЕ ДАННЫЕ BLACKBIT</div><h2>${name}</h2></div><span class="source-state error">НЕДОСТУПНО</span></div><p class="muted">${esc(status?.message||`Данные ${name} не получены от BlackBit`)}</p></section>`;
     const bids=Array.isArray(d.bids)?d.bids:[], asks=Array.isArray(d.asks)?d.asks:[];
     const spread=Number(d.bestAsk)-Number(d.bestBid);
     const spreadPct=Number(d.bestBid)>0?spread/Number(d.bestBid)*100:null;
@@ -371,13 +371,13 @@ function blackbitView(source){
     const cached=candleDataCache.get(`${candleKey("blackbit",key)}:${selected}`);
     const candles=Array.isArray(cached)?cached:(selected===900&&Array.isArray(d.candles)?d.candles:[]);
     const candleTable=candlePanel("blackbit",key,name,900,candles,"История загрузится после открытия раздела");
-    return `<section class="winance-market-card" data-blackbit-panel="${key}" ${activeBlackBitPair===key?"":"hidden"}><div class="market-head"><div><div class="eyebrow">ПУБЛИЧНЫЕ ДАННЫЕ BLACKBIT</div><h2>${name}</h2></div><span class="live-pill">● LIVE</span></div>
+    return `<section class="winance-market-card" data-blackbit-panel="${key}"><div class="market-head"><div><div class="eyebrow">ПУБЛИЧНЫЕ ДАННЫЕ BLACKBIT</div><h2>${name}</h2></div><span class="live-pill">● LIVE</span></div>
       <div class="bb-summary"><div><span>Последняя цена</span><strong>${num(d.lastRate)} USDT</strong></div><div><span>Лучшая покупка</span><strong class="bid-label">${num(d.bestBid)} USDT</strong></div><div><span>Лучшая продажа</span><strong class="ask-label">${num(d.bestAsk)} USDT</strong></div><div><span>Спред</span><strong>${num(spread)} USDT</strong><small>${spreadPct===null?"—":spreadPct.toFixed(5)+"%"}</small></div><div><span>Изменение за 24 часа</span><strong class="${Number(d.change24h)>0?"bid-label":Number(d.change24h)<0?"ask-label":""}">${d.change24h===null||d.change24h===undefined?"—":`${Number(d.change24h)>0?"+":""}${Number(d.change24h).toFixed(2)}%`}</strong><small>${d.change24hReferenceRate?`База: ${num(d.change24hReferenceRate)} USDT`:"Недостаточно истории"}</small></div><div><span>Объём за 24 часа</span><strong>${d.volumeBase24h===null||d.volumeBase24h===undefined?"—":num(d.volumeBase24h)} ${asset}</strong><small>${d.volumeQuote24h===null||d.volumeQuote24h===undefined?"—":num(d.volumeQuote24h)} USDT</small></div><div><span>Максимум / минимум 24ч</span><strong>${d.high24h===null||d.high24h===undefined?"—":num(d.high24h)} / ${d.low24h===null||d.low24h===undefined?"—":num(d.low24h)} USDT</strong></div><div><span>Минимум сделки</span><strong>${num(d.pair?.minimumAmount)} ${asset}</strong></div></div>
       <p class="market-meta">Глубина стакана: до 100 уровней · 24ч статистика рассчитана по 15-минутным свечам${d.volumeQuote24h!==null&&d.volumeQuote24h!==undefined?"; объём в USDT оценочный":""} · Цена: ${esc(d.priceSource||"API")} · ${d.priceInsideSpread===false?"Цена вне текущего спреда — требуется проверка":"Цена согласуется со спредом"}</p>
       ${unifiedBook(bids,asks,"USDT",asset,num,true,num(d.lastRate))}${candleTable}
       <p class="market-updated"><span class="updated-clock" aria-hidden="true">◷</span><span><b>Последнее обновление</b><strong>${esc(formatUpdatedAt(d.receivedAt||source.checkedAt))}</strong></span><a href="https://blackbit.exchange/" target="_blank" rel="noopener noreferrer">Открыть торги ↗</a></p></section>`;
   };
-  return `<div class="blackbit-pair-list"><div class="withdraw-asset-options market-pair-switch" role="group" aria-label="Торговая пара BlackBit"><button type="button" data-blackbit-pair="ecrUsdt" class="${activeBlackBitPair==="ecrUsdt"?"is-active":""}" aria-pressed="${activeBlackBitPair==="ecrUsdt"}">ECR / USDT</button><button type="button" data-blackbit-pair="ectUsdt" class="${activeBlackBitPair==="ectUsdt"?"is-active":""}" aria-pressed="${activeBlackBitPair==="ectUsdt"}">ECT / USDT</button></div>${pairEntries.map(renderPair).join("")}</div>`;
+  return `<div class="blackbit-pair-list">${pairEntries.map(renderPair).join("")}</div>`;
 }
 
 function winanceView(source){
