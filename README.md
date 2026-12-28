@@ -124,3 +124,7 @@ Both Winance spot pairs (ERUB/USDT and ERUB/RUB) now show the same core market-s
 - Scheduler cycles are serialized per source group to prevent overlapping requests, and completed timer handles are released.
 - The browser reads the server snapshot every 5 seconds; this does not increase the upstream exchange request frequency.
 - Actual data availability still depends on the public exchange APIs and the hosting service. The monitor cannot guarantee a quote if an exchange is unavailable, rate-limits requests, or serves stale data.
+
+## BlackBit markets
+
+The BlackBit market adapter now loads ECR/USDT and ECT/USDT independently from the public `currency_pairs` list. Each pair has its own live order book, ticker-derived price, 15-minute statistics and selectable candle history. The Market and Order Book view provides a pair switcher. The Asset Sale calculator supports ECR and ECT against USDT using the BlackBit spot fee configured by the monitor.

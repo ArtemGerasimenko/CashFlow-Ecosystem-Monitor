@@ -178,9 +178,12 @@ function renderRatesSources(snapshot){
   };
   const bb=sources.blackbit, win=sources.winance, erub=sources.erub;
   const bbRows=bb?.data?[
-    {label:"Последняя цена · ECR/USDT",value:bb.data.lastRate??bb.data.pair?.rate,unit:"USDT"},
-    {label:"Лучшая покупка · BID",value:bb.data.bestBid,unit:"USDT"},
-    {label:"Лучшая продажа · ASK",value:bb.data.bestAsk,unit:"USDT"}
+    {label:"Последняя цена · ECR/USDT",value:bb.data.pairs?.ecrUsdt?.data?.lastRate??bb.data.lastRate??bb.data.pair?.rate,unit:"USDT"},
+    {label:"Последняя цена · ECT/USDT",value:bb.data.pairs?.ectUsdt?.data?.lastRate,unit:"USDT"},
+    {label:"Лучшая покупка · BID · ECR/USDT",value:bb.data.pairs?.ecrUsdt?.data?.bestBid??bb.data.bestBid,unit:"USDT"},
+    {label:"Лучшая продажа · ASK · ECR/USDT",value:bb.data.pairs?.ecrUsdt?.data?.bestAsk??bb.data.bestAsk,unit:"USDT"},
+    {label:"Лучшая покупка · BID · ECT/USDT",value:bb.data.pairs?.ectUsdt?.data?.bestBid,unit:"USDT"},
+    {label:"Лучшая продажа · ASK · ECT/USDT",value:bb.data.pairs?.ectUsdt?.data?.bestAsk,unit:"USDT"}
   ]:[];
   const pairs=win?.data?.pairs||{};
   const books=win?.data?.orderBooks||{};
@@ -261,6 +264,7 @@ const candleRequests = new WeakMap();
 const candleDataCache = new Map();
 const candleKey = (source,pair) => `${source}:${pair}`;
 const expandedCandlePanels = new Set();
+let activeBlackBitPair = "ecrUsdt";
 function candlePanel(source,pair,pairName,defaultInterval,candles,emptyMessage){
   const key=candleKey(source,pair);
   const expanded=expandedCandlePanels.has(key);
@@ -318,6 +322,14 @@ document.addEventListener("click",async event=>{
     } else expandedCandlePanels.delete(key);
     return;
   }
+  const pairButton=event.target.closest("[data-blackbit-pair]");
+  if(pairButton){
+    activeBlackBitPair=pairButton.dataset.blackbitPair;
+    const source=window.__lastMonitorSnapshot?.sources?.blackbit;
+    const marketRoot=$("blackbitData");
+    if(source&&marketRoot) marketRoot.innerHTML=blackbitView(source);
+    return;
+  }
   const button=event.target.closest("[data-candle-interval]"); if(!button) return;
   const {candleSource:source,candlePair:pair,candleInterval:interval}=button.dataset;
   const panel=button.closest("[data-candle-panel]"); if(!panel) return;
@@ -344,20 +356,28 @@ document.addEventListener("click",async event=>{
 
 function blackbitView(source){
   if(!source?.ok) return `<div class="source-detail"><div class="source-state error">${esc(source?.status||"нет данных")}</div><p>${esc(source?.message||"BlackBit пока не вернул данные")}</p><small class="market-updated">${updatedAtMarkup(source?.checkedAt,"Последняя проверка")}</small><p class="market-updated"><a href="https://blackbit.exchange/" target="_blank" rel="noopener noreferrer">Открыть торги ↗</a></p></div>`;
-  const d=source.data||{};
-  const bids=Array.isArray(d.bids)?d.bids:[], asks=Array.isArray(d.asks)?d.asks:[];
-  const spread=Number(d.bestAsk)-Number(d.bestBid);
-  const spreadPct=Number(d.bestBid)>0?spread/Number(d.bestBid)*100:null;
-  const selected=Number(candleSelections.get(candleKey("blackbit","ecrUsdt"))??900);
-  const cached=candleDataCache.get(`${candleKey("blackbit","ecrUsdt")}:${selected}`);
-  const candles=Array.isArray(cached)?cached:(selected===900&&Array.isArray(d.candles)?d.candles:[]);
-  const candleTable=candlePanel("blackbit","ecrUsdt","ECR/USDT",900,candles,"История загрузится после открытия раздела");
-  return `<div class="market-head"><div><div class="eyebrow">ПУБЛИЧНЫЕ ДАННЫЕ BLACKBIT</div><h2>ECR / USDT</h2></div><span class="live-pill">● LIVE</span></div>
-  <div class="bb-summary"><div><span>Последняя цена</span><strong>${num(d.lastRate)} USDT</strong></div><div><span>Лучшая покупка</span><strong class="bid-label">${num(d.bestBid)} USDT</strong></div><div><span>Лучшая продажа</span><strong class="ask-label">${num(d.bestAsk)} USDT</strong></div><div><span>Спред</span><strong>${num(spread)} USDT</strong><small>${spreadPct===null?"—":spreadPct.toFixed(5)+"%"}</small></div><div><span>Изменение за 24 часа</span><strong class="${Number(d.change24h)>0?"bid-label":Number(d.change24h)<0?"ask-label":""}">${d.change24h===null||d.change24h===undefined?"—":`${Number(d.change24h)>0?"+":""}${Number(d.change24h).toFixed(2)}%`}</strong><small>${d.change24hReferenceRate?`База: ${num(d.change24hReferenceRate)} USDT`:"Недостаточно истории"}</small></div><div><span>Объём за 24 часа</span><strong>${d.volumeBase24h===null||d.volumeBase24h===undefined?"—":num(d.volumeBase24h)} ECR</strong><small>${d.volumeQuote24h===null||d.volumeQuote24h===undefined?"—":num(d.volumeQuote24h)} USDT</small></div><div><span>Максимум / минимум 24ч</span><strong>${d.high24h===null||d.high24h===undefined?"—":num(d.high24h)} / ${d.low24h===null||d.low24h===undefined?"—":num(d.low24h)} USDT</strong></div><div><span>Минимум сделки</span><strong>${num(d.pair?.minimumAmount)} ECR</strong></div></div>
-  <p class="market-meta">Глубина стакана: до 100 уровней · 24ч статистика рассчитана по 15-минутным свечам${d.volumeQuote24h!==null&&d.volumeQuote24h!==undefined?"; объём в USDT оценочный":""} · Цена: ${esc(d.priceSource||"API")} · ${d.priceInsideSpread===false?"Цена вне текущего спреда — требуется проверка":"Цена согласуется со спредом"}</p>
-  ${unifiedBook(bids,asks,"USDT","ECR",num,true,num(d.lastRate))}
-  ${candleTable}
-  <p class="market-updated"><span class="updated-clock" aria-hidden="true">◷</span><span><b>Последнее обновление</b><strong>${esc(formatUpdatedAt(d.receivedAt||source.checkedAt))}</strong></span><a href="https://blackbit.exchange/" target="_blank" rel="noopener noreferrer">Открыть торги ↗</a></p>`;
+  const rootData=source.data||{};
+  const pairEntries=[
+    ["ecrUsdt","ECR/USDT","ECR",rootData.pairs?.ecrUsdt?.data||rootData],
+    ["ectUsdt","ECT/USDT","ECT",rootData.pairs?.ectUsdt?.data||null]
+  ];
+  const renderPair=([key,name,asset,d])=>{
+    const status=rootData.pairs?.[key];
+    if(!d || status?.ok===false) return `<section class="winance-market-card" data-blackbit-panel="${key}" ${activeBlackBitPair===key?"":"hidden"}><div class="market-head"><div><div class="eyebrow">ПУБЛИЧНЫЕ ДАННЫЕ BLACKBIT</div><h2>${name}</h2></div><span class="source-state error">НЕДОСТУПНО</span></div><p class="muted">${esc(status?.message||`Данные ${name} не получены от BlackBit`)}</p></section>`;
+    const bids=Array.isArray(d.bids)?d.bids:[], asks=Array.isArray(d.asks)?d.asks:[];
+    const spread=Number(d.bestAsk)-Number(d.bestBid);
+    const spreadPct=Number(d.bestBid)>0?spread/Number(d.bestBid)*100:null;
+    const selected=Number(candleSelections.get(candleKey("blackbit",key))??900);
+    const cached=candleDataCache.get(`${candleKey("blackbit",key)}:${selected}`);
+    const candles=Array.isArray(cached)?cached:(selected===900&&Array.isArray(d.candles)?d.candles:[]);
+    const candleTable=candlePanel("blackbit",key,name,900,candles,"История загрузится после открытия раздела");
+    return `<section class="winance-market-card" data-blackbit-panel="${key}" ${activeBlackBitPair===key?"":"hidden"}><div class="market-head"><div><div class="eyebrow">ПУБЛИЧНЫЕ ДАННЫЕ BLACKBIT</div><h2>${name}</h2></div><span class="live-pill">● LIVE</span></div>
+      <div class="bb-summary"><div><span>Последняя цена</span><strong>${num(d.lastRate)} USDT</strong></div><div><span>Лучшая покупка</span><strong class="bid-label">${num(d.bestBid)} USDT</strong></div><div><span>Лучшая продажа</span><strong class="ask-label">${num(d.bestAsk)} USDT</strong></div><div><span>Спред</span><strong>${num(spread)} USDT</strong><small>${spreadPct===null?"—":spreadPct.toFixed(5)+"%"}</small></div><div><span>Изменение за 24 часа</span><strong class="${Number(d.change24h)>0?"bid-label":Number(d.change24h)<0?"ask-label":""}">${d.change24h===null||d.change24h===undefined?"—":`${Number(d.change24h)>0?"+":""}${Number(d.change24h).toFixed(2)}%`}</strong><small>${d.change24hReferenceRate?`База: ${num(d.change24hReferenceRate)} USDT`:"Недостаточно истории"}</small></div><div><span>Объём за 24 часа</span><strong>${d.volumeBase24h===null||d.volumeBase24h===undefined?"—":num(d.volumeBase24h)} ${asset}</strong><small>${d.volumeQuote24h===null||d.volumeQuote24h===undefined?"—":num(d.volumeQuote24h)} USDT</small></div><div><span>Максимум / минимум 24ч</span><strong>${d.high24h===null||d.high24h===undefined?"—":num(d.high24h)} / ${d.low24h===null||d.low24h===undefined?"—":num(d.low24h)} USDT</strong></div><div><span>Минимум сделки</span><strong>${num(d.pair?.minimumAmount)} ${asset}</strong></div></div>
+      <p class="market-meta">Глубина стакана: до 100 уровней · 24ч статистика рассчитана по 15-минутным свечам${d.volumeQuote24h!==null&&d.volumeQuote24h!==undefined?"; объём в USDT оценочный":""} · Цена: ${esc(d.priceSource||"API")} · ${d.priceInsideSpread===false?"Цена вне текущего спреда — требуется проверка":"Цена согласуется со спредом"}</p>
+      ${unifiedBook(bids,asks,"USDT",asset,num,true,num(d.lastRate))}${candleTable}
+      <p class="market-updated"><span class="updated-clock" aria-hidden="true">◷</span><span><b>Последнее обновление</b><strong>${esc(formatUpdatedAt(d.receivedAt||source.checkedAt))}</strong></span><a href="https://blackbit.exchange/" target="_blank" rel="noopener noreferrer">Открыть торги ↗</a></p></section>`;
+  };
+  return `<div class="blackbit-pair-list"><div class="withdraw-asset-options market-pair-switch" role="group" aria-label="Торговая пара BlackBit"><button type="button" data-blackbit-pair="ecrUsdt" class="${activeBlackBitPair==="ecrUsdt"?"is-active":""}" aria-pressed="${activeBlackBitPair==="ecrUsdt"}">ECR / USDT</button><button type="button" data-blackbit-pair="ectUsdt" class="${activeBlackBitPair==="ectUsdt"?"is-active":""}" aria-pressed="${activeBlackBitPair==="ectUsdt"}">ECT / USDT</button></div>${pairEntries.map(renderPair).join("")}</div>`;
 }
 
 function winanceView(source){
@@ -732,6 +752,7 @@ function renderWithdrawalCalculators(snapshot){
     window.__withdrawModeRestored=true;
   }
   if(!["forward","reverse"].includes(state.mode)) state.mode=savedWithdrawMode;
+  if(!["ECR","ECT","ERUB"].includes(state.asset)) state.asset="ECR";
   if(state.venue!=="blackbit") state.venue="blackbit";
   if(!state.pair || !["erubUsdt","erubRub"].includes(state.pair)) state.pair="erubUsdt";
   const blackbit=snapshot?.sources?.blackbit;
@@ -744,7 +765,9 @@ function renderWithdrawalCalculators(snapshot){
     return Number.isFinite(bid)&&bid>0?bid:(Number.isFinite(last)&&last>0?last:NaN);
   };
   const rates={
-    blackbit:pickRate(blackbit?.data,blackbit?.data?.pair),
+    blackbit:pickRate(blackbit?.data?.pairs?.ecrUsdt?.data||blackbit?.data, (blackbit?.data?.pairs?.ecrUsdt?.data||blackbit?.data)?.pair),
+    ecrUsdt:pickRate(blackbit?.data?.pairs?.ecrUsdt?.data||blackbit?.data, (blackbit?.data?.pairs?.ecrUsdt?.data||blackbit?.data)?.pair),
+    ectUsdt:pickRate(blackbit?.data?.pairs?.ectUsdt?.data, blackbit?.data?.pairs?.ectUsdt?.data?.pair),
     erubUsdt:pickRate(winBooks.erubUsdt,winPairs.erubUsdt),
     erubRub:pickRate(winBooks.erubRub,winPairs.erubRub)
   };
@@ -761,9 +784,9 @@ function renderWithdrawalCalculators(snapshot){
   // Spot sale only. No withdrawal, transfer or network fees are included.
   const solve=(asset,venue,pair,mode,amount)=>{
     const source=asset==="ERUB"?"winance":venue;
-    const rate=asset==="ERUB"?rates[pair]:rates[source];
+    const rate=asset==="ERUB"?rates[pair]:(asset==="ECT"?rates.ectUsdt:rates.ecrUsdt);
     const quote=asset==="ERUB"?pairMeta[pair].currency:"USDT";
-    if(!(rate>0)||!Number.isFinite(rate)) return {valid:false,rate,reason:`Курс ${asset==="ERUB"?pairMeta[pair].label:"BlackBit"} пока недоступен`,quote,pair,source};
+    if(!(rate>0)||!Number.isFinite(rate)) return {valid:false,rate,reason:`Курс ${asset==="ERUB"?pairMeta[pair].label:`${asset}/USDT`} пока недоступен`,quote,pair,source};
     if(!(amount>0)||!Number.isFinite(amount)) return {valid:false,rate,reason:"Введите сумму больше нуля",quote,pair,source};
     const feeRate=spotFee[source];
     let quantity=0,grossSale=0,tradeFee=0,balance=0;
@@ -786,7 +809,7 @@ function renderWithdrawalCalculators(snapshot){
     <div class="withdraw-workspace">
       <div class="withdraw-mode-switch" role="group" aria-label="Режим расчёта">
         <button type="button" data-withdraw-mode="forward" class="${state.mode==="forward"?"is-active":""}" aria-pressed="${state.mode==="forward"}">
-          <strong>Сколько получу?</strong><small>Ввод количества ECR / ERUB</small>
+          <strong>Сколько получу?</strong><small>Ввод количества ECR / ECT / ERUB</small>
         </button>
         <button type="button" data-withdraw-mode="reverse" class="${state.mode==="reverse"?"is-active":""}" aria-pressed="${state.mode==="reverse"}">
           <strong>Сколько нужно продать?</strong><small>Ввод желаемого баланса</small>
@@ -796,7 +819,7 @@ function renderWithdrawalCalculators(snapshot){
       <section class="withdraw-route withdraw-route-primary withdraw-main-card">
         <header class="withdraw-route-header">
           <div><span class="withdraw-route-kicker">РАСЧЁТ ПРОДАЖИ</span><h2>Калькулятор баланса</h2>
-          <p>Расчёт продажи ECR или ERUB с учётом только комиссии спотовой торговли.</p></div>
+          <p>Расчёт продажи ECR, ECT или ERUB с учётом комиссии спотовой торговли.</p></div>
           <span class="withdraw-live-pill">● LIVE</span>
         </header>
 
@@ -809,13 +832,14 @@ function renderWithdrawalCalculators(snapshot){
             <span class="withdraw-field-label">Актив для продажи</span>
             <div class="withdraw-asset-options" role="group" aria-label="Выберите актив">
               <button type="button" data-withdraw-asset="ECR" class="${state.asset==="ECR"?"is-active":""}" aria-pressed="${state.asset==="ECR"}">ECR</button>
+              <button type="button" data-withdraw-asset="ECT" class="${state.asset==="ECT"?"is-active":""}" aria-pressed="${state.asset==="ECT"}">ECT</button>
               <button type="button" data-withdraw-asset="ERUB" class="${state.asset==="ERUB"?"is-active":""}" aria-pressed="${state.asset==="ERUB"}">ERUB</button>
             </div>
           </div>
         </div>
 
         <div class="withdraw-venue-picker" id="withdrawVenuePicker">
-          <span class="withdraw-field-label">Где продавать ECR?</span>
+          <span class="withdraw-field-label" id="withdrawVenueLabel">Где продавать ${state.asset}?</span>
           <div class="withdraw-asset-options" role="group" aria-label="Биржа продажи ECR">
             <button type="button" data-withdraw-venue="blackbit" class="${state.venue==="blackbit"?"is-active":""}" aria-pressed="${state.venue==="blackbit"}">BlackBit</button>
           </div>
@@ -884,24 +908,26 @@ function renderWithdrawalCalculators(snapshot){
       :(result.reason||"Нет данных для расчёта. Проверьте сумму и актуальность курса."));
     const output=$w("withdrawOutputPanel");
     if(output){output.classList.toggle("is-invalid",!result.valid);output.classList.toggle("is-valid",result.valid);}
-    set("withdrawVenueNote","Продажа ECR на BlackBit. Комиссия — 0,1%.");
+    set("withdrawVenueNote",`Продажа ${state.asset} на BlackBit. Комиссия — 0,1%.`);
+    set("withdrawVenueLabel",`Где продавать ${state.asset}?`);
     set("withdrawPairNote",state.pair==="erubRub"
       ?"Продажа ERUB за RUB на Winance. Баланс рассчитывается в рублях."
       :"Продажа ERUB за USDT на Winance. Баланс рассчитывается в USDT.");
     const venuePicker=$w("withdrawVenuePicker");
-    if(venuePicker)venuePicker.style.display=state.asset==="ECR"?"flex":"none";
+    if(venuePicker)venuePicker.style.display=state.asset!=="ERUB"?"flex":"none";
     const pairPicker=$w("withdrawPairPicker");
     if(pairPicker)pairPicker.style.display=state.asset==="ERUB"?"flex":"none";
 
     const compareRows=[
       {label:"BlackBit",pairLabel:"ECR / USDT",asset:"ECR",venue:"blackbit",pair:"erubUsdt",quote:"USDT"},
+      {label:"BlackBit",pairLabel:"ECT / USDT",asset:"ECT",venue:"blackbit",pair:"ectUsdt",quote:"USDT"},
       {label:"Winance",pairLabel:"ERUB / USDT",asset:"ERUB",venue:"winance",pair:"erubUsdt",quote:"USDT"},
       {label:"Winance",pairLabel:"ERUB / RUB",asset:"ERUB",venue:"winance",pair:"erubRub",quote:"RUB"}
     ].filter(item=>item.asset===state.asset && (state.mode==="forward" || item.quote===quote));
     const compared=compareRows.map(item=>{
       const solved=solve(item.asset,item.venue,item.pair,state.mode,amount);
       return {...item,solved,
-        selected:item.asset===state.asset && (item.asset==="ERUB"?item.pair===state.pair:item.venue===state.venue)
+        selected:item.asset===state.asset && (item.asset==="ERUB"?item.pair===state.pair:true)
       };
     });
     const groups=[...new Set(compared.map(item=>item.quote))];

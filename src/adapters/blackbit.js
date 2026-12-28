@@ -1,8 +1,8 @@
 import { config } from "../config.js";
 
 const base = config.blackbitBaseUrl.replace(/\/$/, "");
-const PAIR_NAME = "ECR/USDT";
-const DEFAULT_PAIR_ID = "6";
+const DEFAULT_PAIR_IDS = { ECR: "6" };
+const PAIRS = { ecrUsdt: { base: "ECR", quote: "USDT", name: "ECR/USDT" }, ectUsdt: { base: "ECT", quote: "USDT", name: "ECT/USDT" } };
 
 const REQUEST_TIMEOUT_MS = 10000;
 const REQUEST_ATTEMPTS = 3;
@@ -49,7 +49,7 @@ function collectObjects(value, out = []) {
   if (Array.isArray(value)) {
     for (const item of value) collectObjects(item, out);
   } else if (value && typeof value === "object") {
-    if (typeof value.name === "string" && value.name.toUpperCase() === PAIR_NAME) out.push(value);
+    if (typeof value.base_currency === "string" && typeof value.quoted_currency === "string") out.push(value);
     for (const [key, child] of Object.entries(value)) {
       if (key !== "name") collectObjects(child, out);
     }
@@ -111,17 +111,16 @@ function normalizeLevels(value) {
   );
 }
 
-export async function fetchBlackBitMarket() {
-  const pairsResponse = await get("/site/currency_pairs");
+async function fetchBlackBitPair(pairKey, pairConfig, pairsResponse) {
   const matches = collectObjects(pairsResponse);
   const pair = matches.find(item =>
-    String(item.base_currency).toUpperCase() === "ECR" &&
-    String(item.quoted_currency).toUpperCase() === "USDT"
+    String(item.base_currency).toUpperCase() === pairConfig.base &&
+    String(item.quoted_currency).toUpperCase() === pairConfig.quote
   );
-  if (!pair) throw new Error("BlackBit: ECR/USDT was not found in currency_pairs");
+  if (!pair) throw new Error(`BlackBit: ${pairConfig.name} was not found in currency_pairs`);
 
-  const pairId = String(pair.id ?? DEFAULT_PAIR_ID);
-  if (!/^[0-9]+$/.test(pairId)) throw new Error("BlackBit: invalid ECR/USDT pair ID");
+  const pairId = String(pair.id ?? DEFAULT_PAIR_IDS[pairConfig.base] ?? "");
+  if (!/^[0-9]+$/.test(pairId)) throw new Error(`BlackBit: invalid ${pairConfig.name} pair ID`);
 
   const now = Math.floor(Date.now() / 1000);
   // The live order book is essential. Historical candles are optional and
@@ -172,7 +171,7 @@ export async function fetchBlackBitMarket() {
   );
   const validCandidate = candidates.find(x => Number.isFinite(x.value) && x.value > 0);
   const selectedPrice = inSpread || validCandidate;
-  if (!selectedPrice) throw new Error("BlackBit: нет корректной текущей цены ECR/USDT");
+  if (!selectedPrice) throw new Error(`BlackBit: нет корректной текущей цены ${pairConfig.name}`);
   const lastRate = selectedPrice.value;
   const priceSource = selectedPrice.source;
   const priceInsideSpread = lastRate >= bestBid && lastRate <= bestAsk;
@@ -224,7 +223,8 @@ export async function fetchBlackBitMarket() {
 
   return {
     source: "blackbit.exchange public website endpoints",
-    symbol: PAIR_NAME,
+    pairKey,
+    symbol: pairConfig.name,
     pairId,
     pair: {
       name: pair.name,
@@ -264,12 +264,28 @@ export async function fetchBlackBitMarket() {
   };
 }
 
-export async function fetchBlackBitCandles(interval = 900) {
+export async function fetchBlackBitMarket() {
   const pairsResponse = await get("/site/currency_pairs");
-  const matches = collectObjects(pairsResponse);
-  const pair = matches.find(item => String(item.base_currency).toUpperCase() === "ECR" && String(item.quoted_currency).toUpperCase() === "USDT");
-  if (!pair) throw new Error("BlackBit: ECR/USDT was not found");
-  const pairId = String(pair.id ?? DEFAULT_PAIR_ID);
+  const entries = await Promise.all(Object.entries(PAIRS).map(async ([key, pairConfig]) => {
+    try { return [key, { ok: true, data: await fetchBlackBitPair(key, pairConfig, pairsResponse) }]; }
+    catch (error) { return [key, { ok: false, message: error?.message || String(error) }]; }
+  }));
+  const pairs = Object.fromEntries(entries);
+  if (!pairs.ecrUsdt?.ok) throw new Error(pairs.ecrUsdt?.message || "BlackBit: ECR/USDT unavailable");
+  return { ...pairs.ecrUsdt.data, pairs };
+}
+
+export async function fetchBlackBitCandles(interval = 900, pairKey = "ecrUsdt") {
+  const pairConfig = PAIRS[pairKey];
+  if (!pairConfig) throw new Error("BlackBit: unsupported pair");
+  const pairsResponse = await get("/site/currency_pairs");
+  const pair = collectObjects(pairsResponse).find(item =>
+    String(item.base_currency).toUpperCase() === pairConfig.base &&
+    String(item.quoted_currency).toUpperCase() === pairConfig.quote
+  );
+  if (!pair) throw new Error(`BlackBit: ${pairConfig.name} was not found`);
+  const pairId = String(pair.id ?? DEFAULT_PAIR_IDS[pairConfig.base] ?? "");
+  if (!/^[0-9]+$/.test(pairId)) throw new Error(`BlackBit: invalid ${pairConfig.name} pair ID`);
   const now = Math.floor(Date.now() / 1000);
   const response = await get(`/site/graph_data?currency_pair=${encodeURIComponent(pairId)}&values=500&interval=${interval}&end_time=${now}`);
   return normalizeCandles(response);

@@ -7063,3 +7063,7 @@ footer{
     touch-action: pan-y !important;
   }
 }
+
+/* BlackBit pair selector */
+.market-pair-switch{margin:0 0 16px;max-width:100%;}
+.market-pair-switch button{min-width:112px;}
