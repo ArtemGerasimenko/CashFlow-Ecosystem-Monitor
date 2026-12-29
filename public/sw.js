@@ -1,9 +1,9 @@
-const CACHE_NAME = "cashflow-20261229-winance-history-parity-v23";
+const CACHE_NAME = "cashflow-20261229-mobile-responsive-v24";
 const APP_SHELL = [
   '/',
   '/index.html',
-  '/style.css?v=20261229-winance-history-parity-v23',
-  '/app.js?v=20261229-winance-history-parity-v23'
+  '/style.css?v=20261229-mobile-responsive-v24',
+  '/app.js?v=20261229-mobile-responsive-v24'
 ];
 
 self.addEventListener('install', event => {

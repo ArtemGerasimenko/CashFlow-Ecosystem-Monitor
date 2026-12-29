@@ -128,3 +128,12 @@ Both Winance spot pairs (ERUB/USDT and ERUB/RUB) now show the same core market-s
 ## BlackBit markets
 
 The BlackBit market adapter now loads ECR/USDT and ECT/USDT independently from the public `currency_pairs` list. Each pair has its own live order book, ticker-derived price, 15-minute statistics and selectable candle history. The Market and Order Book view provides a pair switcher. The Asset Sale calculator supports ECR and ECT against USDT using the BlackBit spot fee configured by the monitor.
+
+
+## Mobile responsive pass (2026-12-29, v24)
+
+- Unified mobile layout rules for BlackBit and Winance market pair cards.
+- Replaced compressed order-book columns on phones with labelled, wrapping level cards so price, quantity, total and order count cannot overlap.
+- Tuned pair headers, market-statistic cards, candle history and last-update rows for narrow screens.
+- Improved mobile spacing and width constraints for the sale-assets calculator, comparison cards, navigation, and data tables.
+- Bumped the PWA asset and service-worker cache version to v24.
