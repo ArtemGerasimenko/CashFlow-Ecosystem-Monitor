@@ -8303,3 +8303,90 @@ footer{
   }
   #winanceData .winance-market-card .unified-book .ub-row strong{font-size:11px!important;}
 }
+
+
+/* v19 — ERUB / Winance card spacing exactly matches the BlackBit ECR card. */
+#winanceData .winance-pair-list{gap:22px!important;}
+#winanceData .winance-pair-list > .winance-market-card{
+  padding:22px!important;
+  border-radius:18px!important;
+}
+#winanceData .winance-pair-list > .winance-market-card > .market-head{
+  margin:0 0 16px!important;
+  padding:0 0 14px!important;
+}
+#winanceData .winance-pair-list > .winance-market-card > .bb-summary{
+  gap:10px!important;
+  margin:0 0 15px!important;
+}
+#winanceData .winance-pair-list > .winance-market-card > .bb-summary > div{
+  min-height:82px!important;
+  padding:12px 13px!important;
+}
+#winanceData .winance-pair-list > .winance-market-card > .market-meta{
+  margin:0 0 14px!important;
+  padding:10px 12px!important;
+}
+#winanceData .winance-pair-list > .winance-market-card > .unified-book{
+  margin:0 0 15px!important;
+  padding:16px!important;
+}
+#winanceData .winance-pair-list > .winance-market-card > .candle-panel{
+  margin:15px 0 0!important;
+}
+#winanceData .winance-pair-list > .winance-market-card > .market-updated{
+  margin:15px 0 0!important;
+  padding:12px 13px 0!important;
+  border:0!important;
+  border-top:1px solid var(--line)!important;
+  border-radius:0!important;
+  background:transparent!important;
+}
+@media(max-width:900px){
+  #winanceData .winance-pair-list > .winance-market-card > .bb-summary{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  }
+}
+@media(max-width:650px){
+  #winanceData .winance-pair-list{gap:15px!important;}
+  #winanceData .winance-pair-list > .winance-market-card{
+    padding:15px!important;
+    border-radius:15px!important;
+  }
+  #winanceData .winance-pair-list > .winance-market-card > .market-head{
+    margin:0 0 12px!important;
+    padding:0 0 11px!important;
+  }
+  #winanceData .winance-pair-list > .winance-market-card > .bb-summary{
+    gap:8px!important;
+    margin:0 0 12px!important;
+  }
+  #winanceData .winance-pair-list > .winance-market-card > .bb-summary > div{
+    min-height:74px!important;
+    padding:10px!important;
+  }
+  #winanceData .winance-pair-list > .winance-market-card > .unified-book{
+    padding:10px!important;
+    margin:0 0 12px!important;
+  }
+  #winanceData .winance-pair-list > .winance-market-card > .market-updated{
+    display:flex!important;
+    align-items:flex-start!important;
+    flex-wrap:wrap!important;
+    gap:10px!important;
+    margin:12px 0 0!important;
+    padding:11px 3px 0!important;
+  }
+  #winanceData .winance-pair-list > .winance-market-card > .market-updated > a.market-trade-link{
+    margin-left:auto!important;
+  }
+}
+@media(max-width:390px){
+  #winanceData .winance-pair-list > .winance-market-card > .bb-summary{
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+  }
+  #winanceData .winance-pair-list > .winance-market-card > .market-head h2{
+    font-size:21px!important;
+  }
+  #winanceData .winance-pair-list > .winance-market-card > .market-meta{font-size:10px!important;}
+}
