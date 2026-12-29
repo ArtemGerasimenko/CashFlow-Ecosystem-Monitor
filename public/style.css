@@ -7596,3 +7596,85 @@ footer{
     font-size:11px!important;
   }
 }
+
+/* v12 — lock BlackBit refresh row to a true three-column alignment. */
+#blackbitData .blackbit-pair-list > .winance-market-card > .market-updated{
+  display:grid!important;
+  grid-template-columns:30px minmax(0,1fr) auto!important;
+  align-items:center!important;
+  justify-content:stretch!important;
+  column-gap:10px!important;
+  row-gap:0!important;
+  min-height:54px!important;
+  margin:10px 0 0!important;
+  padding:8px 12px!important;
+  box-sizing:border-box!important;
+  border:1px solid var(--line)!important;
+  border-radius:12px!important;
+}
+#blackbitData .blackbit-pair-list > .winance-market-card > .market-updated > .updated-clock{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:30px!important;
+  height:30px!important;
+  margin:0!important;
+  line-height:1!important;
+}
+#blackbitData .blackbit-pair-list > .winance-market-card > .market-updated > span:nth-child(2){
+  display:flex!important;
+  flex-direction:column!important;
+  align-self:center!important;
+  justify-content:center!important;
+  min-width:0!important;
+  margin:0!important;
+  line-height:1.35!important;
+}
+#blackbitData .blackbit-pair-list > .winance-market-card > .market-updated > span:nth-child(2) b,
+#blackbitData .blackbit-pair-list > .winance-market-card > .market-updated > span:nth-child(2) strong{
+  display:block!important;
+  margin:0!important;
+}
+#blackbitData .blackbit-pair-list > .winance-market-card > .market-updated > a.market-trade-link{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  justify-self:end!important;
+  align-self:center!important;
+  margin:0!important;
+  min-height:36px!important;
+  padding:0 13px!important;
+  box-sizing:border-box!important;
+  border:1px solid var(--line)!important;
+  border-radius:9px!important;
+  background:color-mix(in srgb,var(--surface) 88%,var(--bg))!important;
+  color:var(--text)!important;
+  text-decoration:none!important;
+  font-size:12px!important;
+  font-weight:700!important;
+  line-height:1!important;
+  white-space:nowrap!important;
+}
+#blackbitData .blackbit-pair-list > .winance-market-card > .market-updated > a.market-trade-link span{
+  color:var(--green)!important;
+  font-size:14px!important;
+}
+#blackbitData .blackbit-pair-list > .winance-market-card > .market-updated > a.market-trade-link:hover{
+  background:color-mix(in srgb,var(--green) 9%,var(--surface))!important;
+  border-color:color-mix(in srgb,var(--green) 45%,var(--line))!important;
+  text-decoration:none!important;
+}
+@media(max-width:520px){
+  #blackbitData .blackbit-pair-list > .winance-market-card > .market-updated{
+    grid-template-columns:28px minmax(0,1fr) auto!important;
+    column-gap:8px!important;
+    min-height:50px!important;
+    padding:7px 9px!important;
+  }
+  #blackbitData .blackbit-pair-list > .winance-market-card > .market-updated > .updated-clock{
+    width:28px!important;height:28px!important;
+  }
+  #blackbitData .blackbit-pair-list > .winance-market-card > .market-updated > a.market-trade-link{
+    min-height:34px!important;padding:0 9px!important;font-size:11px!important;
+  }
+}

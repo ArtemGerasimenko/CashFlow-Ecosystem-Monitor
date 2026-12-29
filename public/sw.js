@@ -1,9 +1,9 @@
-const CACHE_NAME = "cashflow-20261229-blackbit-alignment-v11";
+const CACHE_NAME = "cashflow-20261229-blackbit-row-alignment-v12";
 const APP_SHELL = [
   '/',
   '/index.html',
-  '/style.css?v=20261229-blackbit-alignment-v11',
-  '/app.js?v=20261229-blackbit-alignment-v11'
+  '/style.css?v=20261229-blackbit-row-alignment-v12',
+  '/app.js?v=20261229-blackbit-row-alignment-v12'
 ];
 
 self.addEventListener('install', event => {
