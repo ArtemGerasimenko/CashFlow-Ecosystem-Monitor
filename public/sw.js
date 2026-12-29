@@ -1,9 +1,9 @@
-const CACHE_NAME = "cashflow-20261229-winance-blackbit-style-v17";
+const CACHE_NAME = "cashflow-20261229-winance-orderbook-fix-v18";
 const APP_SHELL = [
   '/',
   '/index.html',
-  '/style.css?v=20261229-winance-blackbit-style-v17',
-  '/app.js?v=20261229-winance-blackbit-style-v17'
+  '/style.css?v=20261229-winance-orderbook-fix-v18',
+  '/app.js?v=20261229-winance-orderbook-fix-v18'
 ];
 
 self.addEventListener('install', event => {

@@ -8146,3 +8146,160 @@ footer{
     grid-template-columns:repeat(2,minmax(0,1fr))!important;
   }
 }
+
+
+/* v18 FIX — remove the non-functional decorative sale-page arrow, including legacy markup. */
+#withdraw .withdraw-page-heading .withdraw-page-mark,
+#withdraw .withdraw-page-heading > svg,
+#withdraw .withdraw-page-heading > .icon,
+#withdraw .withdraw-page-heading > [aria-hidden="true"]:not(div){
+  display:none!important;
+}
+#withdraw .withdraw-page-heading{
+  justify-content:flex-start!important;
+}
+#withdraw .withdraw-page-heading>div{
+  width:100%!important;
+}
+
+/* v18 — Winance order book: explicit BlackBit-style panel, header, depth rows and mid-price. */
+#winanceData .winance-market-card .unified-book{
+  display:block!important;
+  width:100%!important;
+  max-width:100%!important;
+  box-sizing:border-box!important;
+  margin:14px 0 15px!important;
+  padding:16px!important;
+  overflow:hidden!important;
+  border:1px solid var(--line)!important;
+  border-radius:15px!important;
+  background:var(--surface)!important;
+  box-shadow:var(--shadow)!important;
+}
+#winanceData .winance-market-card .unified-book .ub-balance{
+  margin:0 0 18px!important;
+  padding:2px 2px 5px!important;
+}
+#winanceData .winance-market-card .unified-book .ub-balance-labels{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  margin:0 0 9px!important;
+  font-size:clamp(18px,2vw,24px)!important;
+  line-height:1.25!important;
+  font-weight:850!important;
+}
+#winanceData .winance-market-card .unified-book .ub-balance-track{
+  height:13px!important;
+  border-radius:5px!important;
+}
+#winanceData .winance-market-card .unified-book .ub-toolbar{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:12px!important;
+  margin:0 0 12px!important;
+}
+#winanceData .winance-market-card .unified-book .ub-toolbar strong{
+  font-size:17px!important;
+  line-height:1.3!important;
+  font-weight:800!important;
+}
+#winanceData .winance-market-card .unified-book .ub-count{
+  color:var(--muted)!important;
+  font-size:11px!important;
+  text-align:right!important;
+}
+#winanceData .winance-market-card .unified-book .ub-head{
+  display:grid!important;
+  grid-template-columns:minmax(105px,1fr) minmax(0,1.35fr) minmax(0,1.1fr) minmax(55px,.55fr)!important;
+  align-items:center!important;
+  gap:8px!important;
+  min-height:34px!important;
+  padding:8px 10px!important;
+  border:1px solid var(--line)!important;
+  border-radius:8px 8px 0 0!important;
+  background:var(--soft)!important;
+  color:var(--muted)!important;
+  font-size:11px!important;
+  font-weight:700!important;
+}
+#winanceData .winance-market-card .unified-book .ub-head span{
+  min-width:0!important;
+  white-space:nowrap!important;
+}
+#winanceData .winance-market-card .unified-book .ub-side{
+  overflow:hidden!important;
+  border-left:1px solid color-mix(in srgb,var(--line) 75%,transparent)!important;
+  border-right:1px solid color-mix(in srgb,var(--line) 75%,transparent)!important;
+}
+#winanceData .winance-market-card .unified-book .ub-row{
+  display:grid!important;
+  grid-template-columns:minmax(105px,1fr) minmax(0,1.35fr) minmax(0,1.1fr) minmax(55px,.55fr)!important;
+  align-items:center!important;
+  gap:8px!important;
+  min-height:43px!important;
+  padding:10px!important;
+  border-bottom:1px solid var(--line)!important;
+  font-variant-numeric:tabular-nums!important;
+  line-height:1.35!important;
+}
+#winanceData .winance-market-card .unified-book .ub-row strong{
+  font-size:13px!important;
+  font-weight:800!important;
+  white-space:nowrap!important;
+}
+#winanceData .winance-market-card .unified-book .ub-row span,
+#winanceData .winance-market-card .unified-book .ub-row small{
+  font-size:11px!important;
+  white-space:nowrap!important;
+}
+#winanceData .winance-market-card .unified-book .ub-row.ask::before,
+#winanceData .winance-market-card .unified-book .ub-row.bid::before{
+  opacity:.20!important;
+}
+#winanceData .winance-market-card .unified-book .ub-mid{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  min-height:40px!important;
+  margin:0!important;
+  padding:9px 10px!important;
+  border-top:1px solid var(--line)!important;
+  border-bottom:1px solid var(--line)!important;
+  background:var(--soft)!important;
+  color:var(--text)!important;
+  font-size:11px!important;
+  font-weight:800!important;
+  letter-spacing:.025em!important;
+  text-align:center!important;
+}
+#winanceData .winance-market-card .unified-book .ub-side .muted{
+  margin:0!important;
+  padding:13px!important;
+  border:1px solid var(--line)!important;
+}
+@media(max-width:700px){
+  #winanceData .winance-market-card .unified-book{
+    padding:11px!important;
+    border-radius:12px!important;
+  }
+  #winanceData .winance-market-card .unified-book .ub-head,
+  #winanceData .winance-market-card .unified-book .ub-row{
+    grid-template-columns:minmax(82px,.95fr) minmax(0,1.2fr) minmax(0,1fr) minmax(40px,.45fr)!important;
+    gap:5px!important;
+    padding:9px 6px!important;
+  }
+  #winanceData .winance-market-card .unified-book .ub-head{font-size:10px!important;}
+  #winanceData .winance-market-card .unified-book .ub-row strong{font-size:12px!important;}
+  #winanceData .winance-market-card .unified-book .ub-row span,
+  #winanceData .winance-market-card .unified-book .ub-row small{font-size:10px!important;}
+}
+@media(max-width:420px){
+  #winanceData .winance-market-card .unified-book .ub-head,
+  #winanceData .winance-market-card .unified-book .ub-row{
+    grid-template-columns:minmax(74px,.9fr) minmax(0,1.1fr) minmax(0,.95fr) minmax(34px,.4fr)!important;
+    gap:4px!important;
+  }
+  #winanceData .winance-market-card .unified-book .ub-row strong{font-size:11px!important;}
+}
