@@ -7074,3 +7074,86 @@ footer{
 /* BlackBit pair selector */
 .market-pair-switch{margin:0 0 16px;max-width:100%;}
 .market-pair-switch button{min-width:112px;}
+
+
+/* Candle history toggle: optically center the plus/minus glyph. */
+.candle-toggle { align-items: center; }
+.candle-toggle-action { align-items: center; }
+.candle-toggle-chevron {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 28px;
+  height: 28px;
+  padding: 0 0 1px;
+  line-height: 1;
+  text-align: center;
+  font-family: Arial, sans-serif;
+  font-size: 19px;
+  font-weight: 500;
+}
+
+/* Candle history header — refined alignment and clearer expand control. */
+.candle-toggle{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  min-height:64px;
+  padding:12px 14px;
+  text-align:left;
+}
+.candle-toggle-copy{
+  flex:1 1 auto;
+  min-width:0;
+  justify-content:center;
+  gap:5px;
+}
+.candle-toggle-copy strong{line-height:1.25;}
+.candle-toggle-copy small{line-height:1.25;}
+.candle-toggle-action{
+  display:flex;
+  flex:0 0 auto;
+  flex-direction:row;
+  align-items:center;
+  justify-content:flex-end;
+  gap:10px;
+  min-height:34px;
+  line-height:1.2;
+  white-space:nowrap;
+}
+.candle-toggle-chevron{
+  display:grid !important;
+  flex:0 0 32px;
+  place-items:center;
+  box-sizing:border-box;
+  width:32px;
+  height:32px;
+  margin:0;
+  padding:0;
+  border:1px solid color-mix(in srgb,var(--red) 24%,transparent);
+  border-radius:50%;
+  font-family:Arial,sans-serif;
+  font-size:20px;
+  font-weight:500;
+  line-height:1;
+  text-align:center;
+  font-variant-numeric:normal;
+}
+.candle-toggle:hover .candle-toggle-chevron{
+  background:color-mix(in srgb,var(--red) 17%,var(--surface));
+  border-color:color-mix(in srgb,var(--red) 42%,transparent);
+}
+.candle-toggle:focus-visible{
+  outline:2px solid color-mix(in srgb,var(--red) 65%,transparent);
+  outline-offset:2px;
+}
+@media(max-width:480px){
+  .candle-toggle{min-height:60px;padding:10px 11px;gap:8px;}
+  .candle-toggle-action{gap:7px;font-size:11px;}
+  .candle-toggle-chevron{flex-basis:30px;width:30px;height:30px;font-size:19px;}
+}
+@media(max-width:360px){
+  .candle-toggle-action>span:first-child{max-width:90px;white-space:normal;text-align:right;}
+}
