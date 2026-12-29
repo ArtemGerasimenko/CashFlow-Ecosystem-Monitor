@@ -1,9 +1,9 @@
-const CACHE_NAME = "cashflow-20261229-market-spacing-v9";
+const CACHE_NAME = "cashflow-20261229-erub-trade-button-v10";
 const APP_SHELL = [
   '/',
   '/index.html',
-  '/style.css?v=20261229-market-section-order-v6',
-  '/app.js?v=20261229-market-section-order-v6'
+  '/style.css?v=20261229-erub-trade-button-v10',
+  '/app.js?v=20261229-erub-trade-button-v10'
 ];
 
 self.addEventListener('install', event => {
