@@ -810,7 +810,6 @@ function renderWithdrawalCalculators(snapshot){
       <header class="withdraw-page-heading">
         <div><span class="withdraw-route-kicker">ТОРГОВЫЕ ОПЕРАЦИИ</span><h1>Продажа активов</h1>
         <p>Рассчитайте количество актива для продажи или итоговый баланс после сделки.</p></div>
-        <span class="withdraw-page-mark" aria-hidden="true">⇄</span>
       </header>
       <div class="withdraw-mode-switch" role="group" aria-label="Режим расчёта">
         <button type="button" data-withdraw-mode="forward" class="${state.mode==="forward"?"is-active":""}" aria-pressed="${state.mode==="forward"}">

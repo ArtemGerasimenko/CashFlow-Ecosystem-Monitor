@@ -1,9 +1,9 @@
-const CACHE_NAME = "cashflow-20261229-sale-assets-v15";
+const CACHE_NAME = "cashflow-20261229-winance-blackbit-style-v17";
 const APP_SHELL = [
   '/',
   '/index.html',
-  '/style.css?v=20261229-sale-assets-market-style-v15',
-  '/app.js?v=20261229-sale-assets-market-style-v15'
+  '/style.css?v=20261229-winance-blackbit-style-v17',
+  '/app.js?v=20261229-winance-blackbit-style-v17'
 ];
 
 self.addEventListener('install', event => {
