@@ -1,9 +1,9 @@
-const CACHE_NAME = "cashflow-20261229-shared-market-wrapper-v22";
+const CACHE_NAME = "cashflow-20261229-winance-history-parity-v23";
 const APP_SHELL = [
   '/',
   '/index.html',
-  '/style.css?v=20261229-shared-market-wrapper-v22',
-  '/app.js?v=20261229-shared-market-wrapper-v22'
+  '/style.css?v=20261229-winance-history-parity-v23',
+  '/app.js?v=20261229-winance-history-parity-v23'
 ];
 
 self.addEventListener('install', event => {
