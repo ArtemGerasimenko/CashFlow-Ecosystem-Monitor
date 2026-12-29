@@ -137,3 +137,12 @@ The BlackBit market adapter now loads ECR/USDT and ECT/USDT independently from t
 - Tuned pair headers, market-statistic cards, candle history and last-update rows for narrow screens.
 - Improved mobile spacing and width constraints for the sale-assets calculator, comparison cards, navigation, and data tables.
 - Bumped the PWA asset and service-worker cache version to v24.
+
+
+## Mobile responsive update v25
+
+- Kept BlackBit and Winance order-book rows readable on narrow screens, including legacy and unified order-book layouts.
+- Kept spot commission percentages (0,1% and 0,2%) on a single line in the mobile sale-assets summary.
+- Prevented sale-detail numeric values from wrapping while retaining responsive labels.
+- Bumped the PWA cache key and asset query strings to v25.
+- No exchange fees, calculation formulas, API integrations, or trading rules were changed.

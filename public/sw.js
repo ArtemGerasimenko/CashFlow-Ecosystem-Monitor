@@ -1,9 +1,9 @@
-const CACHE_NAME = "cashflow-20261229-mobile-responsive-v24";
+const CACHE_NAME = "cashflow-20261229-mobile-responsive-v25";
 const APP_SHELL = [
   '/',
   '/index.html',
-  '/style.css?v=20261229-mobile-responsive-v24',
-  '/app.js?v=20261229-mobile-responsive-v24'
+  '/style.css?v=20261229-mobile-responsive-v25',
+  '/app.js?v=20261229-mobile-responsive-v25'
 ];
 
 self.addEventListener('install', event => {
