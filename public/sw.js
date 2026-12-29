@@ -1,9 +1,9 @@
-const CACHE_NAME = "cashflow-20261229-unified-design-system-v20";
+const CACHE_NAME = "cashflow-20261229-shared-market-wrapper-v22";
 const APP_SHELL = [
   '/',
   '/index.html',
-  '/style.css?v=20261229-unified-design-system-v20',
-  '/app.js?v=20261229-unified-design-system-v20'
+  '/style.css?v=20261229-shared-market-wrapper-v22',
+  '/app.js?v=20261229-shared-market-wrapper-v22'
 ];
 
 self.addEventListener('install', event => {
