@@ -1,9 +1,9 @@
-const CACHE_NAME = "cashflow-20261229-sale-assets-v14";
+const CACHE_NAME = "cashflow-20261229-sale-assets-v15";
 const APP_SHELL = [
   '/',
   '/index.html',
-  '/style.css?v=20261229-sale-assets-spacing-v14',
-  '/app.js?v=20261229-sale-assets-spacing-v14'
+  '/style.css?v=20261229-sale-assets-market-style-v15',
+  '/app.js?v=20261229-sale-assets-market-style-v15'
 ];
 
 self.addEventListener('install', event => {
