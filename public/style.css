@@ -7678,3 +7678,72 @@ footer{
     min-height:34px!important;padding:0 9px!important;font-size:11px!important;
   }
 }
+
+
+/* SALE ASSETS — unified, clearly grouped workspace (v13) */
+#withdraw .withdraw-shell{max-width:1240px;padding:4px 0 28px;margin:0 auto}
+#withdraw .withdraw-workspace{gap:18px}
+#withdraw .withdraw-page-heading{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:4px 2px 2px}
+#withdraw .withdraw-page-heading h1{margin:5px 0 6px;font-size:clamp(25px,3vw,32px);line-height:1.15;letter-spacing:-.035em}
+#withdraw .withdraw-page-heading p{margin:0;color:var(--muted);font-size:12px;line-height:1.55}
+#withdraw .withdraw-page-mark{display:grid;place-items:center;flex:none;width:48px;height:48px;border:1px solid color-mix(in srgb,var(--green) 30%,var(--line));border-radius:15px;background:color-mix(in srgb,var(--green) 9%,var(--surface));color:var(--green);font-size:25px;font-weight:800}
+#withdraw .withdraw-mode-switch{padding:6px;gap:7px}
+#withdraw .withdraw-mode-switch button{min-height:72px;padding:13px 16px}
+#withdraw .withdraw-main-card{gap:18px}
+#withdraw .withdraw-route-header{align-items:center;padding-bottom:15px;border-bottom:1px solid var(--line)}
+#withdraw .withdraw-route-header h2{font-size:20px}
+#withdraw .withdraw-live-pill{letter-spacing:.04em}
+#withdraw .withdraw-input-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:stretch}
+#withdraw .withdraw-field,#withdraw .withdraw-asset-picker{padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+#withdraw .withdraw-input-wrap{height:60px;background:var(--input-bg)}
+#withdraw .withdraw-asset-options{grid-template-columns:repeat(2,minmax(0,1fr))}
+#withdraw .withdraw-asset-options-three{grid-template-columns:repeat(3,minmax(0,1fr))}
+#withdraw .withdraw-asset-options button{min-height:48px;font-size:14px;transition:background .15s,border-color .15s,color .15s}
+#withdraw .withdraw-route-info{display:flex;align-items:center;gap:11px;min-height:62px;padding:12px 14px;border:1px solid var(--line);border-radius:13px;background:var(--soft)}
+#withdraw .withdraw-route-info-icon{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:11px;background:color-mix(in srgb,var(--green) 12%,var(--surface));color:var(--green);font-size:19px;font-weight:800}
+#withdraw .withdraw-route-info>div{display:grid;gap:3px;min-width:0}
+#withdraw .withdraw-route-info strong{color:var(--text);font-size:13px;line-height:1.35}
+#withdraw .withdraw-route-info small{color:var(--muted);font-size:11px;line-height:1.4}
+#withdraw .withdraw-venue-picker{padding:0;border:0;background:transparent}
+#withdraw .withdraw-output-panel{padding:18px 20px;min-height:112px}
+#withdraw .withdraw-output-panel>strong{font-size:clamp(23px,3vw,31px)}
+#withdraw .withdraw-breakdown{padding:16px}
+#withdraw .withdraw-breakdown h3{margin-bottom:10px}
+#withdraw .withdraw-breakdown-row{padding:11px 0;align-items:center}
+#withdraw .withdraw-breakdown-total{margin-top:2px;padding-top:14px}
+#withdraw .withdraw-validation{padding:9px 11px;border-radius:9px;background:var(--soft)}
+#withdraw .withdraw-limit-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#withdraw .withdraw-limit-grid>div{padding:12px 14px}
+#withdraw .withdraw-compare-card{gap:15px}
+#withdraw .withdraw-compare-heading{display:flex;align-items:center;gap:12px}
+#withdraw .withdraw-compare-heading>span{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:10px;background:color-mix(in srgb,var(--green) 12%,var(--surface));color:var(--green);font-size:11px;font-weight:850}
+#withdraw .withdraw-compare-heading h3{margin:0;font-size:16px}
+#withdraw .withdraw-compare-heading p{margin:4px 0 0;color:var(--muted);font-size:11px;line-height:1.45}
+#withdraw .withdraw-compare-groups{gap:13px}
+#withdraw .withdraw-compare-group{padding:14px;border:1px solid var(--line);border-radius:13px;background:var(--panel)}
+#withdraw .withdraw-compare-group h4{margin:0 0 10px;font-size:12px;font-weight:800}
+#withdraw .withdraw-compare-options{gap:10px}
+#withdraw .withdraw-compare-option{padding:13px;border-radius:12px}
+#withdraw .withdraw-compare-option.is-current{outline:2px solid color-mix(in srgb,var(--green) 42%,transparent);outline-offset:1px}
+#withdraw .withdraw-footnote{padding:10px 12px;border-radius:10px;background:var(--soft)}
+@media(max-width:760px){
+ #withdraw .withdraw-shell{padding:0 0 20px}
+ #withdraw .withdraw-page-heading{padding:0 2px}
+ #withdraw .withdraw-page-mark{width:42px;height:42px}
+ #withdraw .withdraw-mode-switch button{min-height:66px;padding:10px}
+ #withdraw .withdraw-input-grid{grid-template-columns:1fr}
+ #withdraw .withdraw-field,#withdraw .withdraw-asset-picker{padding:12px}
+ #withdraw .withdraw-output-panel{grid-template-columns:minmax(0,1fr);gap:7px}
+ #withdraw .withdraw-output-heading{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+ #withdraw .withdraw-output-heading small{text-align:left}
+ #withdraw .withdraw-output-panel>strong{grid-column:1;grid-row:auto}
+ #withdraw .withdraw-output-panel>span{grid-column:1;grid-row:auto;text-align:left}
+}
+@media(max-width:420px){
+ #withdraw .withdraw-page-heading p{max-width:290px}
+ #withdraw .withdraw-asset-options-three{gap:6px}
+ #withdraw .withdraw-asset-options-three button{min-height:44px;font-size:12px}
+ #withdraw .withdraw-limit-grid{grid-template-columns:1fr}
+ #withdraw .withdraw-breakdown-row{align-items:flex-start;font-size:11px}
+ #withdraw .withdraw-breakdown-row strong{max-width:52%;}
+}

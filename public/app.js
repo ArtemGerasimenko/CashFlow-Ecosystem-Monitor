@@ -807,6 +807,11 @@ function renderWithdrawalCalculators(snapshot){
 
   root.innerHTML=`
     <div class="withdraw-workspace">
+      <header class="withdraw-page-heading">
+        <div><span class="withdraw-route-kicker">ТОРГОВЫЕ ОПЕРАЦИИ</span><h1>Продажа активов</h1>
+        <p>Рассчитайте количество актива для продажи или итоговый баланс после сделки.</p></div>
+        <span class="withdraw-page-mark" aria-hidden="true">⇄</span>
+      </header>
       <div class="withdraw-mode-switch" role="group" aria-label="Режим расчёта">
         <button type="button" data-withdraw-mode="forward" class="${state.mode==="forward"?"is-active":""}" aria-pressed="${state.mode==="forward"}">
           <strong>Сколько получу?</strong><small>Ввод количества ECR / ECT / ERUB</small>
@@ -820,7 +825,7 @@ function renderWithdrawalCalculators(snapshot){
         <header class="withdraw-route-header">
           <div><span class="withdraw-route-kicker">РАСЧЁТ ПРОДАЖИ</span><h2>Калькулятор баланса</h2>
           <p>Расчёт продажи ECR, ECT или ERUB с учётом комиссии спотовой торговли.</p></div>
-          <span class="withdraw-live-pill">● LIVE</span>
+          <span class="withdraw-live-pill" id="withdrawRouteBadge">● BLACKBIT</span>
         </header>
 
         <div class="withdraw-input-grid">
@@ -830,7 +835,7 @@ function renderWithdrawalCalculators(snapshot){
           </label>
           <div class="withdraw-asset-picker">
             <span class="withdraw-field-label">Актив для продажи</span>
-            <div class="withdraw-asset-options" role="group" aria-label="Выберите актив">
+            <div class="withdraw-asset-options withdraw-asset-options-three" role="group" aria-label="Выберите актив">
               <button type="button" data-withdraw-asset="ECR" class="${state.asset==="ECR"?"is-active":""}" aria-pressed="${state.asset==="ECR"}">ECR</button>
               <button type="button" data-withdraw-asset="ECT" class="${state.asset==="ECT"?"is-active":""}" aria-pressed="${state.asset==="ECT"}">ECT</button>
               <button type="button" data-withdraw-asset="ERUB" class="${state.asset==="ERUB"?"is-active":""}" aria-pressed="${state.asset==="ERUB"}">ERUB</button>
@@ -838,12 +843,10 @@ function renderWithdrawalCalculators(snapshot){
           </div>
         </div>
 
-        <div class="withdraw-venue-picker" id="withdrawVenuePicker">
-          <span class="withdraw-field-label" id="withdrawVenueLabel">Где продавать ${state.asset}?</span>
-          <div class="withdraw-asset-options" role="group" aria-label="Биржа продажи ECR">
-            <button type="button" data-withdraw-venue="blackbit" class="${state.venue==="blackbit"?"is-active":""}" aria-pressed="${state.venue==="blackbit"}">BlackBit</button>
-          </div>
-          <small class="withdraw-venue-note" id="withdrawVenueNote">Продажа ECR на BlackBit. Комиссия — 0,1%.</small>
+        <div class="withdraw-route-info" id="withdrawVenuePicker">
+          <span class="withdraw-route-info-icon" aria-hidden="true">↗</span>
+          <div><strong id="withdrawVenueLabel">BlackBit · ECR/USDT</strong>
+          <small class="withdraw-venue-note" id="withdrawVenueNote">Спотовая продажа · комиссия 0,1%</small></div>
         </div>
 
         <div class="withdraw-venue-picker" id="withdrawPairPicker">
@@ -908,8 +911,9 @@ function renderWithdrawalCalculators(snapshot){
       :(result.reason||"Нет данных для расчёта. Проверьте сумму и актуальность курса."));
     const output=$w("withdrawOutputPanel");
     if(output){output.classList.toggle("is-invalid",!result.valid);output.classList.toggle("is-valid",result.valid);}
-    set("withdrawVenueNote",`Продажа ${state.asset} на BlackBit. Комиссия — 0,1%.`);
-    set("withdrawVenueLabel",`Где продавать ${state.asset}?`);
+    set("withdrawVenueNote",state.asset==="ERUB"?`Спотовая продажа на Winance · комиссия ${(spotFee.winance*100).toLocaleString("ru-RU")}%.`:`Спотовая продажа на BlackBit · комиссия ${(spotFee.blackbit*100).toLocaleString("ru-RU")}%.`);
+    set("withdrawVenueLabel",state.asset==="ERUB"?`Winance · ${pairMeta[state.pair].label}`:`BlackBit · ${state.asset}/USDT`);
+    set("withdrawRouteBadge",state.asset==="ERUB"?"● WINANCE":"● BLACKBIT");
     set("withdrawPairNote",state.pair==="erubRub"
       ?"Продажа ERUB за RUB на Winance. Баланс рассчитывается в рублях."
       :"Продажа ERUB за USDT на Winance. Баланс рассчитывается в USDT.");

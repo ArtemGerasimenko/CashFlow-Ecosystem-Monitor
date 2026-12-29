@@ -1,4 +1,4 @@
-const CACHE_NAME = "cashflow-20261229-blackbit-row-alignment-v12";
+const CACHE_NAME = "cashflow-20261229-withdraw-assets-v13";
 const APP_SHELL = [
   '/',
   '/index.html',
