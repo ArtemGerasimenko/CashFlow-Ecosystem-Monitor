@@ -1,9 +1,9 @@
-const CACHE_NAME = "cashflow-20261229-erub-trade-button-v10";
+const CACHE_NAME = "cashflow-20261229-blackbit-alignment-v11";
 const APP_SHELL = [
   '/',
   '/index.html',
-  '/style.css?v=20261229-erub-trade-button-v10',
-  '/app.js?v=20261229-erub-trade-button-v10'
+  '/style.css?v=20261229-blackbit-alignment-v11',
+  '/app.js?v=20261229-blackbit-alignment-v11'
 ];
 
 self.addEventListener('install', event => {
