@@ -8390,3 +8390,84 @@ footer{
   }
   #winanceData .winance-pair-list > .winance-market-card > .market-meta{font-size:10px!important;}
 }
+
+/* v20 — unified CashFlow Monitor design system across all sections */
+:root{
+  --cf-card-radius:18px;
+  --cf-card-gap:16px;
+  --cf-card-pad:clamp(16px,1.55vw,22px);
+  --cf-section-space:22px;
+}
+.layout{max-width:1600px;grid-template-columns:236px minmax(0,1fr);gap:0}
+aside{padding:22px 15px;background:var(--panel);border-right:1px solid var(--line)}
+main{padding:clamp(20px,2.4vw,38px);min-width:0}
+.page{width:100%;max-width:1360px;margin:0 auto;min-width:0}
+.page>h1{margin:4px 0 8px;line-height:1.16;letter-spacing:-.04em}
+.page>.eyebrow{margin:0 0 7px}
+.page>.muted{max-width:900px;margin:0 0 20px;line-height:1.6}
+.page>.card,.page>.grid>.card,.page>.withdraw-shell,#erubData,.erub-dashboard{border-radius:var(--cf-card-radius)}
+.card,.source-detail,.rate-source-card,.history-card,.market-card{border-radius:var(--cf-card-radius)}
+#sources,#ratesSources{gap:var(--cf-card-gap);align-items:stretch}
+#sources>.card,#ratesSources>.card{height:100%;margin:0;padding:var(--cf-card-pad);display:flex;flex-direction:column;gap:10px}
+#sources .source-name,#ratesSources .source-name{font-size:16px;line-height:1.3}
+#sources .source-state,#ratesSources .source-state{margin:0;line-height:1.5}
+#blackbitData,#winanceData{margin:0 0 var(--cf-section-space);padding:var(--cf-card-pad);border-radius:var(--cf-card-radius);min-width:0}
+#blackbitData:last-child,#winanceData:last-child{margin-bottom:0}
+#blackbitData .bb-summary,#winanceData .bb-summary{gap:10px;margin:14px 0 16px}
+#blackbitData .bb-summary>div,#winanceData .bb-summary>div{min-height:82px;padding:13px 14px;border-radius:13px}
+#blackbitData .bb-book-grid,#winanceData .bb-book-grid{gap:14px}
+#blackbitData .bb-level-head,#winanceData .bb-level-head{padding:10px 9px;border-radius:10px 10px 0 0}
+#blackbitData .bb-levels .book-row,#winanceData .bb-levels .book-row{padding:10px 9px;min-height:38px}
+#historyData{margin:0;padding:var(--cf-card-pad);border-radius:var(--cf-card-radius)}
+#historyData .source-state{padding:11px 13px;margin:0;border-bottom:1px solid var(--line)}
+#historyData .source-state:last-child{border-bottom:0}
+#erubData{margin:0;padding:0;min-width:0}
+#erubData .erub-overview,#erubData .erub-purchase-section,#erubData .erub-calculator-details{margin-block:var(--cf-section-space);border-radius:var(--cf-card-radius)}
+#erubData .erub-purchase-section{padding:var(--cf-card-pad)}
+#erubData .erub-compare-columns{gap:12px}
+#erubData .erub-compare-columns>div,#erubData .erub-route-card>div,#erubData .erub-calc-result{border-radius:13px;padding:14px}
+#withdrawCalculators .withdraw-workspace{display:grid;gap:var(--cf-section-space)}
+#withdrawCalculators .withdraw-page-heading{margin:0;padding:0 2px}
+#withdrawCalculators .withdraw-mode-switch{margin:0;border-radius:15px}
+#withdrawCalculators .withdraw-route{margin:0;border-radius:var(--cf-card-radius);padding:var(--cf-card-pad)}
+#withdrawCalculators .withdraw-route-header{margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+#withdrawCalculators .withdraw-input-grid{gap:14px;margin:0 0 14px}
+#withdrawCalculators .withdraw-field,#withdrawCalculators .withdraw-asset-picker{border-radius:14px}
+#withdrawCalculators .withdraw-route-info,#withdrawCalculators .withdraw-venue-picker{margin:12px 0;border-radius:13px}
+#withdrawCalculators .withdraw-output-panel{margin:14px 0;border-radius:14px}
+#withdrawCalculators .withdraw-breakdown{margin:14px 0 0;padding:14px;border-radius:14px}
+#withdrawCalculators .withdraw-compare-groups{gap:12px}
+#withdrawCalculators .withdraw-footnote{margin:12px 0 0}
+/* Shared typography and control rhythm */
+.page :is(h2,h3,h4){letter-spacing:-.02em}
+.page :is(button,input,select){font-family:inherit}
+.page :is(button,.btn){transition:background-color .16s ease,border-color .16s ease,box-shadow .16s ease,transform .16s ease}
+.page :is(button,input,select):focus-visible{outline-offset:2px}
+.page .table-wrap,.page .bb-levels{border-radius:12px;overflow:auto}
+.page table{font-variant-numeric:tabular-nums}
+@media(max-width:900px){
+ .layout{grid-template-columns:200px minmax(0,1fr)}
+ main{padding:22px 18px}
+ #blackbitData .bb-summary,#winanceData .bb-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:750px){
+ .layout{grid-template-columns:minmax(0,1fr)}
+ aside{padding:8px 10px}
+ main{padding:18px 14px}
+ .page>.muted{margin-bottom:16px}
+ #blackbitData,#winanceData{padding:15px;margin-bottom:16px}
+ #blackbitData .bb-summary,#winanceData .bb-summary{gap:8px}
+ #blackbitData .bb-summary>div,#winanceData .bb-summary>div{min-height:74px;padding:11px}
+ #blackbitData .bb-book-grid,#winanceData .bb-book-grid{gap:12px}
+ #erubData .erub-purchase-section{padding:14px}
+ #erubData .erub-compare-columns{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #withdrawCalculators .withdraw-workspace{gap:16px}
+ #withdrawCalculators .withdraw-route{padding:14px}
+}
+@media(max-width:520px){
+ main{padding:16px 11px}
+ .page>h1{font-size:25px}
+ #blackbitData .bb-summary,#winanceData .bb-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #blackbitData .bb-summary>div,#winanceData .bb-summary>div{min-height:70px;padding:10px}
+ #erubData .erub-compare-columns{grid-template-columns:1fr}
+}

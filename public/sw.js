@@ -1,9 +1,9 @@
-const CACHE_NAME = "cashflow-20261229-erub-card-spacing-parity-v19";
+const CACHE_NAME = "cashflow-20261229-unified-design-system-v20";
 const APP_SHELL = [
   '/',
   '/index.html',
-  '/style.css?v=20261229-erub-card-spacing-parity-v19',
-  '/app.js?v=20261229-erub-card-spacing-parity-v19'
+  '/style.css?v=20261229-unified-design-system-v20',
+  '/app.js?v=20261229-unified-design-system-v20'
 ];
 
 self.addEventListener('install', event => {
