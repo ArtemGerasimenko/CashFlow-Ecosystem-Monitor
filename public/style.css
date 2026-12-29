@@ -7433,3 +7433,33 @@ footer{
 @media(max-width:520px){
   .market-updated > .market-trade-link{margin-left:auto;min-height:34px;padding:0 10px;font-size:11px}
 }
+
+
+/* v9 — tighten and unify spacing around Winance history and refresh rows. */
+#winanceData .winance-pair-list > .winance-market-card > .candle-panel{
+  margin:12px 0 0!important;
+}
+#winanceData .winance-pair-list > .winance-market-card > .market-updated{
+  box-sizing:border-box!important;
+  align-items:center!important;
+  gap:10px!important;
+  margin:9px 0 0!important;
+  padding:10px 12px!important;
+  border:1px solid var(--line)!important;
+  border-radius:12px!important;
+}
+#winanceData .winance-pair-list > .winance-market-card > .market-updated > .market-trade-link{
+  margin-left:auto!important;
+}
+@media(max-width:650px){
+  #winanceData .winance-pair-list > .winance-market-card > .market-updated{
+    align-items:center!important;
+    flex-wrap:nowrap!important;
+    padding:9px 10px!important;
+    gap:8px!important;
+  }
+  #winanceData .winance-pair-list > .winance-market-card > .market-updated > .market-trade-link{
+    margin-left:auto!important;
+    flex:0 0 auto!important;
+  }
+}

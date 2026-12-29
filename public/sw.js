@@ -1,4 +1,4 @@
-const CACHE_NAME = "cashflow-20261229-market-trade-link-v8";
+const CACHE_NAME = "cashflow-20261229-market-spacing-v9";
 const APP_SHELL = [
   '/',
   '/index.html',
