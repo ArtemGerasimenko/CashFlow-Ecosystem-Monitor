@@ -1,9 +1,9 @@
-const CACHE_NAME = "cashflow-20261229-candle-toggle-polish-v5";
+const CACHE_NAME = "cashflow-20261229-market-section-order-v6";
 const APP_SHELL = [
   '/',
   '/index.html',
-  '/style.css?v=20261229-candle-toggle-center-v4',
-  '/app.js?v=20261229-candle-toggle-center-v4'
+  '/style.css?v=20261229-market-section-order-v6',
+  '/app.js?v=20261229-market-section-order-v6'
 ];
 
 self.addEventListener('install', event => {
